@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="listing">
+  <form method="get" class="tools px-4 pb-3 pt-1 align-items-end">
+    <div style="flex:2 1 210px">
+      <label for="filename">{{ 'File name'|tr }}</label>
+      <input type="search" id="filename" name="q" placeholder="{{ 'Search by file name'|tr }}" value="{{ query }}">
+    </div>
+    <div style="flex:1 1 205px"><label for="id_since">{{ 'From'|tr }}</label>{{ filters.since }}</div>
+    <div style="flex:1 1 205px"><label for="id_until">{{ 'To'|tr }}</label>{{ filters.until }}</div>
+    <button class="btn btn-primary"><i class="bi bi-search"></i>{{ 'Search'|tr }}</button>
+    <button class="btn btn-light" name="all" value="1" formnovalidate>{{ 'All time'|tr }}</button>
+    <a class="py-2" href="/history/">{{ 'Reset'|tr }}</a>
+  </form>
+  {{ filters.since.errors }}{{ filters.until.errors }}
+  {% if warning %}<p class="px-4 text-secondary">{{ warning|tr }}</p>{% endif %}
+  <table style="table-layout:fixed"><colgroup><col style="width:60px"><col><col style="width:clamp(110px,26vw,220px)"></colgroup>
+    <thead><tr>
+      <th>{{ 'No.'|tr }}</th>
+      <th>{{ 'File name'|tr }}</th>
+      <th class="text-wrap">{{ 'Export date and time'|tr }}</th>
+    </tr></thead>
+    <tbody>
+      {% for pk,filename,exported in rows %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td class="text-break"><a href="/history/{{ pk }}/" download><i class="bi bi-file-earmark-excel text-success me-2"></i>{{ filename }}</a></td>
+        <td>{{ exported }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="text-center p-4">{{ 'No results'|tr }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

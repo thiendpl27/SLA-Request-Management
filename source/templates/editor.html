@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block content %}
+<form id="editor" data-index="{{ 'Item No.'|tr }}" data-error="{{ 'Lookup unavailable'|tr }}" data-similar="{{ 'Similar equipment found. Check the catalog.'|tr }}" data-new="{{ 'New material'|tr }}" method="post" enctype="multipart/form-data" data-kind="{{ obj.kind }}" novalidate>
+{% csrf_token %}<input type="hidden" name="token" value="{{ obj.token }}"><input type="hidden" name="version" value="{{ obj.version }}">
+{{ fs.management_form }}{{ fs.non_form_errors }}
+<div id="lines">{% for f in fs %}{% include 'line.html' %}{% endfor %}</div>
+<template>{% include 'line.html' with f=fs.empty_form %}</template>
+<div class="tools"><button type="button" class="btn btn-light me-auto" id="add"><i class="bi bi-plus"></i> {% if obj.kind == 'PR' %}{{ 'Add New Equipment'|tr }}{% else %}{{ 'Add Material'|tr }}{% endif %}</button>
+{% if obj.status == 'DRAFT' %}<button class="btn btn-outline-primary" name="action" value="draft">{{ 'Save Draft'|tr }}</button>{% endif %}
+<button type="button" id="review" class="btn btn-primary">{{ 'Review'|tr }}</button></div>
+<dialog class="{{ obj.kind }}"><h2>{{ 'Review'|tr }}</h2><div id="summary"></div><button type="button" class="btn btn-light" onclick="this.closest('dialog').close()">{{ 'Edit'|tr }}</button> <button class="btn btn-primary" name="action" value="submit">{{ 'Submit Request'|tr }}</button></dialog></form>
+<script defer src="/static/editor.js"></script>{% endblock %}

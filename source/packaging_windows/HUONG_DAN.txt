@@ -1,0 +1,55 @@
+SLA RMS V1.0 | Portable DEMO | Windows 10/11 x64
+
+1. Giải nén toàn bộ ZIP vào thư mục riêng có quyền ghi, ví dụ D:\SLA_RMS.
+2. Mở SLA_RMS.exe. Giữ nguyên thư mục _internal và các thư mục bên cạnh.
+3. Trình duyệt mở trang đăng nhập. Mở lại SLA_RMS.exe để mở lại trang. Địa chỉ nằm trong logs/launcher.log.
+4. Chọn Create account (Tạo tài khoản), nhập mã nhân viên, họ tên và mật khẩu.
+   Mật khẩu ít nhất 8 ký tự. Hệ thống tự đăng nhập sau khi tạo.
+   Nếu chưa có tài khoản, người đầu tiên là Admin. Các tài khoản sau là User.
+   Nếu đã có tài khoản, chọn Sign In (Đăng nhập) và dùng mật khẩu hiện tại.
+5. Máy chủ chạy nền khi đóng trình duyệt. Mở Stop_SLA_RMS.exe để dừng cho tất cả mọi người. Lần sau chỉ mở lại EXE.
+   Không giải nén đè khi nâng cấp. Dữ liệu được lưu bên cạnh EXE.
+
+## Chia sẻ trong mạng LAN
+
+1. Trên máy Host mở SLA_RMS.exe và đăng nhập Admin qua http://127.0.0.1:2707/ hoặc địa chỉ hiện trong logs/launcher.log nếu cổng bận.
+2. Cấu hình mạng đã lưu vẫn có hiệu lực. Nhờ IT hỗ trợ khi cần thay đổi IPv4 hoặc cổng.
+3. Chỉ chia sẻ địa chỉ LAN hiện trong logs/launcher.log khi được IT cho phép. Giữ máy chủ bật và ứng dụng chạy.
+
+Đây là bản DEMO HTTP chưa mã hóa, chỉ dùng tài khoản và dữ liệu thử. Không mở ra Internet. Firewall và phân quyền mạng do IT quản lý. Khi chuyển sang máy khác, không sao chép data/network.json để tránh dùng lại cấu hình mạng cũ.
+
+Có hai mẫu Excel DEMO. Chưa xác minh trên Windows thật hoặc với biểu mẫu công ty.
+Không có mật khẩu mặc định. Không yêu cầu cài Python, npm hoặc Internet.
+EXE chưa ký số. Nếu chính sách chặn, gửi IT kiểm duyệt, không tắt bảo mật.
+
+Sao lưu khi đã dừng ứng dụng, mở cmd trong thư mục chứa EXE rồi chạy
+_internal\python.exe _internal\storage.pyc backup
+Để phục hồi trên bản giải nén sạch trước khi chạy EXE lần đầu
+_internal\python.exe _internal\storage.pyc restore
+Chọn đường dẫn bản sao tin cậy.
+
+
+### Tài khoản trên máy Host
+
+Trong bản Portable, trang đầu có Sign In và Create account. Tạo tài khoản bằng mã nhân viên, họ tên, mật khẩu (ít nhất 8 ký tự). Tài khoản đầu tiên có quyền Admin, sau đó chỉ tạo User. Người có quyền thao tác trực tiếp trên máy Host có thể đăng ký nên cần giới hạn quyền vào máy.
+
+- data/admin_account.sqlite3 lưu tài khoản Admin.
+- data/user_account.sqlite3 lưu tài khoản User.
+- data/rms.sqlite3 lưu hồ sơ liên kết với các phiếu. Mật khẩu được băm bằng Django trong hai file theo vai trò. Không chia sẻ thư mục data.
+
+Nâng cấp từ Portable cũ — Dừng EXE, sao lưu toàn bộ thư mục cũ. Giải nén bản mới vào thư mục khác. Trước lần chạy đầu, sao chép nguyên các thư mục data, media, excel_templates, exported_files và .env (nếu có) từ bản cũ sang bản mới. Mở EXE mới để chuyển tài khoản tự động. Đăng nhập bằng mật khẩu cũ. Nếu có lỗi, dừng bản mới và giữ nguyên bản sao gốc. Không trộn file từ các lần sao lưu khác nhau.
+
+Chọn English, 简体中文 hoặc Tiếng Việt ở đầu trang.
+Mỗi mặt hàng mua cần ảnh JPEG hoặc PNG khi gửi, có thể dùng lại ảnh danh mục.
+Đơn lĩnh liệu cần mục đích sử dụng, ảnh tùy chọn.
+Admin mở System Settings → Excel templates. Dùng Download current template để tải mẫu hiện tại.
+Chọn tệp .xlsx trống (tối đa 20 MB) rồi nhấn Inspect. Kiểm tra sheet, dòng tiêu đề,
+dòng đầu tiên và các cột rồi nhấn Confirm and use template để đặt làm mẫu mặc định.
+Không dùng tệp có dữ liệu mẫu, ảnh, hình vẽ, công thức, macro, liên kết ngoài hay chân bảng.
+
+Khi cập nhật, dừng EXE, sao lưu toàn bộ thư mục cũ và giải nén bản mới vào thư mục khác.
+Trước khi mở EXE mới, sao chép data, media, excel_templates, exported_files và .env (nếu có)
+từ cùng bản sao lưu sang thư mục chứa EXE mới. Nếu đổi máy, bỏ qua data/network.json.
+
+Chọn biểu tượng mặt trời hoặc mặt trăng cạnh ngôn ngữ để đổi chế độ sáng/tối.
+Mặc định là chế độ sáng. Lựa chọn được lưu trên trình duyệt theo địa chỉ truy cập.

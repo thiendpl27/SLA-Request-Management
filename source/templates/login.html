@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% block content %}
+<section class="login">
+  <div class="logo"><b><i class="bi bi-layers-fill"></i></b> SLA RMS <small>V1.0</small></div>
+  <h1>{{ 'SLA Request Management System'|tr }}</h1>
+  {% if local %}
+  <div class="auth-switch">
+    <a href="/login/?mode=login" {% if not creating %}aria-current="page"{% endif %}>{{ 'Sign In'|tr }}</a>
+    <a href="/login/?mode=create" {% if creating %}aria-current="page"{% endif %}>{{ 'Create account'|tr }}</a>
+  </div>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if creating %}
+      <p class="text-secondary">{% if first %}{{ 'The first account will be the administrator on this computer.'|tr }}{% else %}{{ 'New accounts have employee access.'|tr }}{% endif %}</p>
+      <input type="hidden" name="action" value="register">
+      <input type="hidden" name="initial" value="{{ first|yesno:'1,0' }}">
+      {{ signup.non_field_errors }}
+      <label for="id_username">{{ 'Employee ID'|tr }}</label>{{ signup.username }}{{ signup.username.errors }}
+      <label for="id_full_name">{{ 'Full Name'|tr }}</label>{{ signup.full_name }}{{ signup.full_name.errors }}
+    {% else %}
+      {% if form.errors %}<div class="error">{{ 'Invalid employee ID or password.'|tr }}</div>{% endif %}
+      <label for="id_username">{{ 'Employee ID'|tr }}</label>{{ form.username }}
+    {% endif %}
+    <label for="id_password">{{ 'Password'|tr }}</label>
+    <div class="pass">
+      {% if creating %}{{ signup.password }}{% else %}{{ form.password }}{% endif %}
+      <button type="button" id="show" aria-label="{{ 'Show or hide password'|tr }}"><i class="bi bi-eye"></i></button>
+    </div>
+    {% if creating %}
+      <small class="mt-2">{{ 'At least 8 characters. Avoid common passwords and personal details.'|tr }}</small>
+      {{ signup.password.errors }}
+    {% endif %}
+    <button class="btn btn-primary w-100 mt-4">{% if creating %}{{ 'Create and sign in'|tr }}{% else %}{{ 'Sign In'|tr }}{% endif %}</button>
+  </form>
+</section>{% endblock %}

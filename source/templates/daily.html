@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% block content %}
+<section><form class="tools filters">{% for field in form %}<div>{{ field.label_tag }}{{ field }}</div>{% endfor %}<button class="btn btn-primary align-self-end">{{ 'Search'|tr }}</button></form>
+<div class="tools"><a href="?kind={{ kind }}&amp;all=1">{{ 'All pending requests'|tr }}</a><a href="?kind={{ kind }}&since={{ today }}&until={{ today }}">{{ 'Today'|tr }}</a></div></section>
+<section><form method="post" id="export">{% csrf_token %}
+<p>{{ 'Select pending requests for one Excel file. Each item keeps its own row.'|tr }}</p>
+<div class="table-responsive"><table>
+<thead><tr>
+<th><input type="checkbox" id="all" aria-label="{{ 'Select all'|tr }}"></th>
+<th>{{ 'Request ID'|tr }}</th><th>{{ 'Employee'|tr }}</th>
+<th>{{ 'Item Summary'|tr }}</th><th>{{ 'Items'|tr }}</th><th>{{ 'Created'|tr }}</th>
+</tr></thead><tbody>
+{% regroup items by request_id as requests %}
+{% for group in requests %}
+{% with obj=group.list.0.request %}
+<tr>
+<td><input type="checkbox" name="requests" value="{{ obj.pk }}" aria-label="{{ obj.code }}" {% if request.GET.id %}checked{% endif %}></td>
+<td><a href="/requests/{{ obj.pk }}/">{{ obj.code }}</a></td>
+<td>{{ obj.owner.full_name }}</td>
+<td>{% for i in group.list %}{{ i.name }} × {{ i.quantity|floatformat:"-3" }} {{ i.unit }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+<td>{{ group.list|length }}</td><td>{{ obj.created|date:"d M Y" }}</td>
+</tr>
+{% endwith %}
+{% empty %}<tr><td colspan="6">{{ 'No results'|tr }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if not has_template %}<a href="/settings/">{{ 'Register template'|tr }}</a>{% endif %}
+<button class="btn btn-primary mt-3" id="preview">{{ 'Excel Preview'|tr }}</button></form></section>
+<script>
+{
+ const master=document.querySelector('#all')
+ const boxes=Array.from(document.querySelectorAll('#export [name=requests]'))
+ function sync(){
+   const count=boxes.filter(box=>box.checked).length
+   master.disabled=!boxes.length
+   master.checked=count>0 && count===boxes.length
+   master.indeterminate=count>0 && count<boxes.length
+   document.querySelector('#preview').disabled=!count || {{ has_template|yesno:"false,true" }}
+ }
+ master.onchange=()=>{boxes.forEach(box=>box.checked=master.checked);sync()}
+ boxes.forEach(box=>box.onchange=sync)
+ window.addEventListener('pageshow',sync)
+ sync()
+}
+</script>{% endblock %}

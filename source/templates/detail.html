@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block actions %}<form class="tools" action="state/" method="post">{% csrf_token %}
+{% if obj.owner == user and obj.editable %}{% if not user.admin or obj.status == 'DRAFT' %}<a href="edit/" class="btn btn-light">{{ 'Edit'|tr }}</a>{% if obj.status == 'DRAFT' %}<button name="action" value="delete" class="btn btn-danger" onclick="return confirm('{{ 'Delete draft?'|tr|escapejs }}')">{{ 'Delete draft'|tr }}</button>{% endif %}{% endif %}{% endif %}
+{% if user.admin %}
+{% if obj.status == 'PENDING' or obj.status == 'IN_PROGRESS' %}
+<input type="hidden" name="version" value="{{ obj.version }}">
+<button class="btn btn-primary" name="action" value="complete">{{ 'Mark as Complete'|tr }}</button>
+{% endif %}
+{% endif %}
+{% if user.admin and obj.rejectable %}
+<button class="btn btn-danger" name="action" value="reject" onclick="return confirm('{{ 'Reject this purchase request?'|tr|escapejs }}')">{{ 'Reject'|tr }}</button>
+{% endif %}</form>{% endblock %}
+{% block content %}<section><div class="heading"><h2>{{ obj.get_kind_display|tr }}</h2><span class="pill {{ obj.status }}">{{ obj.get_status_display|tr }}</span></div>
+<p>{{ obj.owner.full_name|default:"—" }}</p>
+{% if not user.admin %}<small>{{ obj.created }} → {{ obj.updated }} · v{{ obj.version }}</small>{% endif %}</section>
+{% for i in obj.items.all %}<section><h2>{{ forloop.counter }}. {{ i.name }} · {{ i.quantity|floatformat:"-3" }} {{ i.unit }}</h2>
+{% if i.image %}<a href="/photo/item/{{ i.pk }}/"><img src="/photo/item/{{ i.pk }}/"></a>{% endif %}
+<p>{{ i.number }} {{ i.category }} {{ i.brand }} {{ i.model }}</p>{{ i.specification|linebreaks }}<strong>{{ 'Purpose of Use'|tr }}</strong> {{ i.purpose }}<p>{{ i.remarks }} {% if i.rfq %}RFQ {{ i.rfq }}{% endif %}</p>
+{% if user.admin %}{% if i.source %}{{ 'Exported'|tr }} #{{ i.source.row.batch_id }}{% endif %}{% endif %}</section>{% endfor %}{% endblock %}

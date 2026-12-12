@@ -1,0 +1,53 @@
+<div class="table-responsive equipment-scroll" tabindex="0" role="region" aria-label="{{ 'Equipment Database'|tr }}">
+  <table class="equipment">
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">{{ 'Item Name'|tr }}</th>
+        <th scope="col">{{ 'Category'|tr }}</th>
+        <th scope="col">{{ 'Brand'|tr }}</th>
+        <th scope="col">{{ 'Model'|tr }}</th>
+        <th scope="col">{{ 'Specification'|tr }}</th>
+        <th scope="col">{{ 'Image'|tr }}</th>
+        <th scope="col">{{ 'Unit'|tr }}</th>
+        <th scope="col">{{ 'Created by'|tr }}</th>
+        <th scope="col">{{ 'Created'|tr }}</th>
+        <th scope="col">{{ 'Updated by'|tr }}</th>
+        <th scope="col">{{ 'Updated'|tr }}</th>
+        <th scope="col">{{ 'Status'|tr }}</th>
+        <th scope="col">{{ 'Actions'|tr }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for x in rows %}
+      <tr>
+        <td>EQ-{{ x.pk }}</td>
+        <td>{{ x.name }}</td>
+        <td>{{ x.category|default:"—" }}</td>
+        <td>{{ x.brand|default:"—" }}</td>
+        <td>{{ x.model|default:"—" }}</td>
+        <td class="spec">{{ x.specification|default:"—" }}</td>
+        <td class="text-center">
+          {% if x.image %}
+          <a href="/photo/master/{{ x.pk }}/" target="_blank" rel="noopener">
+            <img src="/photo/master/{{ x.pk }}/" alt="{{ x.name }}" loading="lazy">
+          </a>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ x.unit|default:"—" }}</td>
+        <td><a href="?field=creator&amp;q={{ x.creator.username|urlencode }}&amp;active={{ request.GET.active|urlencode }}" title="{{ 'Created by – Employee ID'|tr }}">{{ x.creator.full_name|default:"—" }}</a></td>
+        <td class="text-nowrap">{{ x.created|date:"d M Y" }}</td>
+        <td>{{ x.editor.full_name|default:"—" }}</td>
+        <td class="text-nowrap">{{ x.updated|date:"d M Y" }}</td>
+        <td>{% if x.active %}{{ 'Active'|tr }}{% else %}{{ 'Inactive'|tr }}{% endif %}</td>
+        <td class="text-nowrap">
+          {% if user.admin %}<a href="{{ x.pk }}/">{{ 'Edit'|tr }}</a>{% endif %}
+          {% if x.active %}<a href="/new/PR/?item={{ x.pk }}">{{ 'Use'|tr }}</a>{% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="14">{{ 'No results'|tr }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

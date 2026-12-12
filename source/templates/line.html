@@ -1,0 +1,32 @@
+<section class="line"><div class="heading"><h2>{{ 'Item'|tr }} <span></span></h2><button type="button" class="remove text-danger"><i class="bi bi-trash"></i> {{ 'Remove'|tr }}</button></div>
+<div hidden>{{ f.DELETE }}{{ f.origin }}</div>{{ f.non_field_errors }}{{ f.origin.errors }}
+{% if obj.kind == 'PR' %}
+<div class="equipment-search">
+  <label for="{{ f.prefix }}-lookup"><i class="bi bi-search" aria-hidden="true"></i> {{ 'Search Equipment Database'|tr }}</label>
+  <input id="{{ f.prefix }}-lookup" class="find" type="search" autocomplete="off" placeholder="{{ 'Enter item name'|tr }}">
+</div>
+{% else %}
+<img class="photo" alt="{{ 'Reference Image'|tr }}" {% if f.photo %}src="{{ f.photo }}"{% else %}hidden{% endif %}>
+{% endif %}
+<div class="results" role="status" data-empty="{{ 'No results'|tr }}"></div>
+<div class="grid">
+  {% for field in f.visible_fields %}
+    {% if field.name != 'DELETE' %}
+      <div>
+        {{ field.label_tag }}
+        {{ field }}
+        {% if obj.kind == 'PR' %}
+          <div class="field-notes">
+            {% if field.name == 'image' %}
+              <small class="text-danger">* {{ 'Required on submission'|tr }}</small>
+              <img class="photo" alt="{{ 'Reference Image'|tr }}" {% if f.photo %}src="{{ f.photo }}"{% else %}hidden{% endif %}>
+            {% endif %}
+            {{ field.errors }}
+          </div>
+        {% else %}
+          {{ field.errors }}
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endfor %}
+</div></section>

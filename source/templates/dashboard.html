@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% block actions %}<div class="tools">{% if user.admin %}<a class="btn btn-light" href="/requests/">{{ 'Review Requests'|tr }}</a><a class="btn btn-primary" href="/export/"><i class="bi bi-file-earmark-spreadsheet"></i> {{ 'Daily Export'|tr }}</a>{% else %}<a class="btn btn-primary" href="/new/PR/"><i class="bi bi-plus-lg"></i> {{ 'New Purchase Request'|tr }}</a><a class="btn btn-primary" href="/new/MR/"><i class="bi bi-plus-lg"></i> {{ 'New Material Request'|tr }}</a>{% endif %}</div>{% endblock %}
+{% block content %}
+<div class="stats">
+  {% for label,value,icon,url in cards %}
+  <section>
+    <i class="bi bi-{{ icon }}"></i>
+    {% if url %}
+      <a class="stretched-link" href="{{ url }}">{{ label|tr }}</a>
+    {% else %}
+      <span>{{ label|tr }}</span>
+    {% endif %}
+    <strong>{{ value }}</strong>
+  </section>
+  {% endfor %}
+</div>
+<section class="listing"><div class="heading"><h2>{{ 'Recent Requests'|tr }}</h2><a href="/requests/?all=1">{{ 'View all'|tr }} <i class="bi bi-arrow-right"></i></a></div>{% include 'table.html' %}</section>{% endblock %}

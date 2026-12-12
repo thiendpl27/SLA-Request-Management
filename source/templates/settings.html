@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if error %}<div class="alert alert-danger">{{ error|tr }}</div>{% endif %}
+{% if mapping %}
+<section>
+  <h2>{{ kind_name|tr }} · {{ 'Confirm mapping'|tr }}</h2>
+  <form method="post" class="tools my-3">{% csrf_token %}
+    <input type="hidden" name="upload_token" value="{{ upload_token }}">
+    <label>{{ 'Sheet'|tr }} · {{ 'Header row'|tr }}
+      <select name="candidate" onchange="this.form.submit()">
+        {% for sheet,row in candidates %}<option value="{{ forloop.counter0 }}" {% if selected == forloop.counter0 %}selected{% endif %}>{{ sheet }} · {{ row }}</option>{% endfor %}
+      </select>
+    </label>
+  </form>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="upload_token" value="{{ upload_token }}">
+    <input type="hidden" name="candidate" value="{{ selected }}">
+    {{ mapping.non_field_errors }}
+    <div class="grid mb-4">{% for field in mapping %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    <button class="btn btn-primary" name="activate" value="1">{{ 'Confirm and use template'|tr }}</button>
+    <a class="btn btn-light" href="/settings/">{{ 'Back'|tr }}</a>
+  </form>
+</section>
+{% else %}
+<section><h2>{{ 'Excel templates'|tr }}</h2>
+{% for code,name,t in templates %}
+<form class="tools py-3 border-bottom" method="post" enctype="multipart/form-data">{% csrf_token %}
+  <input type="hidden" name="kind" value="{{ code }}">
+  <div class="me-auto"><strong>{{ name|tr }}</strong>{% if t %}<small>{{ t.version }}</small>
+    <a href="/settings/template/{{ code }}/"><i class="bi bi-download"></i> {{ 'Download current template'|tr }}</a>{% endif %}</div>
+  <label>{{ 'Choose Excel file'|tr }}<input type="file" name="workbook" accept=".xlsx" required></label>
+  <button class="btn btn-outline-primary">{{ 'Inspect'|tr }}</button>
+</form>
+{% endfor %}
+</section>
+{% endif %}
+{% endblock %}
