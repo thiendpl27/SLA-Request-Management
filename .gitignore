@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+*.sqlite3*
+/data/
+/media/
+/backups/
+/logs/
+/exported_files/
+/excel_templates/
+/wheelhouse/
+/staticfiles/
