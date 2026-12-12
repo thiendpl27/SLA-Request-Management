@@ -13,3 +13,9 @@ urlpatterns += [
  path('catalog/<kind>/<int:pk>/',c.manage),path('lookup/<kind>/',c.lookup),
  path('photo/<kind>/<int:pk>/',c.photo),
 ]
+from rms import requests as req
+urlpatterns += [
+ path('new/<kind>/',req.edit),path('requests/',req.listing),
+ path('requests/<int:pk>/',req.detail),path('requests/<int:pk>/edit/',req.edit),
+ path('requests/<int:pk>/state/',req.transition),
+]

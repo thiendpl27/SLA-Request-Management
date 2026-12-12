@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section><form class="tools filters">{{ form.errors }}{% for f in form %}{{ f }}{% endfor %}<button class="btn btn-primary">Search</button><a href=".">Reset</a></form>{% include 'table.html' %}</section>{% endblock %}
