@@ -1,5 +1,14 @@
 # SLA Request Management System — V1.0, bản đánh giá
 
+## Tải bản chạy ngay trên Windows 10/11 x64
+
+**[Tải SLA_RMS_Portable_x64.zip (28,6 MB)](https://github.com/thiendpl27/SLA-Request-Management/raw/refs/heads/main/downloads/SLA_RMS_Portable_x64.zip)**
+
+Giải nén toàn bộ, mở SLA_RMS.exe và tạo Admin lần đầu. Giữ cửa sổ mở. Nếu trình duyệt chưa mở, nhập URL hiển thị trong cửa sổ. Gói này đã có Python. EXE chưa ký số, chỉ dùng dữ liệu thử trên localhost. Đã thử qua Wine, chưa nghiệm thu Windows thật.
+
+[Thư mục tải về](downloads/) còn có bản Offline gồm mã nguồn và thư viện dành cho Python 3.12 x64, cùng mã SHA-256. Hướng dẫn cài bằng script bên dưới áp dụng cho bản Offline.
+
+
 Ứng dụng nội bộ quản lý yêu cầu mua thiết bị và lĩnh liệu. Bản này dành cho kiểm thử DEMO. Chưa nghiệm thu Windows, LAN và Excel gốc. Không dùng thông tin thật trên HTTP khi chưa được IT duyệt.
 
 ## Chạy thử trên Windows x64
