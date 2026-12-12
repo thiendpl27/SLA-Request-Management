@@ -56,7 +56,7 @@ Bạn không thể xóa hoặc hủy đơn đã gửi. Nếu trạng thái thay 
 ## Tra cứu và tài khoản
 
 - **Equipment Database** hỗ trợ tìm theo tên thiết bị, model hoặc mã nhân viên tạo bản ghi. Xem ảnh, hãng và thông số trước khi chọn **Use**.
-- **Material Database** giúp tra mã liệu và kiểm tra thông số trước khi lập đơn.
+- **Material Database** giúp tra mã liệu và kiểm tra thông số trước khi lập đơn. Bấm ảnh ở cột **Image** sau **Specification** để xem ảnh lớn.
 - **My Profile** cho phép đổi mật khẩu. Chọn **Logout** khi dùng xong trên máy dùng chung.
 - Ở đầu trang, chọn English, 简体中文 hoặc Tiếng Việt. Biểu tượng mặt trời và mặt trăng dùng để chuyển giao diện sáng hoặc tối.
 
@@ -66,6 +66,7 @@ Bạn không thể xóa hoặc hủy đơn đã gửi. Nếu trạng thái thay 
 - **Daily Export** — Chọn loại đơn và khoảng ngày. Chọn **All pending requests** để tìm cả đơn chờ từ ngày trước. Đánh dấu các đơn cùng loại rồi chọn **Excel Preview**. Mỗi mặt hàng giữ một dòng riêng trong cùng tệp. Xuất thành công sẽ chuyển đơn Pending sang In Progress. Nếu cần Excel, hãy xuất trước khi đánh dấu hoàn tất.
 - **Export History** — Tìm theo tên tệp hoặc khoảng thời gian và bấm tên tệp để tải lại. Mở rộng khoảng giờ nếu cần tìm lần xuất trước 8 giờ sáng.
 - **System Settings** — Tải mẫu hiện tại bằng **Download current template**. Để thay mẫu, chọn tệp Excel trống, bấm **Inspect**, kiểm tra trang tính và các cột rồi chọn **Confirm and use template**. Daily Export tự dùng mẫu đang áp dụng cho loại đơn đã chọn.
+- **Material Database** — Khi thêm hoặc sửa vật tư, Admin có thể chọn ảnh JPEG hoặc PNG ở ô **Image** rồi bấm **Save**. Ảnh không bắt buộc, tối đa 5 MB và 12 megapixel.
 - **User Management** — Tạo tài khoản, phân quyền, đặt lại mật khẩu hoặc vô hiệu hóa tài khoản. Admin cũng có thể cập nhật và vô hiệu hóa thiết bị, vật tư trong hai danh mục.
 
 ## Máy chủ Windows
@@ -74,7 +75,7 @@ Chỉ người vận hành máy chủ cần [tải gói Windows x64](https://git
 
 1. Giải nén toàn bộ ZIP vào thư mục riêng có quyền ghi. Mở **SLA_RMS.exe** để chạy nền. Nếu trình duyệt chưa mở, xem địa chỉ trong `logs/launcher.log`. Địa chỉ mặc định trên máy chủ là `http://127.0.0.1:2707/`.
 2. Khi khởi tạo hệ thống trống, người vận hành tạo tài khoản đầu tiên trên máy chủ bằng **Create account**. Tài khoản này có quyền Admin. Tạo tài khoản cho nhân viên trước khi chia sẻ đường dẫn.
-3. Khi được IT cho phép, vào **System Settings → Host and LAN** để chọn IPv4 và cổng, lưu rồi khởi động lại ứng dụng. Gửi cho đồng nghiệp đường dẫn **Share with colleagues**. Địa chỉ `127.0.0.1` chỉ dùng trên chính máy chủ.
+3. Hệ thống tiếp tục dùng cấu hình mạng đã lưu. Nếu cần thiết lập hoặc đổi kết nối LAN, hãy liên hệ IT. Khi được phép, chia sẻ địa chỉ LAN của lần khởi động hiện tại trong `logs/launcher.log`. Địa chỉ `127.0.0.1` chỉ dùng trên máy chủ.
 4. Đóng trình duyệt vẫn giữ máy chủ chạy. Mở lại **SLA_RMS.exe** để truy cập lại. Máy chủ cần bật, không ngủ và duy trì phiên Windows đang chạy ứng dụng.
 5. **Stop_SLA_RMS.exe** dừng hệ thống cho tất cả mọi người. Hãy báo trước cho đồng nghiệp để họ lưu nháp.
 
