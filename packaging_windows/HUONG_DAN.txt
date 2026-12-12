@@ -1,0 +1,21 @@
+SLA RMS V1.0 | Portable DEMO | Windows 10/11 x64
+
+1. Giải nén toàn bộ ZIP vào thư mục riêng có quyền ghi, ví dụ D:\SLA_RMS.
+2. Mở SLA_RMS.exe. Giữ nguyên thư mục _internal và các thư mục bên cạnh.
+3. Lần đầu nhập mã nhân viên, họ tên và mật khẩu Admin hai lần trong cửa sổ dòng lệnh.
+   Mật khẩu không hiện khi gõ. Dùng mật khẩu thử riêng, ít nhất 8 ký tự.
+4. Trình duyệt mở trang đăng nhập. Nếu chưa tự mở, nhập URL in trong cửa sổ.
+5. Giữ cửa sổ chạy khi sử dụng. Nhấn Ctrl+C để dừng. Lần sau chỉ mở lại EXE.
+   Không giải nén đè khi nâng cấp. Dữ liệu được lưu bên cạnh EXE.
+
+Bản chạy thử chỉ phục vụ localhost, HTTP, không tự mở LAN. Chỉ dùng dữ liệu giả.
+Có hai mẫu Excel DEMO. Chưa xác minh trên Windows thật hoặc với biểu mẫu công ty.
+Không có mật khẩu mặc định. Không yêu cầu cài Python, npm hoặc Internet.
+EXE chưa ký số. Nếu chính sách chặn, gửi IT kiểm duyệt, không tắt bảo mật.
+
+Sao lưu khi đã dừng ứng dụng, mở cmd trong thư mục chứa EXE rồi chạy
+_internal\python.exe scripts\storage.py backup
+Để phục hồi trên bản giải nén sạch trước khi chạy EXE lần đầu
+_internal\python.exe scripts\storage.py restore
+Chọn đường dẫn bản sao tin cậy. Xem docs để biết giới hạn nghiệp vụ.
+Các hướng dẫn .bat và .venv trong docs chỉ áp dụng cho bản mã nguồn.
