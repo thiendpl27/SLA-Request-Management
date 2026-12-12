@@ -2,11 +2,14 @@
 
 SLA RMS giúp nhân viên lập đơn mua thiết bị, lĩnh vật tư và theo dõi tiến độ xử lý. Mỗi đơn có thể gồm nhiều mặt hàng cùng loại. Bạn có thể dùng lại thông tin đã lưu và điều chỉnh thông số cho từng lần yêu cầu.
 
-**Nhân viên chỉ cần mở đường dẫn nội bộ do Admin cung cấp** bằng Edge hoặc Chrome. Đăng nhập bằng **Employee ID** và **Password**. Nếu chưa có tài khoản hoặc quên mật khẩu, hãy liên hệ Admin.
+## Chạy thử trên máy cá nhân
 
-[Hướng dẫn cho máy chủ Windows](#máy-chủ-windows) · [Tải gói Windows x64 cho Admin](https://github.com/thiendpl27/SLA-Request-Management/raw/refs/heads/main/downloads/SLA_RMS_Portable_x64.zip)
+1. [Tải SLA RMS cho Windows x64](https://github.com/thiendpl27/SLA-Request-Management/raw/refs/heads/main/downloads/SLA_RMS_Portable_x64.zip) và giải nén toàn bộ tệp ZIP vào một thư mục riêng.
+2. Mở **SLA_RMS.exe**. Nếu trình duyệt chưa mở, dùng Edge hoặc Chrome truy cập [http://127.0.0.1:2707/](http://127.0.0.1:2707/). Nếu cổng này đang bận, xem địa chỉ mới nhất trong `logs/launcher.log`.
+3. Lần đầu sử dụng, chọn **Create account** và nhập mã nhân viên, họ tên, mật khẩu. Tài khoản đầu tiên có quyền Admin. Nếu đã có tài khoản, chọn **Sign In**.
+4. Đóng trình duyệt vẫn để ứng dụng chạy nền. Mở **Stop_SLA_RMS.exe** để dừng hoàn toàn.
 
-> Bản dùng thử sử dụng HTTP chưa mã hóa. Chỉ dùng tài khoản và dữ liệu thử nghiệm trong mạng được IT cho phép.
+> Bản dùng thử sử dụng HTTP chưa mã hóa. Chỉ dùng tài khoản và dữ liệu thử nghiệm.
 
 ## Chọn đúng loại đơn
 
@@ -69,16 +72,8 @@ Bạn không thể xóa hoặc hủy đơn đã gửi. Nếu trạng thái thay 
 - **Material Database** — Khi thêm hoặc sửa vật tư, Admin có thể chọn ảnh JPEG hoặc PNG ở ô **Image** rồi bấm **Save**. Ảnh không bắt buộc, tối đa 5 MB và 12 megapixel.
 - **User Management** — Tạo tài khoản, phân quyền, đặt lại mật khẩu hoặc vô hiệu hóa tài khoản. Admin cũng có thể cập nhật và vô hiệu hóa thiết bị, vật tư trong hai danh mục.
 
-## Máy chủ Windows
+## Dữ liệu và cập nhật
 
-Chỉ người vận hành máy chủ cần [tải gói Windows x64](https://github.com/thiendpl27/SLA-Request-Management/raw/refs/heads/main/downloads/SLA_RMS_Portable_x64.zip). Gói có sẵn môi trường chạy cho Windows 10/11 x64.
+Ứng dụng lưu tài khoản và đơn trong thư mục `data`, ảnh trong `media`, mẫu Excel trong `excel_templates` và các tệp đã xuất trong `exported_files` trên máy của bạn.
 
-1. Giải nén toàn bộ ZIP vào thư mục riêng có quyền ghi. Mở **SLA_RMS.exe** để chạy nền. Nếu trình duyệt chưa mở, xem địa chỉ trong `logs/launcher.log`. Địa chỉ mặc định trên máy chủ là `http://127.0.0.1:2707/`.
-2. Khi khởi tạo hệ thống trống, người vận hành tạo tài khoản đầu tiên trên máy chủ bằng **Create account**. Tài khoản này có quyền Admin. Tạo tài khoản cho nhân viên trước khi chia sẻ đường dẫn.
-3. Hệ thống tiếp tục dùng cấu hình mạng đã lưu. Nếu cần thiết lập hoặc đổi kết nối LAN, hãy liên hệ IT. Khi được phép, chia sẻ địa chỉ LAN của lần khởi động hiện tại trong `logs/launcher.log`. Địa chỉ `127.0.0.1` chỉ dùng trên máy chủ.
-4. Đóng trình duyệt vẫn giữ máy chủ chạy. Mở lại **SLA_RMS.exe** để truy cập lại. Máy chủ cần bật, không ngủ và duy trì phiên Windows đang chạy ứng dụng.
-5. **Stop_SLA_RMS.exe** dừng hệ thống cho tất cả mọi người. Hãy báo trước cho đồng nghiệp để họ lưu nháp.
-
-**Khi nâng cấp**, dừng bản cũ, sao lưu toàn bộ thư mục rồi giải nén bản mới vào thư mục khác. Nếu bản cũ chạy bằng cửa sổ CMD, dùng Ctrl+C để dừng. Trước lần mở bản mới, chuyển các thư mục `data`, `media`, `excel_templates`, `exported_files` và tệp `.env` nếu có từ cùng bản sao lưu. Khi đổi máy chủ, bỏ qua `data/network.json` và cấu hình lại mạng. Xem thêm `HUONG_DAN.txt` trong gói.
-
-Dữ liệu đơn và tài khoản nằm trên máy chủ trong `data`, ảnh trong `media`. Chỉ chia sẻ đường dẫn web với nhân viên. Giữ thư mục ứng dụng và các bản sao lưu ở nơi được phân quyền.
+Trước khi cập nhật, hãy dừng ứng dụng và sao lưu toàn bộ thư mục cũ. Giải nén bản mới vào thư mục riêng. Trước lần mở đầu tiên, sao chép bốn thư mục dữ liệu trên và tệp `.env` nếu có từ cùng bản sao lưu. Nếu chỉ dùng trên máy cá nhân, bỏ qua tệp cấu hình mạng cũ `data/network.json` khi sao chép.
