@@ -4,6 +4,17 @@
 
 Đăng nhập GitHub để tải. Nếu cần, mở [tệp ZIP](downloads/SLA_RMS_Portable_x64.zip) và chọn **Download raw file**.
 
+## Giao diện và yêu cầu
+
+- Chọn ☀️ để dùng Light Mode (Ice Blue, Ocean, Aqua Green) hoặc 🌙 để dùng Dark Mode (Egyptian Blue, Stone Blue, Scarlet Red). Mặc định là Light Mode. Trình duyệt ghi nhớ lựa chọn theo địa chỉ truy cập.
+- Chọn English, 简体中文 hoặc Tiếng Việt ở góc trên.
+- Purchase Request cần ảnh cho từng thiết bị khi gửi. Có thể dùng ảnh danh mục hoặc lưu nháp khi chưa có ảnh. Material Request cần mục đích sử dụng, ảnh tùy chọn.
+- All Requests hiển thị danh sách rút gọn. Export History cho phép tìm theo tên tệp hoặc thời gian và bấm tên để tải lại.
+
+## Biểu mẫu Excel
+
+Admin vào **System Settings → Excel templates** để tải mẫu hiện tại hoặc chọn tệp .xlsx trống tối đa 20 MB. Nhấn **Inspect**, kiểm tra sheet, dòng bắt đầu và từng cột trước khi xác nhận. Không dùng mẫu có công thức, hình vẽ, macro, liên kết ngoài hoặc dữ liệu mẫu. Hai mẫu đi kèm là DEMO, chưa xác minh với tệp gốc của công ty.
+
 ## Chạy trên máy Host
 
 1. Giải nén toàn bộ gói Portable vào thư mục riêng có quyền ghi. Giữ nguyên thư mục `_internal` bên cạnh EXE.
@@ -38,9 +49,6 @@ Chọn **New Request** để xem tất cả phiếu đang chờ xử lý, kể c
 
 EXE chưa ký số, đã kiểm tra qua Wine và Chromium. Chưa nghiệm thu trên Windows và LAN công ty.
 
-SHA-256
-
-`7b09641faa0e916d2fb13e80fef9d09658fb5d93901f502f9a10d81826dfb205`
 SHA-256 của gói Portable
 
-`21e4525e02585b8bd5bc8a705d7fb32afc688b32a57cb336356aa8e261091acf`
+`8e794e648f7ad5c44a1ea22ae3feb0ed96be86c6b0a7e1842135028f415ad96d`
