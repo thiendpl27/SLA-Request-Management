@@ -7,8 +7,6 @@ py -3.12 -m venv .venv
 if errorlevel 1 goto failed
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 if errorlevel 1 goto failed
-.venv\Scripts\python.exe manage.py collectstatic --noinput
-if errorlevel 1 goto failed
 exit /b 0
 :failed
 echo ERROR: setup_online failed. Check the messages above.

@@ -12,6 +12,7 @@ function bind(line){
   numberLines()
  }
  if(deleted.checked)remove()
+ if(kind==='MR'&&field('number').value)line.dataset.filled='1'
  one('.remove',line).onclick=remove
  let timer, serial=0
  function fill(item){
@@ -35,7 +36,7 @@ function bind(line){
     const rows=await (await fetch('/lookup/'+kind+'/?q='+encodeURIComponent(q)+(kind==='MR'?'&exact=1':''))).json()
     if(serial!==version)return
     if(kind==='MR'){
-     if(rows.length)fill(rows[0])
+     if(rows.length){fill(rows[0]);line.dataset.filled='1'}
      else results.textContent='New material'
      return
     }
@@ -61,7 +62,13 @@ function bind(line){
   field('image').onchange=e=>{
    if(e.target.files.length){photo.src=URL.createObjectURL(e.target.files[0]);photo.hidden=false}
   }
- }else field('number').oninput=e=>search(e.target)
+ }else field('number').oninput=e=>{
+   if(line.dataset.filled){
+    for(const k of ['name','model','specification'])field(k).value=''
+    delete line.dataset.filled
+   }
+   search(e.target)
+  }
 }
 all('.line').forEach(bind)
 numberLines()

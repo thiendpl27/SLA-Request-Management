@@ -1,146 +1,260 @@
+import hashlib
+import re
+import uuid
 from copy import copy
 from pathlib import Path
 from zipfile import ZipFile
-import re,uuid,hashlib
-from openpyxl import load_workbook,Workbook
-from openpyxl.drawing.image import Image
-from openpyxl.styles import Font,PatternFill,Alignment
-from openpyxl.utils import get_column_letter,column_index_from_string
+
 from django.conf import settings
 from django.utils import timezone
-from .models import *
+from openpyxl import Workbook, load_workbook
+from openpyxl.drawing.image import Image
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import column_index_from_string, get_column_letter
+
+from .models import KINDS, ExcelTemplate, ExportBatch, ExportRow, ExportRowSource
 from .permissions import audit
 
-KEYS={'PR':['index','category','model','brand','name','specification','image','quantity','unit','remarks','rfq'],'MR':['index','number','name','model','specification','quantity']}
-FILES={'PR':'SLA_Purchase_Request','MR':'TE_SLA_Material_Requisition_List'}
+KEYS = {
+    "PR": [
+        "index",
+        "category",
+        "model",
+        "brand",
+        "name",
+        "specification",
+        "image",
+        "quantity",
+        "unit",
+        "remarks",
+        "rfq",
+    ],
+    "MR": ["index", "number", "name", "model", "specification", "quantity"],
+}
+FILES = {"PR": "SLA_Purchase_Request", "MR": "TE_SLA_Material_Requisition_List"}
 
-def folder(): return Path(settings.BASE_DIR)/'excel_templates'
+
+def folder():
+    return Path(settings.BASE_DIR) / "excel_templates"
+
 
 def inspect_file(filename):
-    if not re.fullmatch(r'[A-Za-z0-9_-]+\.xlsx',filename): raise ValueError('Invalid filename')
-    path=folder()/filename
-    if path.is_symlink() or not path.is_file() or path.stat().st_size>20000000: raise ValueError('Check template file')
+    if not re.fullmatch(r"[A-Za-z0-9_-]+\.xlsx", filename):
+        raise ValueError("Invalid filename")
+    path = folder() / filename
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 20000000:
+        raise ValueError("Check template file")
     with ZipFile(path) as z:
-        if sum(i.file_size for i in z.infolist())>80000000: raise ValueError('Workbook too large')
-        if any(any(s in n.lower() for s in ('vbaproject','activex','externallinks','embeddings','drawing','vml')) for n in z.namelist()): raise ValueError('Unsupported workbook objects')
-    return load_workbook(path),hashlib.sha256(path.read_bytes()).hexdigest()
+        if sum(i.file_size for i in z.infolist()) > 80000000:
+            raise ValueError("Workbook too large")
+        if any(
+            any(
+                s in n.lower()
+                for s in (
+                    "vbaproject",
+                    "activex",
+                    "externallinks",
+                    "embeddings",
+                    "drawing",
+                    "vml",
+                )
+            )
+            for n in z.namelist()
+        ):
+            raise ValueError("Unsupported workbook objects")
+    return load_workbook(path), hashlib.sha256(path.read_bytes()).hexdigest()
 
-def validate(kind,filename,mapping):
-    wb,digest=inspect_file(filename)
-    ws=wb[mapping['sheet']]
-    start=mapping['start']
-    head=mapping['header']
-    cols=mapping['columns']
-    if not 1<=head<start<=10000 or not set(KEYS[kind])==set(cols) or len(set(cols.values()))!=len(cols): raise ValueError('Check mapping')
-    for key,col in cols.items():
-        if not re.fullmatch('[A-Z]{1,3}',col) or column_index_from_string(col)>16384 or ws[f'{col}{head}'].value is None: raise ValueError('Check header '+col)
-    if any(area.max_row>=start for area in ws.merged_cells.ranges): raise ValueError('Merged data or footer not supported')
-    if any(c.value is not None for c in ws._cells.values() if c.row>=start): raise ValueError('Nonempty data or footer')
-    if kind=='PR' and not mapping.get('date_format'): raise ValueError('Date format required')
-    mapping['sha256']=digest
+
+def validate(kind, filename, mapping):
+    wb, digest = inspect_file(filename)
+    ws = wb[mapping["sheet"]]
+    start = mapping["start"]
+    head = mapping["header"]
+    cols = mapping["columns"]
+    if (
+        not 1 <= head < start <= 10000
+        or not set(KEYS[kind]) == set(cols)
+        or len(set(cols.values())) != len(cols)
+    ):
+        raise ValueError("Check mapping")
+    for key, col in cols.items():
+        if (
+            not re.fullmatch("[A-Z]{1,3}", col)
+            or column_index_from_string(col) > 16384
+            or ws[f"{col}{head}"].value is None
+        ):
+            raise ValueError("Check header " + col)
+    if any(area.max_row >= start for area in ws.merged_cells.ranges):
+        raise ValueError("Merged data or footer not supported")
+    if any(c.value is not None for c in ws._cells.values() if c.row >= start):
+        raise ValueError("Nonempty data or footer")
+    if kind == "PR" and not mapping.get("date_format"):
+        raise ValueError("Date format required")
+    mapping["labels"] = {
+        key: str(ws[f"{col}{head}"].value) for key, col in cols.items()
+    }
+    mapping["sha256"] = digest
     return ws
 
+
 def create_demo(kind):
-    name='DEMO_'+kind+'.xlsx'
-    path=folder()/name
-    wb=Workbook()
-    ws=wb.active
-    ws.title='DEMO '+kind
-    ws.merge_cells(start_row=1,start_column=1,end_row=1,end_column=len(KEYS[kind]))
-    ws['A1']='DEMO TEMPLATE — '+KINDS[kind]
-    ws['A1'].font=Font(size=16,bold=True)
-    ws.row_dimensions[1].height=32
-    cols={}
-    for n,key in enumerate(KEYS[kind],1):
-        col=get_column_letter(n)
-        cols[key]=col
-        ws.column_dimensions[col].width=28 if key in ['name','specification'] else 17
-        cell=ws.cell(2,n,{'index':'Item No.','number':'Material Number','rfq':'RFQ Date'}.get(key,key.title()))
-        cell.fill=PatternFill('solid',fgColor='205DA8')
-        cell.font=Font(color='FFFFFF',bold=True)
-        ws.cell(3,n).alignment=Alignment(vertical='center',wrap_text=True)
-    ws.row_dimensions[3].height=65
+    name = "DEMO_" + kind + ".xlsx"
+    path = folder() / name
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "DEMO " + kind
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(KEYS[kind]))
+    ws["A1"] = "DEMO TEMPLATE — " + KINDS[kind]
+    ws["A1"].font = Font(size=16, bold=True)
+    ws.row_dimensions[1].height = 32
+    cols = {}
+    for n, key in enumerate(KEYS[kind], 1):
+        col = get_column_letter(n)
+        cols[key] = col
+        ws.column_dimensions[col].width = 28 if key in ["name", "specification"] else 17
+        cell = ws.cell(
+            2,
+            n,
+            {"index": "Item No.", "number": "Material Number", "rfq": "RFQ Date"}.get(
+                key, key.title()
+            ),
+        )
+        cell.fill = PatternFill("solid", fgColor="205DA8")
+        cell.font = Font(color="FFFFFF", bold=True)
+        ws.cell(3, n).alignment = Alignment(vertical="center", wrap_text=True)
+    ws.row_dimensions[3].height = 65
     if not path.exists():
-        with path.open('xb') as f: wb.save(f)
-    mapping=dict(sheet=ws.title,header=2,start=3,columns=cols,date_format='yyyy-mm-dd')
-    validate(kind,name,mapping)
-    return ExcelTemplate.objects.get_or_create(kind=kind,version='DEMO',defaults=dict(path=name,mapping=mapping))[0]
+        with path.open("xb") as f:
+            wb.save(f)
+    mapping = dict(
+        sheet=ws.title, header=2, start=3, columns=cols, date_format="yyyy-mm-dd"
+    )
+    validate(kind, name, mapping)
+    return ExcelTemplate.objects.get_or_create(
+        kind=kind, version="DEMO", defaults=dict(path=name, mapping=mapping)
+    )[0]
+
 
 def ordered(template):
-    return sorted(template.mapping['columns'],key=lambda k:column_index_from_string(template.mapping['columns'][k]))
+    return sorted(
+        template.mapping["columns"],
+        key=lambda k: column_index_from_string(template.mapping["columns"][k]),
+    )
 
-def compute(items,groups):
-    by_id={i.pk:i for i in items}
-    merged={}
+
+def compute(items, groups):
+    by_id = {i.pk: i for i in items}
+    merged = {}
     for group in groups:
-        if not isinstance(group,list) or len(group)<2: raise ValueError('Invalid merge')
-        lines=[by_id[n] for n in group]
-        first=lines[0]
+        if not isinstance(group, list) or len(group) < 2:
+            raise ValueError("Invalid merge")
+        lines = [by_id[n] for n in group]
+        first = lines[0]
         for i in lines:
-            if i.pk in merged or any(getattr(first,k)!=getattr(i,k) for k in KEYS[i.request.kind] if k not in ('index','quantity')): raise ValueError('Different specifications, units or values. Keep separate.')
-            merged[i.pk]=lines
-    result=[]
+            if i.pk in merged or any(
+                getattr(first, k) != getattr(i, k)
+                for k in KEYS[i.request.kind]
+                if k not in ("index", "quantity")
+            ):
+                raise ValueError(
+                    "Different specifications, units or values. Keep separate."
+                )
+            merged[i.pk] = lines
+    result = []
     for i in items:
-        sources=merged.get(i.pk,[i])
-        if i!=sources[0]: continue
-        values={k:getattr(i,k,None) for k in KEYS[i.request.kind]}
-        values.update(index=len(result)+1,quantity=sum(j.quantity for j in sources))
-        result.append((sources,values))
-    if not result: raise ValueError('Select items')
+        sources = merged.get(i.pk, [i])
+        if i != sources[0]:
+            continue
+        values = {k: getattr(i, k, None) for k in KEYS[i.request.kind]}
+        if any(
+            not getattr(i, k)
+            for k in (
+                ["name", "specification", "unit", "category", "quantity", "purpose"]
+                if i.request.kind == "PR"
+                else ["name", "number", "model", "specification", "quantity", "purpose"]
+            )
+        ):
+            raise ValueError("Missing required item information")
+        values.update(index=len(result) + 1, quantity=sum(j.quantity for j in sources))
+        result.append((sources, values))
+    if not result:
+        raise ValueError("Select items")
     return result
 
-def generate(template,rows):
-    cfg=template.mapping
-    wb,digest=inspect_file(template.path)
-    if cfg['sha256']!=digest: raise ValueError('Template changed. Register another version.')
-    ws=wb[cfg['sheet']]
-    start=cfg['start']
-    for offset,(_,values) in enumerate(rows):
-        row=start+offset
+
+def generate(template, rows):
+    cfg = template.mapping
+    wb, digest = inspect_file(template.path)
+    if cfg["sha256"] != digest:
+        raise ValueError("Template changed. Register another version.")
+    ws = wb[cfg["sheet"]]
+    start = cfg["start"]
+    for offset, (_, values) in enumerate(rows):
+        row = start + offset
         if offset:
-            ws.row_dimensions[row].height=ws.row_dimensions[row].height or ws.row_dimensions[start].height
+            ws.row_dimensions[row].height = (
+                ws.row_dimensions[row].height or ws.row_dimensions[start].height
+            )
             for cell in ws[start]:
-                dest=ws.cell(row,cell.column)
-                if not dest.has_style: dest._style=copy(cell._style)
-        for key,col in cfg['columns'].items():
-            cell=ws[f'{col}{row}']
-            value=values[key]
-            if key=='image':
+                dest = ws.cell(row, cell.column)
+                if not dest.has_style:
+                    dest._style = copy(cell._style)
+        for key, col in cfg["columns"].items():
+            cell = ws[f"{col}{row}"]
+            value = values[key]
+            if key == "image":
                 if value:
-                    image=Image(value.path)
-                    ratio=min(1,(ws.column_dimensions[col].width*7-4)/image.width,((ws.row_dimensions[row].height or 15)*1.3-2)/image.height)
-                    image.width*=ratio
-                    image.height*=ratio
-                    ws.add_image(image,cell.coordinate)
+                    image = Image(value.path)
+                    ratio = min(
+                        1,
+                        (ws.column_dimensions[col].width * 7 - 4) / image.width,
+                        ((ws.row_dimensions[row].height or 15) * 1.3 - 2)
+                        / image.height,
+                    )
+                    image.width *= ratio
+                    image.height *= ratio
+                    ws.add_image(image, cell.coordinate)
                 continue
-            cell.value=value
-            if isinstance(value,str): cell.data_type='s'
-            if key=='rfq': cell.number_format=cfg['date_format']
+            cell.value = value
+            if isinstance(value, str):
+                cell.data_type = "s"
+            if key == "rfq":
+                cell.number_format = cfg["date_format"]
     if ws.print_area:
         for area in ws._print_area.ranges:
-            if area.max_row>=start: area.max_row=max(area.max_row,start+len(rows)-1)
-    relative=Path(uuid.uuid4().hex)/(FILES[template.kind]+timezone.localtime().strftime('_%Y%m%d_%H%M%S.xlsx'))
-    out=settings.BASE_DIR/'exported_files'/relative
+            if area.max_row >= start:
+                area.max_row = max(area.max_row, start + len(rows) - 1)
+    relative = Path(uuid.uuid4().hex) / (
+        FILES[template.kind] + timezone.localtime().strftime("_%Y%m%d_%H%M%S.xlsx")
+    )
+    out = settings.BASE_DIR / "exported_files" / relative
     out.parent.mkdir()
-    with out.open('xb') as f: wb.save(f)
+    with out.open("xb") as f:
+        wb.save(f)
     return str(relative.as_posix())
 
-def publish(user,template,rows):
-    path=generate(template,rows)
-    batch=ExportBatch.objects.create(template=template,admin=user,path=path,count=sum(len(s) for s,v in rows))
-    requests={}
-    for sources,values in rows:
-        row=ExportRow.objects.create(batch=batch,position=values['index'],quantity=values['quantity'])
+
+def publish(user, template, rows):
+    path = generate(template, rows)
+    batch = ExportBatch.objects.create(
+        template=template, admin=user, path=path, count=sum(len(s) for s, v in rows)
+    )
+    requests = {}
+    for sources, values in rows:
+        row = ExportRow.objects.create(
+            batch=batch, position=values["index"], quantity=values["quantity"]
+        )
         for i in sources:
-            ExportRowSource.objects.create(row=row,item=i)
-            requests[i.request_id]=i.request
-        if len(sources)>1: audit(user,'Merge items',row,after=[i.pk for i in sources])
+            ExportRowSource.objects.create(row=row, item=i)
+            requests[i.request_id] = i.request
+        if len(sources) > 1:
+            audit(user, "Merge items", row, after=[i.pk for i in sources])
     for obj in requests.values():
-        if obj.status=='PENDING':
-            obj.status='IN_PROGRESS'
-            obj.started=timezone.now()
-            obj.version+=1
+        if obj.status == "PENDING":
+            obj.status = "IN_PROGRESS"
+            obj.started = timezone.now()
+            obj.version += 1
             obj.save()
-            audit(user,'Start processing',obj,'PENDING',obj.status)
-    audit(user,'Export Excel',batch,after=path)
+            audit(user, "Start processing", obj, "PENDING", obj.status)
+    audit(user, "Export Excel", batch, after=path)
     return batch

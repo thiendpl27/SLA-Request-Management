@@ -1,119 +1,169 @@
 import uuid
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models as m
 from django.db.models import Q
 
-P='Purchase Request'
-M='Material Requisition'
-KINDS={'PR':P,'MR':M}
-STATES={'DRAFT':'Draft','PENDING':'Pending','IN_PROGRESS':'In Progress','COMPLETED':'Completed'}
+P = "Purchase Request"
+M = "Material Requisition"
+KINDS = {"PR": P, "MR": M}
+STATES = {
+    "DRAFT": "Draft",
+    "PENDING": "Pending",
+    "IN_PROGRESS": "In Progress",
+    "COMPLETED": "Completed",
+}
+
 
 class User(AbstractUser):
-    full_name=m.CharField(max_length=150)
-    department=m.CharField(max_length=80,default='SLA')
-    team=m.CharField(max_length=80,blank=True)
-    role=m.CharField(max_length=5,choices={'USER':'User','ADMIN':'Admin'},default='USER')
-    temporary=m.BooleanField(default=False)
-    REQUIRED_FIELDS=['full_name']
+    full_name = m.CharField(max_length=150)
+    department = m.CharField(max_length=80, default="SLA")
+    team = m.CharField(max_length=80, blank=True)
+    role = m.CharField(
+        max_length=5, choices={"USER": "User", "ADMIN": "Admin"}, default="USER"
+    )
+    temporary = m.BooleanField(default=False)
+    REQUIRED_FIELDS = ["full_name"]
+
     @property
     def admin(self):
-        return self.role=='ADMIN' or self.is_superuser
-    def save(self,*a,**kw):
-        if self.is_superuser: self.role='ADMIN'
-        super().save(*a,**kw)
+        return self.role == "ADMIN" or self.is_superuser
 
-def ref(cls,**kw):
-    return m.ForeignKey(cls,m.PROTECT,**kw)
+    def save(self, *a, **kw):
+        if self.is_superuser:
+            self.role = "ADMIN"
+        super().save(*a, **kw)
+
+
+def ref(cls, **kw):
+    return m.ForeignKey(cls, m.PROTECT, **kw)
+
 
 class Stamp(m.Model):
-    created=m.DateTimeField(auto_now_add=True,db_index=True)
-    updated=m.DateTimeField(auto_now=True)
-    class Meta: abstract=True
+    created = m.DateTimeField(auto_now_add=True, db_index=True)
+    updated = m.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
 
 class Product(m.Model):
-    name=m.CharField(max_length=160,db_index=True)
-    model=m.CharField(max_length=120,blank=True)
-    specification=m.TextField(max_length=2000)
-    class Meta: abstract=True
+    name = m.CharField(max_length=160, db_index=True)
+    model = m.CharField(max_length=120, blank=True)
+    specification = m.TextField(max_length=2000)
+
+    class Meta:
+        abstract = True
+
 
 class Device(m.Model):
-    category=m.CharField(max_length=120,blank=True)
-    brand=m.CharField(max_length=120,blank=True)
-    unit=m.CharField(max_length=30,blank=True)
-    image=m.ImageField(blank=True)
-    class Meta: abstract=True
+    category = m.CharField(max_length=120, blank=True)
+    brand = m.CharField(max_length=120, blank=True)
+    unit = m.CharField(max_length=30, blank=True)
+    image = m.ImageField(blank=True)
 
-class Master(Product,Stamp):
-    creator=ref(User,related_name='+')
-    editor=ref(User,related_name='+')
-    active=m.BooleanField(default=True)
-    class Meta: abstract=True
+    class Meta:
+        abstract = True
 
-class Equipment(Master,Device): pass
+
+class Master(Product, Stamp):
+    creator = ref(User, related_name="+")
+    editor = ref(User, related_name="+")
+    active = m.BooleanField(default=True)
+
+    class Meta:
+        abstract = True
+
+
+class Equipment(Master, Device):
+    pass
+
+
 class Material(Master):
-    number=m.CharField(max_length=80,unique=True)
+    number = m.CharField(max_length=80, unique=True)
+
 
 class Request(Stamp):
-    token=m.UUIDField(default=uuid.uuid4,unique=True)
-    owner=ref(User)
-    kind=m.CharField(max_length=2,choices=KINDS)
-    status=m.CharField(max_length=12,choices=STATES,default='DRAFT',db_index=True)
-    submitted=m.DateTimeField(null=True,db_index=True)
-    started=m.DateTimeField(null=True)
-    completed=m.DateTimeField(null=True)
-    version=m.PositiveIntegerField(default=1)
+    token = m.UUIDField(default=uuid.uuid4, unique=True)
+    owner = ref(User)
+    kind = m.CharField(max_length=2, choices=KINDS)
+    status = m.CharField(max_length=12, choices=STATES, default="DRAFT", db_index=True)
+    submitted = m.DateTimeField(null=True, db_index=True)
+    started = m.DateTimeField(null=True)
+    completed = m.DateTimeField(null=True)
+    version = m.PositiveIntegerField(default=1)
+
     @property
-    def code(self): return f'{self.kind}-{self.pk:05}'
+    def code(self):
+        return f"{self.kind}-{self.pk:05}"
+
     @property
     def exported(self):
-        lines=list(self.items.all())
-        return bool(lines) and all(hasattr(i,'source') for i in lines)
+        lines = list(self.items.all())
+        return bool(lines) and all(hasattr(i, "source") for i in lines)
+
     @property
     def editable(self):
-        return self.status in ('DRAFT','PENDING') and not self.items.filter(source__isnull=False).exists()
+        return (
+            self.status in ("DRAFT", "PENDING")
+            and not self.items.filter(source__isnull=False).exists()
+        )
 
-class Item(Product,Device):
-    request=m.ForeignKey(Request,m.CASCADE,related_name='items')
-    equipment=ref(Equipment,null=True,blank=True)
-    material=ref(Material,null=True,blank=True)
-    number=m.CharField(max_length=80,blank=True)
-    quantity=m.DecimalField(max_digits=12,decimal_places=3,null=True)
-    purpose=m.CharField(max_length=500)
-    remarks=m.CharField(max_length=500,blank=True)
-    rfq=m.DateField(null=True,blank=True)
+
+class Item(Product, Device):
+    request = m.ForeignKey(Request, m.CASCADE, related_name="items")
+    equipment = ref(Equipment, null=True, blank=True)
+    material = ref(Material, null=True, blank=True)
+    number = m.CharField(max_length=80, blank=True)
+    quantity = m.DecimalField(max_digits=12, decimal_places=3, null=True)
+    purpose = m.CharField(max_length=500)
+    remarks = m.CharField(max_length=500, blank=True)
+    rfq = m.DateField(null=True, blank=True)
+
     class Meta:
-        ordering=['id']
-        constraints=[m.CheckConstraint(condition=Q(quantity__gt=0),name='positive_quantity'),m.CheckConstraint(condition=Q(material=None)|Q(equipment=None),name='one_origin')]
+        ordering = ["id"]
+        constraints = [
+            m.CheckConstraint(condition=Q(quantity__gt=0), name="positive_quantity"),
+            m.CheckConstraint(
+                condition=Q(material=None) | Q(equipment=None), name="one_origin"
+            ),
+        ]
+
 
 class ExcelTemplate(m.Model):
-    kind=m.CharField(max_length=2,choices=KINDS)
-    version=m.CharField(max_length=50)
-    path=m.CharField(max_length=200)
-    mapping=m.JSONField()
+    kind = m.CharField(max_length=2, choices=KINDS)
+    version = m.CharField(max_length=50)
+    path = m.CharField(max_length=200)
+    mapping = m.JSONField()
+
     class Meta:
-        unique_together=[('kind','version')]
+        unique_together = [("kind", "version")]
+
 
 class ExportBatch(m.Model):
-    template=ref(ExcelTemplate)
-    admin=ref(User)
-    created=m.DateTimeField(auto_now_add=True)
-    path=m.CharField(max_length=250,unique=True)
-    count=m.PositiveIntegerField()
-    status=m.CharField(max_length=20,default='EXPORTED')
+    template = ref(ExcelTemplate)
+    admin = ref(User)
+    created = m.DateTimeField(auto_now_add=True)
+    path = m.CharField(max_length=250, unique=True)
+    count = m.PositiveIntegerField()
+    status = m.CharField(max_length=20, default="EXPORTED")
+
 
 class ExportRow(m.Model):
-    batch=ref(ExportBatch,related_name='rows')
-    position=m.PositiveIntegerField()
-    quantity=m.DecimalField(max_digits=18,decimal_places=3)
+    batch = ref(ExportBatch, related_name="rows")
+    position = m.PositiveIntegerField()
+    quantity = m.DecimalField(max_digits=18, decimal_places=3)
+
 
 class ExportRowSource(m.Model):
-    row=ref(ExportRow,related_name='sources')
-    item=m.OneToOneField(Item,m.PROTECT,related_name='source')
+    row = ref(ExportRow, related_name="sources")
+    item = m.OneToOneField(Item, m.PROTECT, related_name="source")
+
 
 class AuditLog(m.Model):
-    actor=ref(User)
-    created=m.DateTimeField(auto_now_add=True)
-    action=m.CharField(max_length=80)
-    target=m.CharField(max_length=100,db_index=True)
-    before=m.JSONField(null=True)
-    after=m.JSONField(null=True)
+    actor = ref(User)
+    created = m.DateTimeField(auto_now_add=True)
+    action = m.CharField(max_length=80)
+    target = m.CharField(max_length=100, db_index=True)
+    before = m.JSONField(null=True)
+    after = m.JSONField(null=True)

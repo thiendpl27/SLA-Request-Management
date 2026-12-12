@@ -1,7 +1,11 @@
 from django import template
 from django.utils.translation import get_language
-register=template.Library()
-VI=dict(line.split('|') for line in """Dashboard|Tổng quan
+
+register = template.Library()
+VI = dict(
+    line.split("|")
+    for line in """Invalid employee ID or password.|Mã nhân viên hoặc mật khẩu không đúng.
+Dashboard|Tổng quan
 WORKSPACE|KHÔNG GIAN LÀM VIỆC
 DATABASES|DANH MỤC
 ACCOUNT|TÀI KHOẢN
@@ -114,8 +118,10 @@ Saved|Đã lưu
 Add at least one item.|Vui lòng thêm mặt hàng.
 Similar equipment found. Check the catalog.|Có thiết bị tương tự. Hãy kiểm tra danh mục.
 ID, name, number, model|Mã, tên, mã liệu, model
-Search equipment by ID, name, model, brand or specification|Tìm theo mã, tên, model, hãng hoặc thông số""".splitlines())
+Search equipment by ID, name, model, brand or specification|Tìm theo mã, tên, model, hãng hoặc thông số""".splitlines()
+)
+
 
 @register.filter
 def tr(value):
-    return VI.get(str(value),value) if get_language()=='vi' else value
+    return VI.get(str(value), value) if get_language() == "vi" else value

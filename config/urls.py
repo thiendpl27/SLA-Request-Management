@@ -1,23 +1,39 @@
-from django.urls import path
 from django.contrib.auth.views import LogoutView
+from django.urls import path
 from django.views.i18n import set_language
-from rms import views as v
-urlpatterns=[
- path('',v.dashboard),path('login/',v.Login.as_view(),name='login'),
- path('logout/',LogoutView.as_view()),path('language/',set_language),
- path('profile/',v.Profile.as_view()),
-]
+
 from rms import catalog as c
-urlpatterns += [
- path('catalog/<kind>/',c.catalog),path('catalog/<kind>/add/',c.manage),
- path('catalog/<kind>/<int:pk>/',c.manage),path('lookup/<kind>/',c.lookup),
- path('photo/<kind>/<int:pk>/',c.photo),
-]
-from rms import requests as req
-urlpatterns += [
- path('new/<kind>/',req.edit),path('requests/',req.listing),
- path('requests/<int:pk>/',req.detail),path('requests/<int:pk>/edit/',req.edit),
- path('requests/<int:pk>/state/',req.transition),
-]
 from rms import exports as e
-urlpatterns += [path('settings/',e.setup),path('export/',e.daily),path('history/',e.history),path('history/<int:pk>/',e.download)]
+from rms import requests as req
+from rms import views as v
+
+urlpatterns = [
+    path("", v.dashboard),
+    path("login/", v.Login.as_view(), name="login"),
+    path("logout/", LogoutView.as_view()),
+    path("language/", set_language),
+    path("profile/", v.Profile.as_view()),
+]
+
+urlpatterns += [
+    path("catalog/<kind>/", c.catalog),
+    path("catalog/<kind>/add/", c.manage),
+    path("catalog/<kind>/<int:pk>/", c.manage),
+    path("lookup/<kind>/", c.lookup),
+    path("photo/<kind>/<int:pk>/", c.photo),
+]
+
+urlpatterns += [
+    path("new/<kind>/", req.edit),
+    path("requests/", req.listing),
+    path("requests/<int:pk>/", req.detail),
+    path("requests/<int:pk>/edit/", req.edit),
+    path("requests/<int:pk>/state/", req.transition),
+]
+
+urlpatterns += [
+    path("settings/", e.setup),
+    path("export/", e.daily),
+    path("history/", e.history),
+    path("history/<int:pk>/", e.download),
+]
