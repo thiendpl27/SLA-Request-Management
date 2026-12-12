@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block content %}
+<section><form class="tools filters">{% for field in form %}<div>{{ field.label_tag }}{{ field }}</div>{% endfor %}<button class="btn btn-primary align-self-end">Search</button></form>
+<div class="tools"><a href="?kind={{ kind }}">All unexported</a><a href="?kind={{ kind }}&since={{ today }}&until={{ today }}">Today</a></div></section>
+<section><form method="post" id="export">{% csrf_token %}<input type="hidden" name="groups" value="[]">
+<div class="tools mb-3"><button type="button" id="merge" class="btn btn-light">Merge Selected</button><button type="button" id="split" class="btn btn-light">Unmerge</button><span>⚠ Possible duplicates</span></div>
+<div class="table-responsive"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Group</th><th>Request ID</th><th>Employee</th><th>Item Name</th><th>Model</th><th>Specification</th><th>Quantity</th><th>Purpose of Use</th></tr></thead>
+{% for i in items %}<tr><td><input type="checkbox" name="items" value="{{ i.pk }}" data-spec="{{ i.specification }}" data-unit="{{ i.unit }}" {% if request.GET.id %}checked{% endif %}></td><td class="group"></td><td><a href="/requests/{{ i.request_id }}/">{{ i.request.code }}</a></td><td>{{ i.request.owner.full_name }}</td><td>{% if i.duplicate %}⚠{% endif %} {{ i.number }} {{ i.name }}</td><td>{{ i.brand }} {{ i.model }}</td><td>{{ i.specification }}</td><td>{{ i.quantity|floatformat:"-3" }} {{ i.unit }}</td><td>{{ i.purpose }}</td></tr>{% empty %}<tr><td colspan="9">No results</td></tr>{% endfor %}</table></div>
+<label>Template version</label><select name="template" required>{% for t in templates %}<option value="{{ t.pk }}">{{ t.version }} · {{ t.path }}</option>{% empty %}<option value="">Register template</option>{% endfor %}</select>
+<button class="btn btn-primary mt-3">Excel Preview</button></form></section>
+<script>
+const boxes=Array.from(document.querySelectorAll('[name=items]'))
+let groups=[]
+function draw(){
+ groups=groups.filter(g=>g.every(b=>b.checked))
+ boxes.forEach(b=>{const n=groups.findIndex(g=>g.includes(b));b.closest('tr').querySelector('.group').textContent=n<0?'':'#'+(n+1)})
+ document.querySelector('[name=groups]').value=JSON.stringify(groups.map(g=>g.map(b=>Number(b.value))))
+}
+document.querySelector('#all').onchange=e=>{boxes.forEach(b=>b.checked=e.target.checked);draw()}
+boxes.forEach(b=>b.onchange=draw)
+document.querySelector('#merge').onclick=()=>{
+ const selected=boxes.filter(b=>b.checked&&!groups.some(g=>g.includes(b)))
+ if(selected.length<2)return alert('Select at least two ungrouped items')
+ if(selected.some(b=>b.dataset.unit!==selected[0].dataset.unit||b.dataset.spec!==selected[0].dataset.spec))return alert('Different units or specifications')
+ groups.push(selected);draw()
+}
+document.querySelector('#split').onclick=()=>{groups=[];draw()}
+</script>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}<section><h2>Excel templates</h2>{% for t in templates %}<details><summary>{{ t.kind }} · {{ t.version }} · {{ t.path }}</summary>{{ t.mapping }}</details>{% endfor %}</section>
+<section class="narrow"><h2>Register template</h2><p>Use a reviewed file in excel_templates/. See docs/EXCEL_TEMPLATE_MAPPING.md.</p><form method="post">{% csrf_token %}{{ form.as_p }}
+{% if headers %}{% for key,col,value in headers %}<p>{{ col }} · {{ value }} → {{ key }}</p>{% endfor %}<button class="btn btn-primary" name="confirm" value="{{ confirm }}">Confirm mapping</button>{% else %}<button class="btn btn-primary">Inspect</button>{% endif %}</form></section>{% endblock %}

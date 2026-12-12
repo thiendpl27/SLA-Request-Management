@@ -19,3 +19,5 @@ urlpatterns += [
  path('requests/<int:pk>/',req.detail),path('requests/<int:pk>/edit/',req.edit),
  path('requests/<int:pk>/state/',req.transition),
 ]
+from rms import exports as e
+urlpatterns += [path('settings/',e.setup),path('export/',e.daily),path('history/',e.history),path('history/<int:pk>/',e.download)]
