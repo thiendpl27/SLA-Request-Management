@@ -17,6 +17,10 @@ Dừng ứng dụng và sao lưu toàn bộ thư mục cũ. Giải nén bản m�
 
 Dữ liệu cục bộ nằm trong `data`. Hai file `admin_account.sqlite3` và `user_account.sqlite3` chứa thông tin tài khoản và mật khẩu băm. Luôn giữ cùng `rms.sqlite3` và `secret`. Xem HUONG_DAN.txt trong ZIP để sao lưu và khôi phục.
 
+## Tìm thiết bị
+
+Trong Equipment Database, chọn Item Name hoặc Model rồi nhập một phần tên hoặc model. Chọn Created by – Employee ID và nhập đầy đủ mã nhân viên, kể cả số 0 ở đầu. Bấm mã trong cột Created để lọc nhanh theo người tạo. Reset xóa bộ lọc.
+
 ## Dashboard Admin
 
 Chọn **New Request** để xem tất cả phiếu đang chờ xử lý, kể cả từ những ngày trước. Các mục quản lý nằm trong thanh bên.
@@ -37,3 +41,6 @@ EXE chưa ký số, đã kiểm tra qua Wine và Chromium. Chưa nghiệm thu tr
 SHA-256
 
 `7b09641faa0e916d2fb13e80fef9d09658fb5d93901f502f9a10d81826dfb205`
+SHA-256 của gói Portable
+
+`21e4525e02585b8bd5bc8a705d7fb32afc688b32a57cb336356aa8e261091acf`
