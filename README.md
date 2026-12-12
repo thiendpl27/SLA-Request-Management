@@ -1,6 +1,6 @@
 # SLA Request Management System · Windows x64
 
-**[Tải SLA_RMS_Portable_x64.zip (28.1 MB)](https://github.com/thiendpl27/SLA-Request-Management/raw/refs/heads/main/downloads/SLA_RMS_Portable_x64.zip)**
+**[Tải SLA_RMS_Portable_x64.zip (28.2 MB)](https://github.com/thiendpl27/SLA-Request-Management/raw/refs/heads/main/downloads/SLA_RMS_Portable_x64.zip)**
 
 Đăng nhập GitHub để tải. Nếu cần, mở [tệp ZIP](downloads/SLA_RMS_Portable_x64.zip) và chọn **Download raw file**.
 
@@ -8,7 +8,7 @@
 
 - Chọn ☀️ để dùng Light Mode (Ice Blue, Ocean, Aqua Green) hoặc 🌙 để dùng Dark Mode (Egyptian Blue, Stone Blue, Scarlet Red). Mặc định là Light Mode. Trình duyệt ghi nhớ lựa chọn theo địa chỉ truy cập.
 - Chọn English, 简体中文 hoặc Tiếng Việt ở góc trên.
-- Purchase Request cần ảnh cho từng thiết bị khi gửi. Có thể dùng ảnh danh mục hoặc lưu nháp khi chưa có ảnh. Material Request cần mục đích sử dụng, ảnh tùy chọn.
+- Purchase Request cần ảnh cho từng thiết bị khi gửi. Có thể dùng ảnh danh mục hoặc lưu nháp khi chưa có ảnh. Material Request cần mục đích sử dụng, ảnh tùy chọn. Các ô nhập liệu của Material Request cao 64 px và tự xếp thành ba, hai hoặc một cột theo độ rộng màn hình.
 - All Requests hiển thị danh sách rút gọn. Export History cho phép tìm theo tên tệp hoặc thời gian và bấm tên để tải lại.
 
 ## Biểu mẫu Excel
@@ -53,4 +53,4 @@ EXE chưa ký số, đã kiểm tra qua Wine và Chromium. Chưa nghiệm thu tr
 
 SHA-256 của gói Portable
 
-`2c6c36f47d2bc56b6f26052e0048742bd30d87744a7169a2206476b4786c9a7b`
+`270acf9c40c8ff365932a6db301f5450049332cd01c91932ab2b1078ed146af3`
