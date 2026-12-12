@@ -69,4 +69,4 @@ def lines(kind,request,old,draft):
     cls=forms.modelform_factory(Item,form=Line,fields=keys,labels=LABELS,widgets={'rfq':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}),'image':forms.FileInput(),'specification':forms.Textarea(attrs={'rows':2})})
     factory=forms.formset_factory(cls,extra=0 if old else 1,can_delete=True,max_num=100,validate_max=True,absolute_max=120)
     initial=[{**forms.model_to_dict(i,fields=keys),'origin':i.equipment_id} for i in old]
-    return factory(request.POST if request.method=='POST' else None,request.FILES,initial=initial,form_kwargs=dict(kind=kind,draft=draft))
+    return factory(request.POST if request.method=='POST' else None,request.FILES or None,initial=initial,form_kwargs=dict(kind=kind,draft=draft))

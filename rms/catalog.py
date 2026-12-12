@@ -58,7 +58,7 @@ def manage(r,kind,pk=None):
     model=TABLE[kind]
     obj=get_object_or_404(model,pk=pk) if pk else None
     old=record(obj)
-    form=master_form(kind,model)(r.POST if r.method=='POST' else None,r.FILES,instance=obj)
+    form=master_form(kind,model)(r.POST if r.method=='POST' else None,r.FILES or None,instance=obj)
     if kind=='PR':
         form.fields['category'].required=form.fields['unit'].required=True
     if kind=='MR': form.fields['model'].required=True
