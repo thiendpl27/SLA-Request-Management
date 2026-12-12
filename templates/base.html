@@ -1,0 +1,23 @@
+{% load i18n %}{% get_current_language as lang %}
+<!doctype html><html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title|default:"Sign In" }} · SLA RMS</title>
+<link rel="stylesheet" href="/static/vendor/dist/css/bootstrap.min.css"><link rel="stylesheet" href="/static/vendor/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
+<body class="{% if not user.is_authenticated %}guest{% endif %}">
+{% if user.is_authenticated %}<aside><div class="logo"><b><i class="bi bi-layers-fill"></i></b> SLA RMS <small>V1.0</small></div>
+<nav><label>WORKSPACE</label>
+<a href="/"><i class="bi bi-grid"></i> Dashboard</a>
+<a href="/new/PR/"><i class="bi bi-cart3"></i> Purchase Request</a>
+<a href="/new/MR/"><i class="bi bi-box-seam"></i> Material Requisition</a>
+<a href="/requests/"><i class="bi bi-files"></i> {% if user.admin %}All Requests{% else %}My Requests{% endif %}</a>
+{% if user.admin %}<a href="/export/"><i class="bi bi-file-earmark-spreadsheet"></i> Daily Export</a><a href="/history/"><i class="bi bi-clock-history"></i> Export History</a>{% endif %}
+<label>DATABASES</label>
+<a href="/catalog/PR/"><i class="bi bi-cpu"></i> Equipment Database</a><a href="/catalog/MR/"><i class="bi bi-boxes"></i> Material Database</a>
+<label>ACCOUNT</label>
+{% if user.admin %}<a href="/catalog/users/"><i class="bi bi-people"></i> User Management</a><a href="/settings/"><i class="bi bi-sliders"></i> System Settings</a>{% endif %}
+<a href="/profile/"><i class="bi bi-person-circle"></i> My Profile</a></nav>
+<form action="/logout/" method="post">{% csrf_token %}<button class="logout"><i class="bi bi-box-arrow-left"></i> Logout</button></form></aside>{% endif %}
+<header>{% if user.is_authenticated %}<button id="menu" aria-label="Menu"><i class="bi bi-list"></i></button><strong>SLA Request Management System</strong>{% endif %}
+<form action="/language/" method="post">{% csrf_token %}<select name="language" aria-label="Language" onchange="this.form.submit()"><option value="en">English</option><option value="vi" {% if lang == 'vi' %}selected{% endif %}>Tiếng Việt</option></select></form>
+{% if user.is_authenticated %}<a href="/profile/" class="who"><b>{{ user.full_name|default:user.username|first }}</b><div>{{ user.full_name|default:user.username }}<small>{{ user.role }}</small></div></a>{% endif %}</header>
+<main>{% for m in messages %}<div class="alert alert-info">{{ m }}</div>{% endfor %}
+{% if title %}<div class="heading"><h1>{{ title }}</h1>{% block actions %}{% endblock %}</div>{% endif %}
+{% block content %}{% endblock %}</main></body></html>
