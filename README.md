@@ -34,7 +34,9 @@ Trong Equipment Database, chọn Item Name hoặc Model rồi nhập một phầ
 
 ## Dashboard Admin
 
-Chọn **New Request** để xem tất cả phiếu đang chờ xử lý, kể cả từ những ngày trước. Các mục quản lý nằm trong thanh bên.
+Chọn **New Request**, **In Progress** hoặc **Completed** để mở danh sách theo trạng thái, gồm cả các ngày trước. Cột nhân viên chỉ hiển thị họ tên. Vẫn có thể tìm theo mã nhân viên.
+
+Khi mở danh sách từ menu hoặc vào Daily Export, ngày bắt đầu và kết thúc mặc định là hôm nay theo giờ Việt Nam. Để xem lại phiếu cũ, chọn **All time** hoặc **All unexported**. Lịch sử xuất mặc định từ 08:00 đến hiện tại.
 
 ## Chia sẻ trong mạng LAN
 
@@ -51,4 +53,4 @@ EXE chưa ký số, đã kiểm tra qua Wine và Chromium. Chưa nghiệm thu tr
 
 SHA-256 của gói Portable
 
-`8e794e648f7ad5c44a1ea22ae3feb0ed96be86c6b0a7e1842135028f415ad96d`
+`31ed2c92c13a827fbdd98610a18d780a8038b9fecfc5cabd471de4eec0c0be9e`
