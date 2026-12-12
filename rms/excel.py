@@ -117,7 +117,7 @@ def generate(template,rows):
             if isinstance(value,str): cell.data_type='s'
             if key=='rfq': cell.number_format=cfg['date_format']
     if ws.print_area:
-        for area in ws.print_area.ranges:
+        for area in ws._print_area.ranges:
             if area.max_row>=start: area.max_row=max(area.max_row,start+len(rows)-1)
     relative=Path(uuid.uuid4().hex)/(FILES[template.kind]+timezone.localtime().strftime('_%Y%m%d_%H%M%S.xlsx'))
     out=settings.BASE_DIR/'exported_files'/relative

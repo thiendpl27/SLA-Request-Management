@@ -47,6 +47,7 @@ class Line(PhotoForm):
         super().__init__(*args,**kwargs)
         self.kind=kind
         self.draft=draft
+        localized(self)
         for field in self.fields.values(): field.required=False
         self.fields['quantity'].min_value=0
         for k in ['model','brand']:
@@ -70,3 +71,14 @@ def lines(kind,request,old,draft):
     factory=forms.formset_factory(cls,extra=0 if old else 1,can_delete=True,max_num=100,validate_max=True,absolute_max=120)
     initial=[{**forms.model_to_dict(i,fields=keys),'origin':i.equipment_id} for i in old]
     return factory(request.POST if request.method=='POST' else None,request.FILES or None,initial=initial,form_kwargs=dict(kind=kind,draft=draft))
+
+from .templatetags.language import tr
+
+def localized(form):
+    for name,field in form.fields.items():
+        field.label=tr(field.label or name.replace('_',' ').capitalize())
+        if 'placeholder' in field.widget.attrs:
+            field.widget.attrs['placeholder']=tr(field.widget.attrs['placeholder'])
+        if isinstance(field,forms.ChoiceField):
+            field.choices=[(value,tr(label)) for value,label in field.choices]
+    return form

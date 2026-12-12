@@ -1,12 +1,12 @@
 {% extends 'base.html' %}{% block content %}
-<section><form class="tools filters">{% for field in form %}<div>{{ field.label_tag }}{{ field }}</div>{% endfor %}<button class="btn btn-primary align-self-end">Search</button></form>
-<div class="tools"><a href="?kind={{ kind }}">All unexported</a><a href="?kind={{ kind }}&since={{ today }}&until={{ today }}">Today</a></div></section>
+<section><form class="tools filters">{% for field in form %}<div>{{ field.label_tag }}{{ field }}</div>{% endfor %}<button class="btn btn-primary align-self-end">{{ 'Search'|tr }}</button></form>
+<div class="tools"><a href="?kind={{ kind }}">{{ 'All unexported'|tr }}</a><a href="?kind={{ kind }}&since={{ today }}&until={{ today }}">{{ 'Today'|tr }}</a></div></section>
 <section><form method="post" id="export">{% csrf_token %}<input type="hidden" name="groups" value="[]">
-<div class="tools mb-3"><button type="button" id="merge" class="btn btn-light">Merge Selected</button><button type="button" id="split" class="btn btn-light">Unmerge</button><span>⚠ Possible duplicates</span></div>
-<div class="table-responsive"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Group</th><th>Request ID</th><th>Employee</th><th>Item Name</th><th>Model</th><th>Specification</th><th>Quantity</th><th>Purpose of Use</th></tr></thead>
-{% for i in items %}<tr><td><input type="checkbox" name="items" value="{{ i.pk }}" data-spec="{{ i.specification }}" data-unit="{{ i.unit }}" {% if request.GET.id %}checked{% endif %}></td><td class="group"></td><td><a href="/requests/{{ i.request_id }}/">{{ i.request.code }}</a></td><td>{{ i.request.owner.full_name }}</td><td>{% if i.duplicate %}⚠{% endif %} {{ i.number }} {{ i.name }}</td><td>{{ i.brand }} {{ i.model }}</td><td>{{ i.specification }}</td><td>{{ i.quantity|floatformat:"-3" }} {{ i.unit }}</td><td>{{ i.purpose }}</td></tr>{% empty %}<tr><td colspan="9">No results</td></tr>{% endfor %}</table></div>
-<label>Template version</label><select name="template" required>{% for t in templates %}<option value="{{ t.pk }}">{{ t.version }} · {{ t.path }}</option>{% empty %}<option value="">Register template</option>{% endfor %}</select>
-<button class="btn btn-primary mt-3">Excel Preview</button></form></section>
+<div class="tools mb-3"><button type="button" id="merge" class="btn btn-light">{{ 'Merge Selected'|tr }}</button><button type="button" id="split" class="btn btn-light">{{ 'Unmerge'|tr }}</button><span>{{ '⚠ Possible duplicates'|tr }}</span></div>
+<div class="table-responsive"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>{{ 'Group'|tr }}</th><th>{{ 'Request ID'|tr }}</th><th>{{ 'Employee'|tr }}</th><th>{{ 'Item Name'|tr }}</th><th>Model</th><th>{{ 'Specification'|tr }}</th><th>{{ 'Quantity'|tr }}</th><th>{{ 'Purpose of Use'|tr }}</th></tr></thead>
+{% for i in items %}<tr><td><input type="checkbox" name="items" value="{{ i.pk }}" data-spec="{{ i.specification }}" data-unit="{{ i.unit }}" {% if request.GET.id %}checked{% endif %}></td><td class="group"></td><td><a href="/requests/{{ i.request_id }}/">{{ i.request.code }}</a></td><td>{{ i.request.owner.full_name }}</td><td>{% if i.duplicate %}⚠{% endif %} {{ i.number }} {{ i.name }}</td><td>{{ i.brand }} {{ i.model }}</td><td>{{ i.specification }}</td><td>{{ i.quantity|floatformat:"-3" }} {{ i.unit }}</td><td>{{ i.purpose }}</td></tr>{% empty %}<tr><td colspan="9">{{ 'No results'|tr }}</td></tr>{% endfor %}</table></div>
+<label>{{ 'Template version'|tr }}</label><select name="template" required>{% for t in templates %}<option value="{{ t.pk }}">{{ t.version }} · {{ t.path }}</option>{% empty %}<option value="">{{ 'Register template'|tr }}</option>{% endfor %}</select>
+<button class="btn btn-primary mt-3">{{ 'Excel Preview'|tr }}</button></form></section>
 <script>
 const boxes=Array.from(document.querySelectorAll('[name=items]'))
 let groups=[]

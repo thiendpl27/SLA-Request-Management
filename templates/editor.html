@@ -4,8 +4,8 @@
 {{ fs.management_form }}{{ fs.non_form_errors }}
 <div id="lines">{% for f in fs %}{% include 'line.html' %}{% endfor %}</div>
 <template>{% include 'line.html' with f=fs.empty_form %}</template>
-<div class="tools"><button type="button" class="btn btn-light me-auto" id="add"><i class="bi bi-plus"></i> {% if obj.kind == 'PR' %}Add New Equipment{% else %}Add Material{% endif %}</button>
-{% if obj.status == 'DRAFT' %}<button class="btn btn-outline-primary" name="action" value="draft">Save Draft</button>{% endif %}
-<button type="button" id="review" class="btn btn-primary">Review</button></div>
-<dialog><h2>Review</h2><div id="summary"></div><button type="button" class="btn btn-light" onclick="this.closest('dialog').close()">Edit</button> <button class="btn btn-primary" name="action" value="submit">Submit Request</button></dialog></form>
+<div class="tools"><button type="button" class="btn btn-light me-auto" id="add"><i class="bi bi-plus"></i> {% if obj.kind == 'PR' %}{{ 'Add New Equipment'|tr }}{% else %}{{ 'Add Material'|tr }}{% endif %}</button>
+{% if obj.status == 'DRAFT' %}<button class="btn btn-outline-primary" name="action" value="draft">{{ 'Save Draft'|tr }}</button>{% endif %}
+<button type="button" id="review" class="btn btn-primary">{{ 'Review'|tr }}</button></div>
+<dialog><h2>{{ 'Review'|tr }}</h2><div id="summary"></div><button type="button" class="btn btn-light" onclick="this.closest('dialog').close()">{{ 'Edit'|tr }}</button> <button class="btn btn-primary" name="action" value="submit">{{ 'Submit Request'|tr }}</button></dialog></form>
 <script defer src="/static/editor.js"></script>{% endblock %}

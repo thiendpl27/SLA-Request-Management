@@ -1,5 +1,5 @@
-<section class="line"><div class="heading"><h2>Item <span></span></h2><button type="button" class="remove text-danger"><i class="bi bi-trash"></i> Remove</button></div>
+<section class="line"><div class="heading"><h2>{{ 'Item'|tr }} <span></span></h2><button type="button" class="remove text-danger"><i class="bi bi-trash"></i> {{ 'Remove'|tr }}</button></div>
 <div hidden>{{ f.DELETE }}{{ f.origin }}</div>{{ f.non_field_errors }}{{ f.origin.errors }}
-{% if obj.kind == 'PR' %}<input class="find" placeholder="Search equipment by ID, name, model, brand or specification">{% endif %}<div class="results"></div>
+{% if obj.kind == 'PR' %}<input class="find" placeholder="{{ 'Search equipment by ID, name, model, brand or specification'|tr }}">{% endif %}<div class="results"></div>
 <img class="photo" {% if f.photo %}src="{{ f.photo }}"{% else %}hidden{% endif %}>
 <div class="grid">{% for field in f.visible_fields %}{% if field.name != 'DELETE' %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div></section>

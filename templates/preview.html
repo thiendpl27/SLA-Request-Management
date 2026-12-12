@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% block content %}<section><h2>{{ t.version }} · {{ t.get_kind_display }} · {{ data|length }} rows</h2>
-<div class="table-responsive my-4"><table><tr>{% for key in keys %}<th>{{ key }}</th>{% endfor %}<th>Sources</th></tr>
+{% extends 'base.html' %}{% block content %}<section><h2>{{ t.version }} · {{ t.get_kind_display|tr }} · {{ data|length }} rows</h2>
+<div class="table-responsive my-4"><table><tr>{% for key in keys %}<th>{{ key }}</th>{% endfor %}<th>{{ 'Sources'|tr }}</th></tr>
 {% for sources,values in data %}<tr>{% for value in values %}<td>{% if value.name %}<img src="/photo/item/{{ sources.0.pk }}/">{% else %}{{ value|default_if_none:"" }}{% endif %}</td>{% endfor %}<td>{% for i in sources %}{{ i.request.code }} #{{ i.pk }} × {{ i.quantity }}<br>{% endfor %}</td></tr>{% endfor %}</table></div>
-<form method="post">{% csrf_token %}<input type="hidden" name="ticket" value="{{ ticket }}"><button type="button" class="btn btn-light" onclick="history.back()">Edit</button> <button class="btn btn-primary">Export Excel</button></form></section>{% endblock %}
+<form method="post">{% csrf_token %}<input type="hidden" name="ticket" value="{{ ticket }}"><button type="button" class="btn btn-light" onclick="history.back()">{{ 'Edit'|tr }}</button> <button class="btn btn-primary">{{ 'Export Excel'|tr }}</button></form></section>{% endblock %}

@@ -149,3 +149,4 @@ LANGUAGE_CODE = 'en'
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = os.getenv('RMS_TLS') == '1'
 LOGGING = {'version':1,'disable_existing_loggers':False,'handlers':{'disk':{'class':'logging.handlers.RotatingFileHandler','filename':BASE_DIR/'logs/application.log','maxBytes':2000000,'backupCount':4}},'loggers':{'django.request':{'handlers':['disk'],'level':'WARNING'}}}
 MIDDLEWARE.append('rms.permissions.Access')
+TEMPLATES[0]['OPTIONS']['builtins']=['rms.templatetags.language']

@@ -5,7 +5,7 @@ from django.db import transaction
 from django.views.decorators.http import require_POST
 from django import forms
 from .services import *
-from .forms import lines
+from .forms import lines,localized
 
 class Filters(forms.Form):
     q=forms.CharField(required=False,widget=forms.TextInput(attrs={'placeholder':'ID, name, number, model'}))
@@ -23,7 +23,7 @@ def scoped(user):
 
 def listing(r):
     rows=scoped(r.user)
-    form=Filters(r.GET)
+    form=localized(Filters(r.GET))
     if not r.user.admin:
         for k in ['employee','team','exported']: del form.fields[k]
     if form.is_valid():

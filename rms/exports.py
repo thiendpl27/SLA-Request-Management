@@ -51,6 +51,8 @@ def daily(r):
             logging.getLogger('django.request').exception('Export failed')
             return HttpResponse('Export failed. Check template and disk.',status=500)
     form=Range(r.GET or {'kind':'PR'})
+    from .forms import localized
+    localized(form)
     if not form.is_valid(): return HttpResponseBadRequest()
     d=form.cleaned_data
     kind=d['kind']
