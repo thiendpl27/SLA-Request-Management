@@ -173,6 +173,7 @@ USER|Nhân viên|员工
 Admin|Quản trị viên|管理员
 User|Nhân viên|员工
 Model|Model|型号
+Product Model|Model sản phẩm|产品型号
 rows|dòng|行
 Back|Quay lại|返回
 Choose Excel file|Chọn tệp Excel|选择 Excel 文件

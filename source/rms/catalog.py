@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.forms.models import model_to_dict
-from django.http import FileResponse, Http404, JsonResponse
+from django.http import FileResponse, Http404, HttpResponseBadRequest, JsonResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import FIELDS, localized, master_form
@@ -61,6 +62,25 @@ def catalog(r, kind):
     if kind == "PR":
         rows = rows.select_related("creator", "editor")
     return render(r, "catalog.html", dict(title=TITLES[kind], kind=kind, rows=rows))
+
+
+@admin_only
+@require_POST
+@transaction.atomic
+def material_status(r, pk):
+    value = r.POST.get("active")
+    if value not in ("0", "1"):
+        return HttpResponseBadRequest()
+    material = get_object_or_404(Material.objects.select_for_update(), pk=pk)
+    active = value == "1"
+    if material.active != active:
+        previous = material.active
+        material.active = active
+        material.editor = r.user
+        material.save(update_fields=["active", "editor", "updated"])
+        audit(r.user, "Update", material, {"active": previous}, {"active": active})
+    query = r.GET.urlencode()
+    return redirect("/catalog/MR/" + ("?" + query if query else ""))
 
 
 def lookup(r, kind):
@@ -129,6 +149,8 @@ def manage(r, kind, pk=None):
         form.fields["category"].required = form.fields["unit"].required = True
     if kind == "MR":
         form.fields["model"].required = True
+        if pk is None:
+            del form.fields["active"]
     if form.is_valid():
         if model != User:
             if not pk:

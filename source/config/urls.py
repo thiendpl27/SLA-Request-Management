@@ -17,6 +17,7 @@ urlpatterns = [
 ]
 
 urlpatterns += [
+    path("catalog/MR/<int:pk>/status/", c.material_status),
     path("catalog/<kind>/", c.catalog),
     path("catalog/<kind>/add/", c.manage),
     path("catalog/<kind>/<int:pk>/", c.manage),

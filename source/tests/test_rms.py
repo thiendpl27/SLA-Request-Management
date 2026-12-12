@@ -184,6 +184,42 @@ class Flow(Setup, TestCase):
             self.assertEqual(self.client.post("/new/MR/", d).status_code, 200)
         self.assertFalse(Request.objects.exists())
 
+    def test_product_model_and_admin_switch(self):
+        mat = self.add(model="VB5010").items.get().material
+        path = "/catalog/MR/"
+        url = f"{path}{mat.pk}/status/"
+        page = self.client.get(path)
+        self.assertContains(page, "<th>Product Model</th><th>Material Number</th><th>Item Name</th>")
+        self.assertContains(page, "<td>VB5010</td><td>001</td><td>Test</td>")
+        self.assertNotContains(page, 'role="switch"')
+        self.assertEqual(self.client.post(url, {"active": "0"}).status_code, 403)
+        self.assertContains(self.client.get("/new/MR/"), "Product Model")
+        self.assertNotContains(self.client.get("/new/PR/"), "Product Model")
+        self.client.force_login(self.a)
+        self.assertContains(self.client.get(path), 'aria-checked="true"')
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(self.client.post(url, {}).status_code, 400)
+        for value in ("0", "0", "1"):
+            self.assertRedirects(self.client.post(url + "?q=001", {"active": value}), path + "?q=001")
+            mat.refresh_from_db()
+            self.assertEqual(mat.active, value == "1")
+            self.assertEqual(mat.editor, self.a)
+            self.assertEqual(bool(self.client.get("/lookup/MR/?q=001").json()), mat.active)
+
+    def test_new_material_is_active(self):
+        self.client.force_login(self.a)
+        url = "/catalog/MR/add/"
+        self.assertNotContains(self.client.get(url), 'name="active"')
+        values = dict(number="001", name="Cable", specification="A", model="N/A")
+        self.assertRedirects(self.client.post(url, values), "/catalog/MR/")
+        mat = Material.objects.get()
+        self.assertTrue(mat.active)
+        edit = f"/catalog/MR/{mat.pk}/"
+        self.assertContains(self.client.get(edit), 'name="active"')
+        self.assertRedirects(self.client.post(edit, values), "/catalog/MR/")
+        mat.refresh_from_db()
+        self.assertFalse(mat.active)
+
     def test_material_catalog_image(self):
         url = "/catalog/MR/add/"
         values = dict(number="001", name="Cable", specification="A", model="N/A", active="on")

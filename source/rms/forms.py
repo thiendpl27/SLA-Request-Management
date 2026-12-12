@@ -86,8 +86,8 @@ def master_form(kind, model):
     return forms.modelform_factory(
         model,
         form=EquipmentForm if kind == "PR" else PhotoForm,
-        fields=FIELDS[kind] + (["image"] if kind == "MR" else []) + ["active"],
-        labels=LABELS | {"image": "Image"} if kind == "MR" else LABELS,
+        fields=(["model", "number", "name", "specification", "image"] if kind == "MR" else FIELDS[kind]) + ["active"],
+        labels=LABELS | {"model": "Product Model", "image": "Image"} if kind == "MR" else LABELS,
         widgets={
             "image": forms.FileInput(attrs={"accept": "image/jpeg,image/png"}),
             "specification": forms.Textarea(attrs={"rows": 3}),
@@ -164,7 +164,7 @@ def lines(kind, request, old, draft):
         Item,
         form=Line,
         fields=keys,
-        labels=LABELS | PURCHASE_FIELDS | {"specification": "Specification"} if kind == "PR" else LABELS | {"name": "Material Name", "image": "Image (optional)"},
+        labels=LABELS | PURCHASE_FIELDS | {"specification": "Specification"} if kind == "PR" else LABELS | {"model": "Product Model", "name": "Material Name", "image": "Image (optional)"},
         widgets={
             "rfq": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "image": forms.FileInput(attrs={"accept": "image/jpeg,image/png"}),
