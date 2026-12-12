@@ -30,7 +30,7 @@ Dữ liệu cục bộ nằm trong `data`. Hai file `admin_account.sqlite3` và 
 
 ## Tìm thiết bị
 
-Trong Equipment Database, chọn Item Name hoặc Model rồi nhập một phần tên hoặc model. Chọn Created by – Employee ID và nhập đầy đủ mã nhân viên, kể cả số 0 ở đầu. Bấm mã trong cột Created để lọc nhanh theo người tạo. Reset xóa bộ lọc.
+Trong Equipment Database, chọn Item Name hoặc Model rồi nhập một phần tên hoặc model. Chọn Created by – Employee ID và nhập đầy đủ mã nhân viên, kể cả số 0 ở đầu. Bấm tên trong cột Created by để lọc nhanh theo người tạo. Bảng có 14 cột riêng. Cột Image nằm ngay sau Specification. Bấm ảnh để xem lớn hoặc cuộn ngang để xem thêm cột trên màn hình nhỏ. Reset xóa bộ lọc.
 
 ## Dashboard Admin
 
@@ -53,4 +53,4 @@ EXE chưa ký số, đã kiểm tra qua Wine và Chromium. Chưa nghiệm thu tr
 
 SHA-256 của gói Portable
 
-`31ed2c92c13a827fbdd98610a18d780a8038b9fecfc5cabd471de4eec0c0be9e`
+`2c6c36f47d2bc56b6f26052e0048742bd30d87744a7169a2206476b4786c9a7b`
