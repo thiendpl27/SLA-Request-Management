@@ -17,8 +17,23 @@ Dừng ứng dụng và sao lưu toàn bộ thư mục cũ. Giải nén bản m�
 
 Dữ liệu cục bộ nằm trong `data`. Hai file `admin_account.sqlite3` và `user_account.sqlite3` chứa thông tin tài khoản và mật khẩu băm. Luôn giữ cùng `rms.sqlite3` và `secret`. Xem HUONG_DAN.txt trong ZIP để sao lưu và khôi phục.
 
-Bản DEMO chỉ chạy trên localhost, dùng HTTP và mẫu Excel thử. EXE chưa ký số. Đã kiểm tra qua Wine và Chromium, chưa nghiệm thu Windows thật. Chỉ dùng dữ liệu thử và giới hạn người được sử dụng máy Host.
+## Dashboard Admin
 
-SHA-256 của gói Portable
+Chọn **New Request** để xem tất cả phiếu đang chờ xử lý, kể cả từ những ngày trước. Các mục quản lý nằm trong thanh bên.
 
-`6c31570997796eba9f23d644d09baee680bffd70e9d9d9292181434c52fc5b40`
+## Chia sẻ trong mạng LAN
+
+1. Trên máy Host mở SLA_RMS.exe và đăng nhập Admin qua http://127.0.0.1:8765/ hoặc địa chỉ hiện trong cửa sổ nếu cổng bận.
+2. Mở System Settings → Host and LAN (Cấu hình hệ thống → Máy chủ và mạng LAN). Chọn cổng TCP được IT duyệt, mặc định 8765.
+3. Trong Host LAN IPv4 chọn hoặc nhập IPv4 được cấp cho máy Host. Có thể xem dòng IPv4 Address của Ethernet hoặc Wi-Fi đang dùng bằng ipconfig. Tránh chọn IP VPN hay card ảo. Không nhập 127.0.0.1 hay IP máy người dùng.
+4. Chỉ khi IT đã cho phép, đánh dấu xác nhận và chọn Save network settings. Dừng EXE bằng Ctrl+C rồi mở lại. Dùng địa chỉ hiện ở dòng LAN hoặc Share with colleagues để gửi đồng nghiệp. Ví dụ http://192.168.1.25:8765/ nếu máy Host có IPv4 192.168.1.25. Không gửi địa chỉ localhost.
+5. Admin tạo tài khoản thử cho đồng nghiệp trong User Management. Máy LAN chỉ có chức năng đăng nhập trên trang đầu. Giữ Host bật và EXE chạy. Nếu máy khách không truy cập được, kiểm tra IP, cổng và nhờ IT kiểm tra quyền kết nối, không tắt firewall.
+6. Muốn tắt LAN, xóa IPv4, lưu và khởi động lại. Nếu IP thay đổi hoặc cổng bận, dùng liên kết local in trên cửa sổ, kiểm tra lại cấu hình. LAN chỉ bật trên IP và cổng đã chọn.
+
+Đây là bản DEMO HTTP chưa mã hóa, chỉ dùng tài khoản và dữ liệu thử. Không mở ra Internet. Firewall và phân quyền mạng do IT quản lý. Khi chuyển sang máy khác, không sao chép data/network.json để tránh dùng lại cấu hình mạng cũ.
+
+EXE chưa ký số, đã kiểm tra qua Wine và Chromium. Chưa nghiệm thu trên Windows và LAN công ty.
+
+SHA-256
+
+`7b09641faa0e916d2fb13e80fef9d09658fb5d93901f502f9a10d81826dfb205`
