@@ -1,0 +1,74 @@
+from django.shortcuts import render,redirect,get_object_or_404
+from django.http import JsonResponse,FileResponse,Http404
+from django.db import transaction
+from django.core.exceptions import PermissionDenied
+from django.forms.models import model_to_dict
+from django.contrib import messages
+from .forms import *
+from .permissions import audit,admin_only
+
+TABLE={'PR':Equipment,'MR':Material,'users':User}
+TITLES={'PR':'Equipment Database','MR':'Material Database','users':'User Management'}
+
+def search(kind,q,active=True):
+    model=TABLE.get(kind)
+    if not model: raise Http404
+    rows=model.objects.order_by('-id')
+    if active is not None: rows=rows.filter(**{'is_active' if model==User else 'active':active})
+    if q:
+        fields=['username','full_name','team','department'] if model==User else [f for f in FIELDS[kind] if f!='image']
+        cond=Q()
+        for field in fields: cond|=Q(**{field+'__icontains':q})
+        if kind=='PR' and q.upper().removeprefix('EQ-').isdigit(): cond|=Q(pk=q.upper().removeprefix('EQ-')[:15])
+        rows=rows.filter(cond)
+    return rows
+
+def catalog(r,kind):
+    if kind=='users' and not r.user.admin: raise PermissionDenied
+    status=r.GET.get('active','')
+    rows=search(kind,r.GET.get('q','').strip(),{'1':True,'0':False}.get(status) if r.user.admin else True)
+    return render(r,'catalog.html',dict(title=TITLES[kind],kind=kind,rows=rows))
+
+def lookup(r,kind):
+    if kind not in KINDS: raise Http404
+    q=r.GET.get('q','').strip()
+    rows=search(kind,q)
+    if kind=='MR' and 'exact' in r.GET: rows=rows.filter(number=q)
+    return JsonResponse(list(rows.values('id',*[f for f in FIELDS[kind] if f!='image'],*(['image'] if kind=='PR' else []))[:15]),safe=False)
+
+def photo(r,kind,pk):
+    if kind=='item':
+        rows=Item.objects.all()
+        if not r.user.admin: rows=rows.filter(request__owner=r.user)
+    else:
+        rows=Equipment.objects.all() if r.user.admin else Equipment.objects.filter(active=True)
+    obj=get_object_or_404(rows,pk=pk)
+    if not obj.image: raise Http404
+    return FileResponse(obj.image.open(),content_type='image/jpeg')
+
+def record(obj):
+    if not obj: return None
+    fields=['username','full_name','department','team','role','is_active'] if isinstance(obj,User) else None
+    return {k:str(v) for k,v in model_to_dict(obj,fields=fields).items()}
+
+@admin_only
+@transaction.atomic
+def manage(r,kind,pk=None):
+    if kind not in TABLE: raise Http404
+    model=TABLE[kind]
+    obj=get_object_or_404(model,pk=pk) if pk else None
+    old=record(obj)
+    form=master_form(kind,model)(r.POST if r.method=='POST' else None,r.FILES,instance=obj)
+    if kind=='PR':
+        form.fields['category'].required=form.fields['unit'].required=True
+    if kind=='MR': form.fields['model'].required=True
+    if form.is_valid():
+        if model!=User:
+            if not pk: form.instance.creator=r.user
+            form.instance.editor=r.user
+        obj=form.save()
+        audit(r.user,'Update' if pk else 'Create',obj,old,record(obj))
+        if model==User and form.cleaned_data['password_new']: audit(r.user,'Set temporary password',obj)
+        messages.success(r,'Saved')
+        return redirect(f'/catalog/{kind}/')
+    return render(r,'form.html',dict(title=TITLES[kind],form=form))

@@ -7,3 +7,9 @@ urlpatterns=[
  path('logout/',LogoutView.as_view()),path('language/',set_language),
  path('profile/',v.Profile.as_view()),
 ]
+from rms import catalog as c
+urlpatterns += [
+ path('catalog/<kind>/',c.catalog),path('catalog/<kind>/add/',c.manage),
+ path('catalog/<kind>/<int:pk>/',c.manage),path('lookup/<kind>/',c.lookup),
+ path('photo/<kind>/<int:pk>/',c.photo),
+]
