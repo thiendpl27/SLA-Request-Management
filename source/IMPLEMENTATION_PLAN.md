@@ -1,11 +1,14 @@
-# SLA RMS 1.0
-0. Kiểm kê Linux x64, Python 3.12.14, Git 2.56.1, quyền ghi và nguồn gói.
-1. Django monolith, user riêng, schema, migrations, kiểm tra database trống.
-2. Đăng nhập, vai trò, dashboard và ngôn ngữ.
-3. Danh mục, tra cứu và ảnh riêng tư.
-4. Phiếu nhiều dòng, snapshot, kiểm tra phiên bản.
-5. Quản trị nhân viên và chuyển trạng thái.
-6. Mẫu DEMO, chọn dòng, gộp thủ công, preview và lịch sử.
-7. Kiểm thử quyền, race, file và lỗi giao dịch.
-8. Windows x64, wheelhouse, Waitress, backup, hướng dẫn.
-9. Đối chiếu nghiệm thu, chỉ tag khi đủ điều kiện.
+# V1.0 implementation plan
+
+This is a record of the original work sequence. See the [feature matrix](../docs/FEATURE_STATUS.md) for delivered behavior.
+
+1. Inventory Linux x64, Python 3.12, Git, storage and package access.
+2. Build the Django application, custom user, schema and empty database migrations.
+3. Establish login, roles, dashboards and language selection.
+4. Implement catalogs, lookup and protected images.
+5. Add multi-line requests, snapshots and revision checks.
+6. Manage employees and request state changes.
+7. Prepare demo templates, preview and history. The original line-selection and manual-merge plan was superseded by whole-request selection.
+8. Test access, races, uploads and transaction failures.
+9. Prepare Windows x64 packaging, offline dependencies, Waitress and recovery instructions.
+10. Complete [external acceptance](docs/RELEASE_CHECKLIST.md) before authorizing a release tag.

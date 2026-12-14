@@ -5,7 +5,9 @@ cd /d "%~dp0.." || exit /b 1
 if errorlevel 1 goto failed
 .venv\Scripts\python.exe manage.py collectstatic --noinput
 if errorlevel 1 goto failed
-echo For a new database run .venv\Scripts\python.exe manage.py createsuperuser OR manage.py demo for testing only.
+echo For a new database run .venv\Scripts\python.exe manage.py createsuperuser to create an administrator.
+echo For demonstration templates run .venv\Scripts\python.exe manage.py demo_templates.
+echo Alternatively, on an empty test database only, run .venv\Scripts\python.exe manage.py demo.
 if errorlevel 1 goto failed
 exit /b 0
 :failed

@@ -1,7 +1,10 @@
-# Portable build
-Use an empty temporary BUILD directory outside the repository. Place the official CPython 3.12.10 Windows embeddable amd64 ZIP from python.org in BUILD/runtime.zip. The script checks its SHA-256. Use the pinned Windows wheelhouse. Build from the repository root with Zig 0.13.0 and Python 3.12.
+# Windows portable build
 
-    zig cc -target x86_64-windows-gnu -Wl,--subsystem,windows -Os -s packaging_windows/launcher.c -o BUILD/SLA_RMS.exe
-    python packaging_windows/build.py BUILD
+Start in `source/` with CPython 3.12 and Zig 0.13.0. Prepare [Windows wheels](../../docs/OFFLINE_INSTALLATION.md) in `source/wheelhouse/`. Use a new empty BUILD directory **outside** the checkout. Substitute its actual path for BUILD below. Place the official CPython 3.12.10 embeddable amd64 archive at `BUILD/runtime.zip`. The builder checks its SHA-256 and wheel count. Independently verify the wheel contents.
 
-Distribute BUILD/SLA_RMS_Portable_x64.zip only. Never package a directory used for tests. Verify signature policy and review Python runtime security updates with IT before any production deployment. This demo is loopback-only and unsigned.
+```bash
+zig cc -target x86_64-windows-gnu -Wl,--subsystem,windows -Os -s packaging_windows/launcher.c -o BUILD/SLA_RMS.exe
+python packaging_windows/build.py BUILD
+```
+
+The artifact is `BUILD/SLA_RMS_Portable_x64.zip`. Start and stop launchers use the same compiled executable under different names. Never distribute a used installation. The demo is unsigned. Review runtime updates, signing, legacy network settings and [Windows acceptance](../../docs/TEST_REPORT.md) before deployment.
