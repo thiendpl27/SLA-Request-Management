@@ -106,7 +106,7 @@ class Line(PhotoForm):
         self.draft = draft
         if kind == "PR":
             self.initial.setdefault("rfq", timezone.localdate())
-            self.fields["quantity"].widget = forms.TextInput(attrs={"inputmode": "decimal"})
+        self.fields["quantity"].widget = forms.TextInput(attrs={"inputmode": "decimal"})
         localized(self)
         for field in self.fields.values():
             field.required = False

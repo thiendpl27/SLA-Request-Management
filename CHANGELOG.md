@@ -2,6 +2,9 @@
 
 ## v1.1
 
+- **Back up before upgrading.** PR and MR now have separate sequences. Existing requests are renumbered within each type. Earlier documents may show different codes.
+- My drafts lists personal drafts for both request types. Administrators can reject material requests. Material actions and direct quantity entry match the purchase workflow.
+
 - Changing a device model, brand or material number clears the previous image. Inactive materials display a warning during lookup.
 - Draft deletion checks the current revision. Administrators see submitted requests in All Requests and can open their own drafts separately.
 - A full request code matches both the type and number. Request and catalog lists show up to 50 records per page.

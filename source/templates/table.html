@@ -10,7 +10,8 @@
         <th>{{ 'Created'|tr }}</th>
         {% if not compact %}<th>{{ 'Updated'|tr }}</th>{% endif %}
         <th>{{ 'Status'|tr }}</th>
-        {% if not compact %}
+        {% if own_drafts %}<th>{{ 'Actions'|tr }}</th>
+        {% elif not compact %}
           {% if user.admin %}<th>{{ 'Export'|tr }}</th>{% endif %}
           <th></th>
         {% endif %}
@@ -29,7 +30,9 @@
         <td>{{ x.created|date:"d M Y" }}</td>
         {% if not compact %}<td>{{ x.updated|date:"d M H:i" }}</td>{% endif %}
         <td><span class="pill {{ x.status }}">{{ x.get_status_display|tr }}</span></td>
-        {% if not compact %}
+        {% if own_drafts %}
+          <td><a href="/requests/{{ x.pk }}/edit/">{{ 'Edit'|tr }}</a></td>
+        {% elif not compact %}
           {% if user.admin %}
             <td>{% if x.status == 'DRAFT' %}—{% elif x.exported %}{{ 'Exported'|tr }}{% else %}{{ 'Not Exported'|tr }}{% endif %}</td>
           {% endif %}
@@ -37,7 +40,7 @@
         {% endif %}
       </tr>
       {% empty %}
-      <tr><td colspan="{% if compact %}7{% elif user.admin %}10{% else %}8{% endif %}" class="text-center p-5">{{ 'No requests found'|tr }}</td></tr>
+      <tr><td colspan="{% if own_drafts %}8{% elif compact %}7{% elif user.admin %}10{% else %}8{% endif %}" class="text-center p-5">{{ 'No requests found'|tr }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

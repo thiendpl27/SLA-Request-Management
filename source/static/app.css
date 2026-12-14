@@ -192,6 +192,7 @@ dialog.PR{width:min(96%,1600px)}
 [data-bs-theme=dark] .alert-info{background:#123b5e;color:#d9eeff;border-color:#345e82}
 [data-bs-theme=dark] a:hover{color:white}
 
+.material-actions,.material-actions-header{position:sticky;right:0;background:var(--bs-body-bg);box-shadow:-1px 0 var(--line)}
 /* Keep wide equipment records inside their own scroll region. */
 .equipment-scroll{max-height:70vh;scrollbar-color:#7999b5 transparent}
 .equipment-scroll:focus-visible{outline:2px solid var(--ocean)}
@@ -201,7 +202,7 @@ dialog.PR{width:min(96%,1600px)}
 .equipment td:is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(9),:nth-child(11)){min-width:82px}
 .equipment .spec{min-width:155px;white-space:pre-line}
 .equipment img{width:68px;height:52px;object-fit:contain}
-.equipment a+a{margin-left:10px}
+.equipment a+a,.material-actions a+a{margin-left:10px}
 .equipment tbody tr{background:white}
 .equipment tbody tr:hover{background:#f1faf9}
 [data-bs-theme=dark] .equipment tbody tr{background:#0a2b4b}

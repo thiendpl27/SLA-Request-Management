@@ -6,13 +6,15 @@
 
 **New Request** counts pending work across dates. Open **All Requests** and filter by request code, employee, team, type, state or creation date. Other employees' drafts remain private. Use **My drafts** for your own unfinished work.
 
+On upgrade, existing requests are renumbered by creation order within PR and MR. The first saved request of each type is 00001. Codes are shared across employees and assigned on first save, including drafts. Existing links and export records retain their internal references. Earlier documents may show old codes.
+
 Open a row to review the specifications, image, quantity and purpose. Viewing alone leaves the state unchanged.
 
 | Decision | Action | Result |
 |---|---|---|
 | Send to purchasing or materials staff | Export pending requests of one type in **Daily Export**. | In Progress. Employees can no longer edit the request. |
 | Finish the work | Choose **Mark as Complete**. Confirm separately if no workbook exists. | Completed. The request leaves the export queue. |
-| Decline a purchase | Choose **Reject** and confirm while Pending or In Progress. | Rejected. Previous exports remain intact. |
+| Decline a purchase or material request | Choose **Reject** and confirm while Pending or In Progress. | Rejected. Previous exports remain intact. |
 
 If a workbook is required, export before completing. Retrieve earlier files by filename or time range in **Export History**. The default range starts at 08:00 today. Before then use **All time** or select another range.
 

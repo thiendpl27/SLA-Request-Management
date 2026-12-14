@@ -4,10 +4,12 @@ from rms.models import (User, Request, AuditLog, ExcelTemplate, ExportBatch,
 
 
 class RejectionTests(TestCase):
+    kind = "PR"
+
     def setUp(self):
         self.admin = User.objects.create_user("admin", role="ADMIN")
         self.owner = User.objects.create_user("owner")
-        self.obj = Request.objects.create(owner=self.owner, kind="PR", status="PENDING")
+        self.obj = Request.objects.create(owner=self.owner, kind=self.kind, status="PENDING")
         self.url = f"/requests/{self.obj.pk}/"
         self.client.force_login(self.admin)
 
@@ -22,7 +24,7 @@ class RejectionTests(TestCase):
                         target=f"Request:{self.obj.pk}", after="REJECTED").exists())
         for action in ("reject", "complete", "start"):
             self.assertEqual(self.post(action, 2).status_code, 403)
-        self.assertNotContains(self.client.get("/export/?kind=PR&all=1"), self.obj.code)
+        self.assertNotContains(self.client.get(f"/export/?kind={self.kind}&all=1"), self.obj.code)
         self.client.force_login(self.owner)
         for path in (self.url, "/", "/requests/?status=REJECTED"):
             self.assertContains(self.client.get(path), "Rejected")
@@ -31,7 +33,7 @@ class RejectionTests(TestCase):
     def test_export_preserved(self):
         self.obj.status = "IN_PROGRESS"
         self.obj.save()
-        template = ExcelTemplate.objects.create(kind="PR", mapping={}, version="demo")
+        template = ExcelTemplate.objects.create(kind=self.kind, mapping={}, version="demo")
         batch = ExportBatch.objects.create(template=template, admin=self.admin, count=1)
         row = ExportRow.objects.create(batch=batch, quantity=1, position=1)
         item = self.obj.items.create(quantity=1)
@@ -47,8 +49,8 @@ class RejectionTests(TestCase):
         self.assertNotContains(self.client.get(self.url), 'value="reject"')
         self.assertEqual(self.post().status_code, 403)
         self.client.force_login(self.admin)
-        for kind, status in [("PR","DRAFT"), ("PR","COMPLETED"), ("MR","PENDING"), ("MR","IN_PROGRESS")]:
-            self.obj.kind, self.obj.status = kind, status
+        for status in ("DRAFT", "COMPLETED"):
+            self.obj.status = status
             self.obj.save()
             self.assertIn(self.post().status_code, (403, 404))
         self.assertFalse(AuditLog.objects.filter(action="reject").exists())
@@ -70,3 +72,10 @@ class RejectionTests(TestCase):
         self.obj.refresh_from_db()
         self.assertEqual(self.obj.status, "COMPLETED")
         self.assertIsNotNone(self.obj.completed)
+
+
+class MaterialRejectionTests(RejectionTests):
+    kind = "MR"
+
+    def test_confirmation_names_material(self):
+        self.assertContains(self.client.get(self.url), "Reject this material request?")

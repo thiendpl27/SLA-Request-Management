@@ -51,22 +51,24 @@ def scoped(user):
     return rows.filter(owner=user)
 
 
-def listing(r):
+def listing(r, own_drafts=False):
     rows = scoped(r.user).prefetch_related(None).prefetch_related("items")
     # Dashboard links already select an all-time queue.
     today = timezone.localdate().isoformat()
     filters = r.GET.copy()
     filters.pop("page", None)
-    form = localized(Filters(filters or {"since": today, "until": today}))
-    own_drafts = r.user.admin and r.GET.get("drafts") == "1"
-    has_drafts = False
-    if r.user.admin:
-        drafts = rows.filter(status="DRAFT")
-        has_drafts = drafts.exists()
-        rows = drafts if own_drafts else rows.exclude(status="DRAFT")
+    own_drafts = own_drafts or r.GET.get("drafts") == "1"
+    if not own_drafts and not filters:
+        filters.update(since=today, until=today)
+    form = localized(Filters(filters))
+    if own_drafts:
+        rows = rows.filter(owner=r.user, status="DRAFT")
+        del form.fields["status"]
+    elif r.user.admin:
+        rows = rows.exclude(status="DRAFT")
         status = form.fields["status"]
         status.choices = [(key, label) for key, label in status.choices if key != "DRAFT"]
-    else:
+    if own_drafts or not r.user.admin:
         for k in ["employee", "team"]:
             del form.fields[k]
     if form.is_valid():
@@ -80,9 +82,9 @@ def listing(r):
             )
             code = re.fullmatch(r"(PR|MR)-([0-9]{1,18})", q.upper())
             if code:
-                cond = Q(kind=code[1], pk=int(code[2]))
+                cond = Q(kind=code[1], serial=int(code[2]))
             elif q.isdecimal() and len(q) < 19:
-                cond |= Q(pk=int(q))
+                cond |= Q(serial=int(q))
             rows = rows.filter(cond)
         for k, f in [
             ("since", "created__date__gte"),
@@ -105,8 +107,8 @@ def listing(r):
         r,
         "list.html",
         dict(
-            title="All Requests" if r.user.admin else "My Requests",
-            rows=page, page=page, has_drafts=has_drafts, own_drafts=own_drafts,
+            title="My drafts" if own_drafts else ("All Requests" if r.user.admin else "My Requests"),
+            rows=page, page=page, own_drafts=own_drafts,
             form=form,
         ),
     )
@@ -164,6 +166,8 @@ def edit(r, kind=None, pk=None):
         ):
             save_lines(r, obj, fs, old, draft)
             messages.success(r, "Draft saved" if draft else "Request submitted")
+            if draft:
+                return redirect("/drafts/")
             return redirect(f"/requests/{obj.pk}/")
         messages.error(r, "Add at least one item.")
     for idx, f in enumerate(fs):
@@ -193,7 +197,7 @@ def transition(r, pk):
             return redirect(f"/requests/{pk}/")
         audit(r.user, "Delete draft", obj)
         obj.delete()
-        return redirect("/requests/")
+        return redirect("/drafts/")
     if not r.user.admin:
         raise PermissionDenied
     prev = obj.status

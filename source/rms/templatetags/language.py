@@ -91,6 +91,7 @@ In Progress|Đang xử lý|处理中
 Completed|Hoàn thành|已完成
 Reject|Từ chối|拒绝
 Rejected|Đã từ chối|已拒绝
+Reject this material request?|Từ chối yêu cầu vật tư này?|确认拒绝此物料申请吗？
 Reject this purchase request?|Từ chối đơn mua hàng này?|确认拒绝此采购申请吗？
 Not Exported|Chưa xuất|未导出
 Exported|Đã xuất|已导出

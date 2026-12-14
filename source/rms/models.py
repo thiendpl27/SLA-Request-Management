@@ -133,7 +133,13 @@ class Material(Master):
     number = m.CharField(max_length=80, unique=True)
 
 
+class RequestCounter(m.Model):
+    kind = m.CharField(max_length=2, choices=KINDS, primary_key=True)
+    last = m.PositiveBigIntegerField(default=0)
+
+
 class Request(Stamp):
+    serial = m.PositiveBigIntegerField(editable=False)
     token = m.UUIDField(default=uuid.uuid4, unique=True)
     owner = ref(User)
     kind = m.CharField(max_length=2, choices=KINDS)
@@ -143,9 +149,25 @@ class Request(Stamp):
     completed = m.DateTimeField(null=True)
     version = m.PositiveIntegerField(default=1)
 
+    class Meta:
+        constraints = [
+            m.UniqueConstraint(fields=["kind", "serial"], name="unique_request_serial")
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            return super().save(*args, **kwargs)
+        # SQLite uses BEGIN IMMEDIATE. Keep the counter and insert in one transaction.
+        with transaction.atomic():
+            counter, _ = RequestCounter.objects.select_for_update().get_or_create(kind=self.kind)
+            counter.last += 1
+            counter.save(update_fields=["last"])
+            self.serial = counter.last
+            return super().save(*args, **kwargs)
+
     @property
     def code(self):
-        return f"{self.kind}-{self.pk:05}"
+        return f"{self.kind}-{self.serial:05}"
 
     @property
     def exported(self):
@@ -154,7 +176,7 @@ class Request(Stamp):
 
     @property
     def rejectable(self):
-        return self.kind == "PR" and self.status in ("PENDING", "IN_PROGRESS")
+        return self.kind in KINDS and self.status in ("PENDING", "IN_PROGRESS")
 
     @property
     def editable(self):

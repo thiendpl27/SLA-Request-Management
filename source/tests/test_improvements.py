@@ -15,6 +15,81 @@ from .test_rms import Setup, data, fan_photo
 
 
 class RequestSafety(Setup, TestCase):
+    def test_drafts_in_menu_are_private_and_keep_their_number(self):
+        other = Request.objects.create(kind="MR", owner=self.b)
+        pr = self.add("PR", action="draft")
+        url = "/drafts/"
+        self.assertRedirects(self.client.post("/new/MR/", data(action="draft")), url)
+        mr = Request.objects.latest("pk")
+        self.assertEqual(mr.code, "MR-00002")
+        page = self.client.get(url)
+        self.assertContains(page, mr.code)
+        self.assertNotContains(page, other.code)
+        self.assertContains(page, pr.code)
+        self.assertNotContains(self.client.get("/new/PR/"), pr.code)
+        self.assertNotContains(self.client.get("/drafts/?kind=PR"), mr.code)
+        edit = f"/requests/{mr.pk}/edit/"
+        self.assertContains(page, f'href="{edit}"')
+        self.client.post(edit, {**data(), "form-INITIAL_FORMS": 1})
+        self.assertNotContains(self.client.get(url), mr.code)
+        mr.refresh_from_db()
+        self.assertEqual((mr.code, mr.status), ("MR-00002", "PENDING"))
+        self.client.force_login(self.a)
+        drafts = [self.add(action="draft") for _ in range(4)]
+        page = self.client.get(url)
+        self.assertNotContains(page, other.code)
+        self.assertContains(page, drafts[0].code)
+        self.assertContains(page, drafts[-1].code)
+        self.assertNotContains(page, pr.code)
+        self.assertContains(page, f'href="/requests/{drafts[0].pk}/edit/"')
+        for user in (self.u, self.a):
+            self.client.force_login(user)
+            nav = self.client.get(url).content.decode().split("</nav>")[0]
+            self.assertLess(nav.index('href="/new/MR/"'), nav.index('href="/drafts/"'))
+            self.assertLess(nav.index('href="/drafts/"'), nav.index('href="/requests/"'))
+
+    def test_independent_request_codes(self):
+        first = self.add("PR", image=fan_photo())
+        second = self.add("PR", image=fan_photo())
+        material = self.add()
+        self.assertEqual([first.code, second.code, material.code],
+                         ["PR-00001", "PR-00002", "MR-00001"])
+        for obj in (first, material):
+            page = self.client.get("/requests/", {"q": obj.code.lower()})
+            self.assertEqual(list(page.context["rows"]), [obj])
+            self.assertContains(self.client.get(f"/requests/{obj.pk}/"), obj.code)
+        draft = self.add(action="draft")
+        self.assertEqual(draft.code, "MR-00002")
+        draft.delete()
+        self.assertEqual(self.add().code, "MR-00003")
+        self.client.force_login(self.a)
+        self.assertContains(self.client.get("/export/?kind=MR&all=1"), material.code)
+
+    def test_material_actions_and_quantity(self):
+        mat = self.add(model="P1").items.get().material
+        edit = f"/catalog/MR/{mat.pk}/"
+        use = f"/new/MR/?item={mat.pk}"
+        page = self.client.get("/catalog/MR/")
+        self.assertContains(page, f'href="{use}"')
+        self.assertNotContains(page, f'href="{mat.pk}/"')
+        self.assertEqual(self.client.get(edit).status_code, 403)
+        form = self.client.get(use).context["fs"][0]
+        for key in ("model", "number", "name", "specification"):
+            self.assertEqual(form[key].value(), getattr(mat, key))
+        self.assertEqual(form.fields["quantity"].widget.input_type, "text")
+        self.assertEqual(form.fields["quantity"].widget.attrs["inputmode"], "decimal")
+        self.client.force_login(self.a)
+        page = self.client.get("/catalog/MR/")
+        self.assertContains(page, f'href="{mat.pk}/"')
+        self.assertContains(page, f'href="{use}"')
+        self.assertRedirects(self.client.post(edit, dict(number="001", name="Cable",
+            specification="Updated", model="P1", active="on")), "/catalog/MR/")
+        self.assertEqual(self.client.get(use).context["fs"][0]["name"].value(), "Cable")
+        self.assertEqual(Item.objects.get().name, "Test")
+        Material.objects.update(active=False)
+        self.assertNotContains(self.client.get("/catalog/MR/"), f'href="{use}"')
+        self.assertEqual(self.client.get(use).status_code, 404)
+
     def test_change_device_cannot_reuse_previous_photo(self):
         a, b = [
             self.add("PR", model=model, brand="Demo", image=fan_photo()).items.get()
@@ -102,7 +177,8 @@ class RequestSafety(Setup, TestCase):
         self.assertEqual(len(page.context["rows"]), 50)
         self.assertContains(page, "q=Cable&amp;page=2")
         self.assertEqual(len(self.client.get("/catalog/MR/?q=Cable&page=2").context["rows"]), 2)
-        Request.objects.bulk_create([Request(kind="MR", owner=self.u) for _ in range(52)])
+        for _ in range(52):
+            Request.objects.create(kind="MR", owner=self.u)
         self.assertEqual(len(self.client.get("/requests/?page=2").context["rows"]), 2)
 
     def test_legacy_lan_is_ignored_by_portable(self):

@@ -689,6 +689,8 @@ class Concurrent(Setup, TransactionTestCase):
         self.assertEqual(Material.objects.count(), 1)
         self.assertEqual(Request.objects.count(), 2)
 
+        self.assertEqual(sorted(r.code for r in Request.objects.all()), ["MR-00001", "MR-00002"])
+
     def test_double_click(self):
         self.assertEqual(self.race([(self.u, "/new/MR/", data())] * 2), [302, 302])
         self.assertEqual(Request.objects.count(), 1)

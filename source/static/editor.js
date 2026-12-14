@@ -6,17 +6,15 @@ function numberLines(){
 function bind(line){
  const field=k=>one('[name$="-'+k+'"]',line)
  const deleted=field('DELETE'), results=one('.results',line), photo=one('.photo',line)
- if(kind==='PR'){
-  const quantity=field('quantity')
-  quantity.addEventListener('beforeinput',event=>{
-   if(!event.data || !event.inputType.startsWith('insert')) return
-   const next=quantity.value.slice(0,quantity.selectionStart)+event.data+quantity.value.slice(quantity.selectionEnd)
-   if(!/^\d*(?:[.,]\d*)?$/.test(next)) event.preventDefault()
-  })
-  quantity.addEventListener('input',()=>{
-   if(quantity.value.includes(',')) quantity.value=quantity.value.replace(',','.')
-  })
- }
+ const quantity=field('quantity')
+ quantity.addEventListener('beforeinput',event=>{
+  if(!event.data || !event.inputType.startsWith('insert')) return
+  const next=quantity.value.slice(0,quantity.selectionStart)+event.data+quantity.value.slice(quantity.selectionEnd)
+  if(!/^\d*(?:[.,]\d*)?$/.test(next)) event.preventDefault()
+ })
+ quantity.addEventListener('input',()=>{
+  if(quantity.value.includes(',')) quantity.value=quantity.value.replace(',','.')
+ })
  function remove(){
   deleted.checked=true
   line.classList.add('removed')

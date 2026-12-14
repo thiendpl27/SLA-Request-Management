@@ -21,7 +21,13 @@ Enter the complete Material Number, including leading zeros. An active match fil
 
 Add quantity and purpose for each line. The image is optional. Changing the number clears the old image. Review and submit. New catalog records are created only on submission. Editing a request description does not overwrite an existing shared description.
 
+## My drafts
+
+**Save Draft** opens **My drafts** in the sidebar, below **Material Request**. Both request types appear here, most recently updated first. Filter by request type or search by code. Select **Edit** to continue or open the code to review or delete a draft. Submitting keeps its code and removes it from this list.
+
 ## My Requests
+
+Purchase and material requests have separate sequences starting at `PR-00001` and `MR-00001`. Drafts reserve a number. Deleting a draft leaves a gap.
 
 Start with today's requests or choose **All time**. Use a complete code such as `MR-00003` to narrow the result. Open a row to check each item.
 
@@ -30,6 +36,6 @@ Start with today's requests or choose **All time**. Use a complete code such as 
 | Draft | Edit, submit or delete your own draft. Reload if a newer revision exists. |
 | Pending | Edit your own request before processing and before any export. |
 | In Progress | View only. |
-| Completed or Rejected | View the final decision. Rejection applies only to purchase requests. |
+| Completed or Rejected | View the final decision. Both purchase and material requests can be rejected. |
 
 Submitted requests cannot be cancelled or deleted. Contact an administrator if a locked request needs attention.

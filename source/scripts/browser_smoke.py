@@ -107,7 +107,10 @@ with tempfile.TemporaryDirectory() as root:
             page.wait_for_function(
                 "document.querySelector('#id_form-0-name').value==='FPC'"
             )
-            page.fill("#id_form-0-quantity", "7")
+            quantity = page.locator("#id_form-0-quantity")
+            quantity.press_sequentially("a7e")
+            quantity.press("ArrowUp")
+            assert quantity.input_value() == "7"
             page.fill("#id_form-0-purpose", "DEMO")
             page.click('[data-mode=light]')
             assert page.input_value("#id_form-0-quantity") == "7"
@@ -157,7 +160,10 @@ with tempfile.TemporaryDirectory() as root:
             assert not page.input_value("#id_form-0-image")
             page.locator("#id_form-0-image").set_input_files(root + "/USER.png")
             page.click("[value=draft]")
-            page.wait_for_selector(".DRAFT")
+            page.wait_for_selector("#my-drafts .DRAFT")
+            page.locator("#my-drafts a[href$='/edit/']").first.click()
+            page.wait_for_selector("#id_form-0-model")
+            assert page.input_value("#id_form-0-model") == "QA-NEW"
             page.click(".logout")
             login("ADMIN")
             assert "DEMO-USER" not in page.locator("tbody").inner_text()

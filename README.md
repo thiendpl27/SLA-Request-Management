@@ -13,7 +13,7 @@ Create purchase and material requests, reuse catalog data and track each request
 3. Choose **Create account** on first use. The first account becomes Admin. Use **Sign In** for an existing installation.
 4. Run `Stop_SLA_RMS.exe` to stop the application. Closing the browser leaves it running.
 
-> **Upgrading from v1.0?** Stop and back up the old installation first. Follow the [upgrade steps](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10) before opening the new executable.
+> **Updating an existing installation?** PR and MR codes are renumbered separately on first upgrade to this build. Stop and back up the old installation first. Follow the [upgrade steps](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10) before opening the new executable.
 
 ## Workspaces
 

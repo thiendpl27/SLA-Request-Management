@@ -16,7 +16,7 @@
 {% endif %}
 {% endif %}
 {% if user.admin and obj.rejectable and not confirm_complete %}
-<button class="btn btn-danger" name="action" value="reject" onclick="return confirm('{{ 'Reject this purchase request?'|tr|escapejs }}')">{{ 'Reject'|tr }}</button>
+<button class="btn btn-danger" name="action" value="reject" onclick="return confirm('{% if obj.kind == 'MR' %}{{ 'Reject this material request?'|tr|escapejs }}{% else %}{{ 'Reject this purchase request?'|tr|escapejs }}{% endif %}')">{{ 'Reject'|tr }}</button>
 {% endif %}</form>{% endblock %}
 {% block content %}<section><div class="heading"><h2>{{ obj.get_kind_display|tr }}</h2><span class="pill {{ obj.status }}">{{ obj.get_status_display|tr }}</span></div>
 <p>{{ obj.owner.full_name|default:"—" }}</p>

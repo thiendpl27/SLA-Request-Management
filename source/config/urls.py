@@ -27,6 +27,7 @@ urlpatterns += [
 
 urlpatterns += [
     path("new/<kind>/", req.edit),
+    path("drafts/", req.listing, {"own_drafts": True}),
     path("requests/", req.listing),
     path("requests/<int:pk>/", req.detail),
     path("requests/<int:pk>/edit/", req.edit),
