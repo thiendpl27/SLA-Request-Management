@@ -1,6 +1,7 @@
 import os
 import secrets
 import shutil
+import socket
 import subprocess
 import tempfile
 import time
@@ -37,7 +38,18 @@ with tempfile.TemporaryDirectory() as root:
         [py, "-m", "waitress", "--listen=127.0.0.1:8975", "config.wsgi:application"]
     )
     try:
-        time.sleep(1)
+        # Cold starts on slower machines can take more than a second.
+        deadline = time.monotonic() + 15
+        while True:
+            if proc.poll() is not None:
+                raise RuntimeError("Waitress exited before the browser test")
+            try:
+                with socket.create_connection(("127.0.0.1", 8975), timeout=0.5):
+                    break
+            except OSError as exc:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("Waitress did not start within 15 seconds") from exc
+                time.sleep(0.1)
         with sync_playwright() as p:
             browser = p.chromium.launch(
                 executable_path=os.environ.get("CHROMIUM_BIN", "/usr/bin/chromium")

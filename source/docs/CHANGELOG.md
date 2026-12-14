@@ -1,5 +1,9 @@
-# V1.0 — bản đánh giá 12/12/2026
-- Khởi tạo Django monolith, user theo Employee ID, phân quyền, audit và dashboard.
-- Thêm danh mục thiết bị/vật tư, tìm kiếm, ảnh, phiếu nhiều dòng, nháp và khóa theo trạng thái.
-- Thêm preview, gộp có kiểm tra, xuất theo dòng, lịch sử và đăng ký mẫu.
-- Bổ sung bộ cài ngoại tuyến, Waitress, backup/restore, kiểm thử và tài liệu.
+# V1.0 evaluation history
+
+## Documentation review · 14 December 2026
+
+Added [review evidence](../../docs/VERSION_REVIEW.md), English guides and application captures. Improved test readiness and Windows initialization guidance. No application version change.
+
+## Original evaluation · 12 December 2026
+
+Introduced Django, Employee ID access, role checks, audit, dashboards, catalogs, images, multi-line requests, draft handling, state locks, Excel preview, templates, history, offline setup and recovery tooling. The historical merge description no longer applies. Current exports preserve one row per item.
