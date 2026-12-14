@@ -1,10 +1,10 @@
 # Windows installation and recovery
 
-[Home](../README.md) · [Download v1.1](https://github.com/thiendpl27/SLA-Request-Management/releases/tag/v1.1) · [Source setup](ARCHITECTURE.md)
+[Home](../README.md) · [Download v1.1](https://github.com/thiendpl27/SLA-Request-Management/tree/downloads/windows) · [Source setup](ARCHITECTURE.md)
 
 ## First installation
 
-1. Download `SLA_RMS_v1.1_Windows_x64.zip` and `SHA256SUMS.txt` from the private release. Compare the hash in PowerShell with the release checksum.
+1. Download `SLA_RMS_v1.1_Windows_x64.zip` and `SHA256SUMS.txt` from the `downloads/windows` branch. Compare the hash in PowerShell with the checksum in `SHA256SUMS.txt`.
 
    ```powershell
    Get-FileHash .\SLA_RMS_v1.1_Windows_x64.zip -Algorithm SHA256

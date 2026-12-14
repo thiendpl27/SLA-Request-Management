@@ -11,7 +11,7 @@
 - Daily Export shows the submission date. Completing a request without an export requires confirmation.
 - Excel Preview supports optional row consolidation and undo. Each exported row retains its original item references.
 - The portable application ignores legacy LAN addresses and verifies a backup before updating an existing installation from a different build.
-- The Windows ZIP and SHA-256 checksum are distributed through GitHub Releases.
+- The Windows ZIP and SHA-256 checksum are distributed on the `downloads/windows` branch.
 
 ## v1.0
 
