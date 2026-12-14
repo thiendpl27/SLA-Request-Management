@@ -49,6 +49,11 @@ def bind(ip, port):
         raise
 
 
+def portable_listeners():
+    # Retain a custom local port, never reactivate a previous LAN address.
+    return listeners({"port": load()["port"], "ip": ""})
+
+
 def listeners(config):
     port = config["port"]
     ip = config["ip"]

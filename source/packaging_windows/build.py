@@ -41,6 +41,13 @@ shutil.copy2(root/"packaging_windows/start.py",internal)
 shutil.copy2(build/"SLA_RMS.exe",dest)
 shutil.copy2(build/"SLA_RMS.exe",dest/"Stop_SLA_RMS.exe")
 shutil.copy2(root/"packaging_windows/HUONG_DAN.txt",dest)
+# Identify the packaged payload independently of the public product version.
+digest = hashlib.sha256()
+for path in sorted(internal.rglob("*")):
+    if path.is_file():
+        digest.update(path.relative_to(internal).as_posix().encode())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+(internal / "build.sha256").write_text(digest.hexdigest(), encoding="ascii")
 with ZipFile(build/"SLA_RMS_Portable_x64.zip","x",ZIP_DEFLATED) as z:
     for path in dest.rglob("*"):
         if path.is_file():

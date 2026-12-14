@@ -60,12 +60,18 @@ def backup(root):
     (output / "data").mkdir(parents=True)
     for name in ("rms.sqlite3", "admin_account.sqlite3", "user_account.sqlite3"):
         source = root / "data" / name
+        # Pre-0002 installations have no role databases. verify() checks
+        # migration history and rejects incomplete modern snapshots.
+        if name != "rms.sqlite3" and not source.exists():
+            continue
         with (
             closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src,
             closing(sqlite3.connect(output / "data" / name)) as dest,
         ):
             src.backup(dest)
     shutil.copy2(root / "data/secret", output / "data/secret")
+    if (root / "data/network.json").is_file():
+        shutil.copy2(root / "data/network.json", output / "data/network.json")
     for part in PARTS[1:]:
         path = root / part
         if path.is_dir():
@@ -75,6 +81,17 @@ def backup(root):
     (output / "manifest.json").write_text(json.dumps(manifest(output), indent=2))
     verify(output)
     return output
+
+
+def before_upgrade(root, build_id):
+    """Run under the portable startup lock before Django opens any database."""
+    data = root / "data"
+    if not (data / "rms.sqlite3").exists():
+        return None
+    marker = data / "installed-build"
+    if marker.exists() and marker.read_text(encoding="ascii").strip() == build_id:
+        return None
+    return backup(root)
 
 
 def restore(source, root):

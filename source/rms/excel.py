@@ -151,6 +151,31 @@ def compute(items):
     return result
 
 
+def merge_rows(rows, groups):
+    """Combine selected source lines only, in the order of their first occurrence."""
+    by_id = {sources[0].pk: (sources, values) for sources, values in rows}
+    used = set()
+    for group in groups:
+        ids = set(group)
+        if len(ids) < 2 or len(ids) != len(group) or used & ids or not ids.issubset(by_id):
+            raise ValueError("Invalid selection")
+        used.update(ids)
+        ordered_ids = sorted(ids, key=lambda pk: by_id[pk][1]["index"])
+        sources, values = by_id[ordered_ids[0]]
+        for pk in ordered_ids[1:]:
+            others, other = by_id.pop(pk)
+            # A different unit, RFQ date, image reference or any other
+            # exported field must never disappear in a consolidated line.
+            if any(values[k] != other[k] for k in values if k not in ("index", "quantity")):
+                raise ValueError("Different units or specifications")
+            sources.extend(others)
+            values["quantity"] += other["quantity"]
+    result = list(by_id.values())
+    for index, (_, values) in enumerate(result, 1):
+        values["index"] = index
+    return result
+
+
 def generate(template, rows):
     cfg = template.mapping
     wb, digest = inspect_file(template.path)

@@ -7,7 +7,7 @@
 
 <p align="center"><a href="https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md">User guide</a> · <a href="https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/ADMIN_GUIDE.md">Administrator guide</a> · <a href="https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/DEPLOYMENT_GUIDE.md">Installation</a> · <a href="https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/VERSION_REVIEW.md">Version review</a></p>
 
-> **Internal evaluation build.** The badges record the [review run](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/TEST_REPORT.md) against `60917ed`. The Windows ZIP was built and inspected on Linux. Native Windows operation and company templates still need acceptance testing. Use fictional data over HTTP.
+> **Internal evaluation build.** The linked evaluation documents and screenshots describe the earlier baseline. This branch adds draft protection, identity checks, optional Excel grouping and pre-update backups. The badges record the [review run](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/TEST_REPORT.md) against `60917ed`. The Windows ZIP was built and inspected on Linux. Native Windows operation and company templates still need acceptance testing. Use fictional data over HTTP.
 
 ## Contents
 
@@ -68,7 +68,7 @@ Two technicians can request the same cable for different builds. A single total 
 
 Sign in with an Employee ID and password. Replace any temporary password in **My Profile** before continuing. The User dashboard counts personal requests, including drafts. Pending, In Progress and Completed cards link to matching lists. Rejected requests remain in history. The recent table shows up to eight records by update time.
 
-Open **My Requests**, choose a date range or **All time**, search by code or item and open a row. Edit a draft, delete it after confirmation or submit it. Only its owner can delete a draft. Submission permanently removes user deletion and cancellation. See the [illustrated login and state guide](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md).
+Open **My Requests**, choose a date range or **All time**, search by code or item and open a row. Edit a draft, delete it after confirmation or submit it. Only its owner can delete a draft. A stale tab must reload the latest draft before deletion. Use the full request code to distinguish PR and MR results. Request and catalog lists show up to 50 results per page. Submission permanently removes user deletion and cancellation. See the [illustrated login and state guide](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md).
 
 ## Administrator workspace
 
@@ -76,7 +76,7 @@ Open **My Requests**, choose a date range or **All time**, search by code or ite
 
 **1** Open review or export. **2** Check pending work, processing, completions and catalog totals. **3** Inspect recent rows and export flags. **4** Open All Requests. [Original dashboard](docs/assets/screenshots/17-admin-dashboard.png)
 
-**New Request** counts all pending requests. It is not a daily arrival count. Open **All Requests** to inspect each line. Viewing leaves the state unchanged. Use **Daily Export** for spreadsheet processing before marking work complete. Admins can also reject a pending or in-progress PR, even after export. The user sees Rejected without a reason. The [administrator walkthrough](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/ADMIN_GUIDE.md) covers accounts, roles, catalog controls and settings.
+**New Request** counts all pending requests. It is not a daily arrival count. Open **All Requests** to inspect each line. Viewing leaves the state unchanged. Use **Daily Export** for spreadsheet processing before marking work complete. Completing a request without a workbook requires confirmation and removes it from the export queue. Admins can also reject a pending or in-progress PR, even after export. The user sees Rejected without a reason. The [administrator walkthrough](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/ADMIN_GUIDE.md) covers accounts, roles, catalog controls and settings.
 
 ## Purchase request management
 
@@ -84,7 +84,7 @@ Open **My Requests**, choose a date range or **All time**, search by code or ite
 
 **1** Search Item Name. **2** Check the copied specification and image. **3** Enter quantity. **4** Explain the purpose. **5** Add another item. **6** Save a draft. **7** Review, then submit on the confirmation screen. [Original form](docs/assets/screenshots/05-equipment-autofill.png)
 
-For example, request four cooling fans and two limit sensors for a fixture. Every submitted purchase line needs an available image. A catalog photo can satisfy this rule. [See all fields and the two-line review](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md#purchase-request).
+For example, request four cooling fans and two limit sensors for a fixture. Every submitted purchase line needs an available image. A catalog photo can satisfy this rule. After changing the model or brand, select the equipment again or upload its correct photo. [See all fields and the two-line review](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md#purchase-request).
 
 ```mermaid
 flowchart LR
@@ -100,7 +100,7 @@ flowchart LR
 
 ## Material requisition management
 
-Enter the complete Material Number as text. For `0003` the example form retrieves FPC Cable. Enter 12 for an assembly trial and review the product model. A new number requires manual details on first use. Successful submission creates a reusable record. [Compare before and after](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md#material-request).
+Enter the complete Material Number as text. For `0003` the example form retrieves FPC Cable. Enter 12 for an assembly trial and review the product model. Changing the number clears the previous photo. Inactive numbers display a warning. A new number requires manual details on first use. Successful submission creates a reusable record. [Compare before and after](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/USER_GUIDE.md#material-request).
 
 ```mermaid
 flowchart LR
@@ -160,12 +160,13 @@ Processing or **any** export link locks user editing. Completion and rejection a
 | Edit pending before processing and export | Own only | Own via endpoint, control hidden |
 | Delete or cancel submitted work | No | No |
 | Read own requests | Yes | Yes |
-| Read other people's requests | No | Yes, including drafts in unfiltered results |
+| Read other people's requests | No | Submitted requests only. Admins can reach their own drafts through **My drafts**. |
 | Search equipment and materials | Yes | Yes |
 | Directly modify catalog entries | No | Yes |
 | Complete a PR or MR, reject a PR | No | Pending or In Progress |
 | Select whole requests for one file | No | Yes |
-| Combine identical lines or split selections within a request | No | No |
+| Combine compatible rows in Excel Preview | No | Yes |
+| Export only part of a request | No | No |
 | Export Excel, retrieve history or change templates | No | Yes |
 | Manage employee accounts | No | Yes |
 
@@ -183,6 +184,7 @@ Submission by either role can register a previously unknown product. This grants
 ```mermaid
 flowchart LR
   A[Select pending requests] --> B[Inspect each line] --> C[Preview]
+  C -->|Optional| M[Merge matching rows or undo] --> C
   C --> D{Still eligible?}
   D -->|No| A
   D -->|Yes| E[Write workbook] --> F[Record rows and sources] --> G[History and processing lock]
@@ -192,7 +194,7 @@ PR output includes image anchors, units and RFQ dates. MR output carries text id
 
 ## Manual request consolidation
 
-**Only file grouping is implemented.** For the following selection the workbook contains three rows.
+**Rows stay separate by default.** In Excel Preview, check at least two matching rows and choose **Merge Selected**. Review the total and source lines. Use **Undo last merge** to reverse the most recent group. Verify the result before choosing **Export Excel**.
 
 | Employee | Material | Quantity |
 |---|---|---:|
@@ -200,7 +202,7 @@ PR output includes image anchors, units and RFQ dates. MR output carries text id
 | User B | FPC Cable | 30 |
 | User C | FPC Cable | 50 |
 
-The total is 100 for reconciliation. There is no duplicate suggestion, one-row total or partial 50 + 50 merge. Each original quantity remains intact. The export links each output row to its own source item.
+Leave all three lines separate for 20, 30 and 50. Select A and B for two rows of 50 each. Select all three for one row of 100. Every mapped value except sequence and quantity must match, including any PR unit, image reference, remarks and RFQ date. The workbook links each output row through the database to all original items. Original quantities and purposes remain on the requests.
 
 ## Export history
 
@@ -274,11 +276,11 @@ The [portable demo ZIP](downloads/SLA_RMS_Portable_x64.zip) includes its runtime
 
 ## Internal LAN deployment
 
-The current evaluation runs locally. A future shared host must stay online. GitHub stores the private project and has no role in serving requests. Normal use requires neither Codex nor an external database. [LAN prerequisites](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/DEPLOYMENT_GUIDE.md#internal-lan)
+The portable build binds only to loopback and ignores legacy LAN addresses. After creating the first administrator, set `RMS_DISABLE_SIGNUP=1` in the private `.env` and restart to disable local self-registration. LAN mode in the source launcher requires an approved HTTPS proxy and `RMS_TLS=1`. This setting alone does not provide encryption. A future shared host must stay online. GitHub stores the private project and has no role in serving requests. Normal use requires neither Codex nor an external database. [LAN prerequisites](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/DEPLOYMENT_GUIDE.md#internal-lan)
 
 ## Backup and restore
 
-Stop the application. From `source/` run `python scripts/storage.py backup`. Secure the complete resulting directory. Restore into a clean copy before starting Django. [Recovery procedure](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/DEPLOYMENT_GUIDE.md#backup-and-restore)
+The portable launcher verifies a backup before migrating an existing installation from another build. Keep a separate copy of the stopped installation before upgrading. Extract the new ZIP into a clean folder and follow the included upgrade instructions. For manual source backups, stop the application. From `source/` run `python scripts/storage.py backup`. Secure the complete resulting directory. Restore into a clean copy before starting Django. [Recovery procedure](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/DEPLOYMENT_GUIDE.md#backup-and-restore)
 
 ## Testing and quality assurance
 
@@ -301,7 +303,7 @@ Run `python manage.py check`, `python manage.py migrate --check` and `python man
 
 ## Known limitations
 
-Native Windows, offline installation, official forms and LAN operation need independent validation. Admin draft visibility and processing before export deserve workflow review. [Open issues and mitigations](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/KNOWN_ISSUES.md)
+Native Windows, offline installation, official forms and LAN operation need independent validation. Before deployment, validate the upgrade procedure with a disposable copy of the installation. [Open issues and mitigations](https://github.com/thiendpl27/SLA-Request-Management/blob/caa9d2103dec98e1e014a297053c9cd2870fe841/docs/KNOWN_ISSUES.md)
 
 ## Development roadmap
 

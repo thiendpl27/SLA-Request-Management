@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0.." || exit /b 1
+if exist data\rms.sqlite3 (
+    .venv\Scripts\python.exe scripts\storage.py backup
+    if errorlevel 1 goto failed
+)
 .venv\Scripts\python.exe manage.py migrate
 if errorlevel 1 goto failed
 .venv\Scripts\python.exe manage.py collectstatic --noinput

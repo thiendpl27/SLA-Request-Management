@@ -149,7 +149,7 @@ class Flow(Setup, TestCase):
         )
         self.assertTrue(Material.objects.exists())
         other = self.add(action="draft")
-        self.client.post(f"/requests/{other.pk}/state/", {"action": "delete"})
+        self.client.post(f"/requests/{other.pk}/state/", {"action": "delete", "version": other.version})
         self.assertEqual(Request.objects.count(), 1)
 
     def test_pending(self):
@@ -169,7 +169,7 @@ class Flow(Setup, TestCase):
             obj.refresh_from_db()
             self.client.force_login(self.a)
             self.assertEqual(
-                self.client.post(url + "state/", dict(action=action, version=obj.version)).status_code, 302
+                self.client.post(url + "state/", dict(action=action, version=obj.version, confirm_unexported="1")).status_code, 302
             )
             self.client.force_login(self.u)
             self.assertEqual(self.client.post(url + "edit/", data()).status_code, 403)
@@ -263,7 +263,7 @@ class Flow(Setup, TestCase):
         self.assertEqual(other.equipment.creator, self.u)
         self.assertNotEqual(other.image.name, first.image.name)
         for brand, model in [("Koonie", "F492"), ("Other", "F491")]:
-            line = self.add("PR", origin=first.equipment_id, brand=brand, model=model).items.get()
+            line = self.add("PR", origin=first.equipment_id, brand=brand, model=model, image=fan_photo()).items.get()
             self.assertEqual((line.equipment.brand, line.equipment.model), (brand, model))
         self.assertEqual(Equipment.objects.count(), 3)
         self.client.force_login(self.a)

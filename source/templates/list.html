@@ -1,1 +1,3 @@
-{% extends 'base.html' %}{% block content %}<section><form class="tools filters">{{ form.errors }}{% for f in form %}{{ f }}{% endfor %}<button class="btn btn-primary">{{ 'Search'|tr }}</button><a href=".">{{ 'Reset'|tr }}</a><a href="?all=1">{{ 'All time'|tr }}</a></form>{% include 'table.html' with compact=user.admin %}</section>{% endblock %}
+{% extends 'base.html' %}{% block content %}<section><form class="tools filters">{% if has_drafts %}<a href="?drafts=1">{{ 'My drafts'|tr }}</a>{% endif %}
+{% if own_drafts %}<input type="hidden" name="drafts" value="1">{% endif %}
+{{ form.errors }}{% for f in form %}{{ f }}{% endfor %}<button class="btn btn-primary">{{ 'Search'|tr }}</button><a href=".">{{ 'Reset'|tr }}</a><a href="?all=1">{{ 'All time'|tr }}</a></form>{% include 'table.html' with compact=user.admin %}{% include 'pagination.html' %}</section>{% endblock %}

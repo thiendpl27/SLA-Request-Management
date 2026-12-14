@@ -151,6 +151,11 @@ with tempfile.TemporaryDirectory() as root:
             photo.wait_for()
             assert photo.bounding_box()["y"] > page.locator("#id_form-0-image").bounding_box()["y"]
             assert not page.input_value(".find")
+            page.fill("#id_form-0-model", "QA-NEW")
+            assert photo.is_hidden()
+            assert not page.input_value("#id_form-0-origin")
+            assert not page.input_value("#id_form-0-image")
+            page.locator("#id_form-0-image").set_input_files(root + "/USER.png")
             page.click("[value=draft]")
             page.wait_for_selector(".DRAFT")
             page.click(".logout")
@@ -192,6 +197,8 @@ with tempfile.TemporaryDirectory() as root:
             page.wait_for_selector("button[value=complete]")
             assert page.locator("h1").inner_text() == code
             page.click("button[value=complete]")
+            if page.locator("[name=confirm_unexported]").count():
+                page.click("button[value=complete]")
             page.wait_for_selector(".COMPLETED")
             page.goto(base + "/requests/?status=COMPLETED")
             page.get_by_role("link", name=code, exact=True).click()
@@ -224,6 +231,14 @@ with tempfile.TemporaryDirectory() as root:
             page.click("#all")
             page.click("button.btn-primary.mt-3")
             page.wait_for_selector("[name=ticket]", state="attached")
+            choices = page.locator("input[name=selected]")
+            assert choices.count() >= 2
+            choices.nth(0).check()
+            choices.nth(1).check()
+            page.click("button[value=merge]")
+            page.wait_for_selector("button[value=undo]")
+            page.click("button[value=undo]")
+            assert not page.locator("button[value=undo]").count()
             page.click("main .btn-primary")
             page.wait_for_selector("#id_since")
             assert page.locator("thead th").count() == 3

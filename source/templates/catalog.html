@@ -27,4 +27,4 @@
 {% if x.active %}{{ 'Active'|tr }}{% else %}{{ 'Inactive'|tr }}{% endif %}
 </button></form>
 {% elif x.active or x.is_active %}{{ 'Active'|tr }}{% else %}{{ 'Inactive'|tr }}{% endif %}</td><td>{% if user.admin %}<a href="{{ x.pk }}/">{{ 'Edit'|tr }}</a> {% endif %}{% if x.active %}<a href="/new/{{ kind }}/?item={{ x.pk }}">{{ 'Use'|tr }}</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="{% if kind == 'MR' %}9{% else %}8{% endif %}">{{ 'No results'|tr }}</td></tr>{% endfor %}</table></div>
-{% endif %}</section>{% endblock %}
+{% endif %}{% include 'pagination.html' %}</section>{% endblock %}

@@ -126,10 +126,24 @@ class Line(PhotoForm):
                     self.add_error(key, tr("Required"))
         if d.get("quantity") is not None and d["quantity"] <= 0:
             self.add_error("quantity", tr("Quantity must be positive."))
+        # Images belong to the selected identity, not to the form row.
+        if self.kind == "MR":
+            self.identity_changed = self.initial.get("number") != d.get("number")
+        else:
+            self.identity_changed = (
+                self.initial.get("origin") != d.get("origin")
+                or any((self.initial.get(k) or "").strip().casefold() !=
+                       (d.get(k) or "").strip().casefold() for k in ("model", "brand"))
+            )
+        if self.identity_changed and not self.files.get(self.add_prefix("image")):
+            d["image"] = False
         if self.kind == "PR" and d.get("origin"):
             self.device = Equipment.objects.filter(pk=d["origin"], active=True).first()
             if not self.device:
                 self.add_error(None, tr("Equipment unavailable"))
+            elif not self.device.same_pair(d.get("model"), d.get("brand")):
+                self.device = None
+                d["origin"] = None
         if self.kind == "PR" and not self.draft and not self.errors:
             match = getattr(self, "device", None)
             if not match or not match.same_pair(d.get("model"), d.get("brand")):
@@ -139,7 +153,7 @@ class Line(PhotoForm):
         if self.kind == "PR" and "image" not in self.errors:
             device = getattr(self, "device", None)
             if not self.files.get(self.add_prefix("image")):
-                previous = self.initial.get("image") if self.initial.get("origin") == d.get("origin") else None
+                previous = None if self.identity_changed else self.initial.get("image")
                 d["image"] = previous or (device.image if device else None) or False
             photo = d.get("image")
             available = photo and (

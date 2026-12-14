@@ -11,6 +11,8 @@ from config.wsgi import application
 if __name__ == "__main__":
     host = "127.0.0.1"
     if "--lan" in sys.argv:
+        if not settings.SESSION_COOKIE_SECURE:
+            sys.exit("LAN requires an approved HTTPS proxy and RMS_TLS=1. Waitress does not provide TLS.")
         host = os.getenv("RMS_BIND", "")
         try:
             addr = ipaddress.IPv4Address(host)

@@ -4,7 +4,22 @@ from django.utils.translation import get_language
 register = template.Library()
 
 # English source text | Vietnamese | Simplified Chinese
-MESSAGES = """Invalid employee ID or password.|Mã nhân viên hoặc mật khẩu không đúng.|员工编号或密码错误。
+MESSAGES = """Select pending requests for one Excel file.|Chọn các đơn đang chờ để xuất chung một file Excel.|选择待处理的申请并导出到一个 Excel 文件。
+Undo last merge|Hoàn tác lần gộp cuối|撤销上次合并
+Merge or clear the selection before exporting.|Gộp hoặc bỏ chọn các dòng trước khi xuất.|请先合并或取消选择再导出。
+Select matching rows to sum quantities, or leave them separate.|Chọn các dòng giống nhau để cộng số lượng hoặc để riêng từng dòng.|选择相同的行合计数量，或保留各行。
+Invalid selection|Lựa chọn không hợp lệ|选择无效
+My drafts|Bản nháp của tôi|我的草稿
+Submitted|Ngày gửi|提交日期
+Previous|Trang trước|上一页
+Next|Trang sau|下一页
+Cancel|Quay lại|返回
+Complete without export|Hoàn tất không xuất Excel|不导出并完成
+This request has no Excel export. Completing it will remove it from Daily Export.|Đơn chưa xuất Excel. Nếu hoàn tất, đơn sẽ không còn trong danh sách xuất.|此申请尚未导出。完成后将无法再通过每日导出生成文件。
+Inactive material. Contact an administrator.|Vật liệu đã ngừng dùng. Liên hệ quản trị viên.|物料已停用，请联系管理员。
+Equipment changed. Select it again or upload a new photo.|Đã đổi thiết bị. Hãy chọn lại thiết bị hoặc tải ảnh mới.|设备已更改，请重新选择或上传新图片。
+Draft changed. Review the latest version before deleting.|Bản nháp đã thay đổi. Hãy xem lại trước khi xóa.|草稿已更改，请查看最新版本后再删除。
+Invalid employee ID or password.|Mã nhân viên hoặc mật khẩu không đúng.|员工编号或密码错误。
 Create account|Tạo tài khoản|创建账号
 Create and sign in|Tạo tài khoản và đăng nhập|创建账号并登录
 The first account will be the administrator on this computer.|Tài khoản đầu tiên sẽ là quản trị viên trên máy này.|首个账号将成为本机管理员。

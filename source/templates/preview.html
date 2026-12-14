@@ -1,4 +1,36 @@
-{% extends 'base.html' %}{% block content %}<section><h2>{{ t.version }} · {{ t.get_kind_display|tr }} · {{ data|length }} {{ 'rows'|tr }}</h2>
-<div class="table-responsive my-4"><table><tr>{% for key in keys %}<th>{{ key }}</th>{% endfor %}<th>{{ 'Sources'|tr }}</th></tr>
-{% for sources,values in data %}<tr>{% for value in values %}<td>{% if value.name %}<img src="/photo/item/{{ sources.0.pk }}/">{% else %}{{ value|default_if_none:"" }}{% endif %}</td>{% endfor %}<td>{% for i in sources %}{{ i.request.code }} #{{ i.pk }} × {{ i.quantity }}<br>{% endfor %}</td></tr>{% endfor %}</table></div>
-<form method="post">{% csrf_token %}<input type="hidden" name="ticket" value="{{ ticket }}"><button type="button" class="btn btn-light" onclick="history.back()">{{ 'Edit'|tr }}</button> <button class="btn btn-primary">{{ 'Export Excel'|tr }}</button></form></section>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+<section>
+  <h2>{{ t.version }} · {{ t.get_kind_display|tr }} · {{ data|length }} {{ 'rows'|tr }}</h2>
+  {% if error %}<p class="alert alert-warning" role="alert">{{ error }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="ticket" value="{{ ticket }}">
+    {% if data|length > 1 %}<p>{{ 'Select matching rows to sum quantities, or leave them separate.'|tr }}</p>{% endif %}
+    <div class="table-responsive my-4">
+      <table>
+        <thead><tr><th></th>{% for key in keys %}<th>{{ key }}</th>{% endfor %}<th>{{ 'Sources'|tr }}</th></tr></thead>
+        <tbody>
+        {% for sources,values in data %}
+          <tr>
+            <td>{% if sources|length == 1 and data|length > 1 %}
+              <input type="checkbox" name="selected" value="{{ sources.0.pk }}" aria-label="{{ 'Item No.'|tr }} {{ forloop.counter }}">
+            {% endif %}</td>
+            {% for value in values %}
+              <td>{% if value.name %}<img src="/photo/item/{{ sources.0.pk }}/" alt="{{ sources.0.name }}">{% else %}{{ value|default_if_none:"" }}{% endif %}</td>
+            {% endfor %}
+            <td>{% for i in sources %}{{ i.request.code }} #{{ i.pk }} × {{ i.quantity|floatformat:"-3" }}<br>{% endfor %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="tools">
+      <a class="btn btn-light" href="{{ request.get_full_path }}">{{ 'Edit'|tr }}</a>
+      {% if data|length > 1 %}<button class="btn btn-light" name="action" value="merge">{{ 'Merge Selected'|tr }}</button>{% endif %}
+      {% if merged %}<button class="btn btn-light" name="action" value="undo">{{ 'Undo last merge'|tr }}</button>{% endif %}
+      <button class="btn btn-primary" name="action" value="export">{{ 'Export Excel'|tr }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

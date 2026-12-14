@@ -26,6 +26,11 @@ function bind(line){
  if(kind==='MR'&&field('number').value)line.dataset.filled='1'
  one('.remove',line).onclick=remove
  let timer, serial=0
+ function clearPhoto(){
+  field('image').value=''
+  photo.hidden=true
+  photo.removeAttribute('src')
+ }
  function fill(item){
   for(const [k,v] of Object.entries(item)) if(field(k)&&k!=='image')field(k).value=v
   if(kind==='PR'){
@@ -45,11 +50,14 @@ function bind(line){
   if(!q)return
   timer=setTimeout(async()=>{
    try{
-    const rows=await (await fetch('/lookup/'+kind+'/?q='+encodeURIComponent(q)+(kind==='MR'?'&exact=1':''))).json()
+    const response=await fetch('/lookup/'+kind+'/?q='+encodeURIComponent(q)+(kind==='MR'?'&exact=1':''))
+    if(!response.ok)throw new Error()
+    const rows=await response.json()
     if(serial!==version)return
     if(kind==='MR'){
      if(rows.length){fill(rows[0]);line.dataset.filled='1'}
-     else results.textContent=editor.dataset.new
+     else results.textContent=response.headers.get('X-Material-Status')==='inactive'
+      ? editor.dataset.inactive : editor.dataset.new
      return
     }
     if(!check && !rows.length)results.textContent=results.dataset.empty
@@ -66,16 +74,24 @@ function bind(line){
      b.onclick=()=>fill(item)
      results.append(b)
     }
-   }catch{results.textContent=editor.dataset.error}
+   }catch{if(serial===version)results.textContent=editor.dataset.error}
   },250)
  }
   field('image').onchange=e=>{
    if(e.target.files.length){photo.src=URL.createObjectURL(e.target.files[0]);photo.hidden=false}
   }
  if(kind==='PR'){
+  for(const key of ['brand','model'])field(key).addEventListener('input',()=>{
+   if(field('origin').value || !photo.hidden){
+    field('origin').value=''
+    clearPhoto()
+    results.textContent=editor.dataset.changed
+   }
+  })
   one('.find',line).oninput=e=>search(e.target)
   field('name').oninput=e=>{if(!field('origin').value)search(e.target,true)}
  }else field('number').oninput=e=>{
+   clearPhoto()
    if(line.dataset.filled){
     for(const k of ['name','model','specification'])field(k).value=''
     delete line.dataset.filled

@@ -1,3 +1,4 @@
+from django.core.paginator import Paginator
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -59,9 +60,10 @@ def catalog(r, kind):
         {"1": True, "0": False}.get(status) if r.user.admin else True,
         equipment_field=r.GET.get("field", ""),
     )
-    if kind == "PR":
+    if kind in KINDS:
         rows = rows.select_related("creator", "editor")
-    return render(r, "catalog.html", dict(title=TITLES[kind], kind=kind, rows=rows))
+    page = Paginator(rows, 50).get_page(r.GET.get("page"))
+    return render(r, "catalog.html", dict(title=TITLES[kind], kind=kind, rows=page, page=page))
 
 
 @admin_only
@@ -91,6 +93,8 @@ def lookup(r, kind):
         return JsonResponse([], safe=False)
     rows = search(kind, q, equipment_field="name")
     if kind == "MR" and "exact" in r.GET:
+        if q and Material.objects.filter(number=q, active=False).exists():
+            return JsonResponse([], safe=False, headers={"X-Material-Status": "inactive"})
         rows = rows.filter(number=q)
     return JsonResponse(
         list(
@@ -107,7 +111,9 @@ def lookup(r, kind):
 def photo(r, kind, pk):
     if kind == "item":
         rows = Item.objects.all()
-        if not r.user.admin:
+        if r.user.admin:
+            rows = rows.filter(~Q(request__status="DRAFT") | Q(request__owner=r.user))
+        else:
             rows = rows.filter(request__owner=r.user)
     elif kind in ("master", "material"):
         model = Material if kind == "material" else Equipment

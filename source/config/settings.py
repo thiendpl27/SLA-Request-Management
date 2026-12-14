@@ -169,4 +169,7 @@ LOGGING = {
 MIDDLEWARE.append("rms.permissions.Access")
 TEMPLATES[0]["OPTIONS"]["builtins"] = ["rms.templatetags.language"]
 
-RMS_LOCAL_ACCOUNTS = os.environ.get("RMS_LOCAL_ACCOUNTS") == "1"
+RMS_LOCAL_ACCOUNTS = (
+    os.environ.get("RMS_LOCAL_ACCOUNTS") == "1"
+    and os.environ.get("RMS_DISABLE_SIGNUP") != "1"
+)

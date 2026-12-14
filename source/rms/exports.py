@@ -11,7 +11,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import localized
-from .excel import compute, ordered, publish
+from .excel import compute, merge_rows, ordered, publish
+from .templatetags.language import tr
 from .template_admin import current
 from .models import KINDS, ExportBatch, Item, Request
 from .permissions import admin_only
@@ -89,8 +90,8 @@ def daily(r):
 
 
 def review(r):
-    final = "ticket" in r.POST
-    if final:
+    reviewing = "ticket" in r.POST
+    if reviewing:
         payload = signing.loads(r.POST["ticket"], salt="whole-requests", max_age=900)
         if payload["admin"] != r.user.pk:
             raise ValueError("Invalid preview")
@@ -103,7 +104,7 @@ def review(r):
     if len(kinds) != 1:
         raise ValueError("Select requests of the same type")
     t = current(kinds[0])
-    if not t or (final and payload["template"] != t.pk):
+    if not t or (reviewing and payload["template"] != t.pk):
         raise ValueError("Check the template in System Settings and preview again.")
     payload["template"] = t.pk
     if "groups" in r.POST or "items" in r.POST:
@@ -112,12 +113,35 @@ def review(r):
     if not items or sorted({i.request_id for i in items}) != payload["ids"]:
         raise ValueError("Select pending requests of the same type")
     snapshot = [[i.pk, i.request.version] for i in items]
-    rows = compute(items)
-    if final:
+    groups = payload.setdefault("merges", [])
+    error = ""
+    rows = merge_rows(compute(items), groups)
+    if reviewing:
         if snapshot != payload["snapshot"]:
             raise ValueError("Requests changed. Preview again.")
-        publish(r.user, t, rows)
-        return redirect("/history/")
+        action = r.POST.get("action", "export")
+        selected = [int(pk) for pk in r.POST.getlist("selected")]
+        if action == "merge":
+            if len(selected) < 2:
+                error = tr("Select at least two ungrouped items")
+            else:
+                try:
+                    rows = merge_rows(compute(items), groups + [selected])
+                except ValueError as exc:
+                    error = tr(str(exc))
+                else:
+                    groups.append(selected)
+        elif action == "undo" and groups:
+            groups.pop()
+            rows = merge_rows(compute(items), groups)
+        elif action == "export":
+            if selected:
+                error = tr("Merge or clear the selection before exporting.")
+            else:
+                publish(r.user, t, rows)
+                return redirect("/history/")
+        else:
+            raise ValueError("Invalid action")
     payload["snapshot"] = snapshot
     keys = ordered(t)
     data = [(s, [v[k] for k in keys]) for s, v in rows]
@@ -127,6 +151,8 @@ def review(r):
         dict(
             title="Excel Preview",
             data=data,
+            merged=bool(groups),
+            error=error,
             keys=[t.mapping.get("labels", {}).get(key, key) for key in keys],
             t=t,
             ticket=signing.dumps(payload, salt="whole-requests"),

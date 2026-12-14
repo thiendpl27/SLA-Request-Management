@@ -1,4 +1,7 @@
+import re
 import uuid
+
+from django.core.paginator import Paginator
 
 from django import forms
 from django.contrib import messages
@@ -43,15 +46,24 @@ class Filters(forms.Form):
 
 def scoped(user):
     rows = Request.objects.select_related("owner").prefetch_related("items__source")
-    return rows if user.admin else rows.filter(owner=user)
+    if user.admin:
+        return rows.filter(~Q(status="DRAFT") | Q(owner=user))
+    return rows.filter(owner=user)
 
 
 def listing(r):
     rows = scoped(r.user).prefetch_related(None).prefetch_related("items")
     # Dashboard links already select an all-time queue.
     today = timezone.localdate().isoformat()
-    form = localized(Filters(r.GET or {"since": today, "until": today}))
+    filters = r.GET.copy()
+    filters.pop("page", None)
+    form = localized(Filters(filters or {"since": today, "until": today}))
+    own_drafts = r.user.admin and r.GET.get("drafts") == "1"
+    has_drafts = False
     if r.user.admin:
+        drafts = rows.filter(status="DRAFT")
+        has_drafts = drafts.exists()
+        rows = drafts if own_drafts else rows.exclude(status="DRAFT")
         status = form.fields["status"]
         status.choices = [(key, label) for key, label in status.choices if key != "DRAFT"]
     else:
@@ -66,9 +78,11 @@ def listing(r):
                 | Q(items__number__icontains=q)
                 | Q(items__model__icontains=q)
             )
-            code = q.split("-")[-1]
-            if code.isdecimal() and len(code) < 19:
-                cond |= Q(id=int(code))
+            code = re.fullmatch(r"(PR|MR)-([0-9]{1,18})", q.upper())
+            if code:
+                cond = Q(kind=code[1], pk=int(code[2]))
+            elif q.isdecimal() and len(q) < 19:
+                cond |= Q(pk=int(q))
             rows = rows.filter(cond)
         for k, f in [
             ("since", "created__date__gte"),
@@ -84,12 +98,15 @@ def listing(r):
                 Q(owner__username__icontains=d["employee"])
                 | Q(owner__full_name__icontains=d["employee"])
             )
+    else:
+        rows = rows.none()
+    page = Paginator(rows.distinct().order_by("-updated", "-pk"), 50).get_page(r.GET.get("page"))
     return render(
         r,
         "list.html",
         dict(
             title="All Requests" if r.user.admin else "My Requests",
-            rows=rows.distinct().order_by("-updated"),
+            rows=page, page=page, has_drafts=has_drafts, own_drafts=own_drafts,
             form=form,
         ),
     )
@@ -154,7 +171,7 @@ def edit(r, kind=None, pk=None):
             idx >= len(old) or old[idx].equipment_id != f.device.pk or not old[idx].image
         ):
             f.photo = f"/photo/master/{f.device.pk}/"
-        elif idx < len(old) and old[idx].image and (
+        elif idx < len(old) and old[idx].image and not getattr(f, "identity_changed", False) and (
             not post or old[idx].equipment_id == getattr(getattr(f, "device", None), "pk", None)
         ):
             f.photo = (
@@ -171,6 +188,9 @@ def transition(r, pk):
     obj = get_object_or_404(scoped(r.user), pk=pk)
     action = r.POST.get("action")
     if action == "delete" and obj.owner == r.user and obj.status == "DRAFT":
+        if r.POST.get("version") != str(obj.version):
+            messages.error(r, "Draft changed. Review the latest version before deleting.")
+            return redirect(f"/requests/{pk}/")
         audit(r.user, "Delete draft", obj)
         obj.delete()
         return redirect("/requests/")
@@ -187,6 +207,8 @@ def transition(r, pk):
     elif action == "complete" and prev in ("PENDING", "IN_PROGRESS"):
         if r.POST.get("version") != str(obj.version):
             return HttpResponse("Request changed. Reload before completing.", status=409)
+        if not obj.exported and r.POST.get("confirm_unexported") != "1":
+            return render(r, "detail.html", dict(title=obj.code, obj=obj, confirm_complete=True))
         obj.completed = timezone.now()
         obj.status = "COMPLETED"
     else:

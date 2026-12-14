@@ -61,7 +61,12 @@ class RejectionTests(TestCase):
         for label in ("Start Processing", "Select for Export", "Not Exported", "· v1"):
             self.assertNotContains(page, label)
         self.assertEqual(self.post("complete", 0).status_code, 409)
-        self.assertRedirects(self.post("complete"), self.url)
+        self.assertContains(self.post("complete"), "Complete without export")
+        self.obj.refresh_from_db()
+        self.assertEqual(self.obj.status, "PENDING")
+        self.assertRedirects(self.client.post(self.url + "state/", dict(
+            action="complete", version=self.obj.version, confirm_unexported="1"
+        )), self.url)
         self.obj.refresh_from_db()
         self.assertEqual(self.obj.status, "COMPLETED")
         self.assertIsNotNone(self.obj.completed)

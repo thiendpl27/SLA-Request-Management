@@ -46,6 +46,15 @@ def main():
             return 0
         STOP.unlink(missing_ok=True)
         OPEN.unlink(missing_ok=True)
+        from storage import before_upgrade
+        build_id = (ROOT / "_internal/build.sha256").read_text(encoding="ascii").strip()
+        try:
+            saved = before_upgrade(ROOT, build_id)
+        except Exception:
+            notify("Backup failed. Update stopped. Check disk space and logs/launcher.log.")
+            raise
+        if saved:
+            print("Verified pre-update backup:", saved)
         os.environ["RMS_LOCAL_ACCOUNTS"] = "1"
         from config.wsgi import application
         from django.core.management import call_command
@@ -57,20 +66,13 @@ def main():
         if not ExcelTemplate.objects.exists():
             call_command("demo_templates")
         from django.conf import settings
-        from rms.network import listeners, load
+        from rms.network import portable_listeners
 
-        config = load()
-        sockets, warning = listeners(config)
+        (ROOT / "data/installed-build").write_text(build_id, encoding="ascii")
+        sockets, warning = portable_listeners()
         port = sockets[0].getsockname()[1]
         url = f"http://127.0.0.1:{port}/"
-        shared = ""
-        if len(sockets) == 2:
-            ip = config["ip"]
-            settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1", ip]
-            shared = f"http://{ip}:{port}/"
-        else:
-            settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
-        settings.PORTABLE_NETWORK = dict(local=url, shared=shared, warning=warning)
+        settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
         server = create_server(
             application,
             sockets=sockets,
@@ -79,8 +81,6 @@ def main():
         )
         if warning:
             print(warning)
-        if shared:
-            print("LAN / Dia chi cho dong nghiep:", shared)
         print("Open / Truy cap:", url)
         print("HTTP - TEST DATA ONLY / Chi dung du lieu thu.")
         from waitress import wasyncore
