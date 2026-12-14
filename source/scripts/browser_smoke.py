@@ -197,6 +197,8 @@ with tempfile.TemporaryDirectory() as root:
             page.wait_for_selector("button[value=complete]")
             assert page.locator("h1").inner_text() == code
             page.click("button[value=complete]")
+            # Wait for navigation before deciding whether confirmation is required.
+            page.wait_for_selector(".COMPLETED, [name=confirm_unexported]", state="attached")
             if page.locator("[name=confirm_unexported]").count():
                 page.click("button[value=complete]")
             page.wait_for_selector(".COMPLETED")

@@ -1,0 +1,35 @@
+# Employee guide
+
+[Home](../README.md) · [Administrator guide](ADMIN_GUIDE.md)
+
+Sign in with your Employee ID. Replace a temporary password in **My Profile**. Choose a language and light or dark mode in the header. On a shared computer, use **Logout** before leaving.
+
+## Purchase Request
+
+1. Search **Equipment Database** by item name. Select the matching device or enter a new one.
+2. Check category, model, brand, item name and specification. Each submitted line needs a reference image. Changing model or brand clears the previous selection. Select the correct record again or upload a new image.
+3. Enter a positive quantity, unit and purpose. Add remarks if needed. RFQ Date defaults to today.
+4. Use **Add New Equipment** for additional lines. Choose **Save Draft** to finish later or **Review** and **Submit Request** to send.
+
+![Cooling Fan selected from the equipment catalog](assets/screenshots/purchase.png)
+
+Images must be JPEG or PNG up to 5 MiB and 12 megapixels. If a large request fails, reduce the images or split the request.
+
+## Material Request
+
+Enter the complete Material Number, including leading zeros. An active match fills the material name, product model and specification. If the number is new, check the number and enter its details. An inactive number requires administrator assistance.
+
+Add quantity and purpose for each line. The image is optional. Changing the number clears the old image. Review and submit. New catalog records are created only on submission. Editing a request description does not overwrite an existing shared description.
+
+## My Requests
+
+Start with today's requests or choose **All time**. Use a complete code such as `MR-00003` to narrow the result. Open a row to check each item.
+
+| State | Available actions |
+|---|---|
+| Draft | Edit, submit or delete your own draft. Reload if a newer revision exists. |
+| Pending | Edit your own request before processing and before any export. |
+| In Progress | View only. |
+| Completed or Rejected | View the final decision. Rejection applies only to purchase requests. |
+
+Submitted requests cannot be cancelled or deleted. Contact an administrator if a locked request needs attention.

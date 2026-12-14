@@ -3,7 +3,7 @@
 <script src="/static/theme.js"></script>
 <link rel="stylesheet" href="/static/vendor/dist/css/bootstrap.min.css"><link rel="stylesheet" href="/static/vendor/font/bootstrap-icons.min.css"><link rel="stylesheet" href="/static/app.css"><script defer src="/static/app.js"></script></head>
 <body class="{% if not user.is_authenticated %}guest{% endif %}">
-{% if user.is_authenticated %}<aside><div class="logo"><b><i class="bi bi-layers-fill"></i></b> SLA RMS <small>V1.0</small></div>
+{% if user.is_authenticated %}<aside><div class="logo"><b><i class="bi bi-layers-fill"></i></b> SLA RMS <small>V{% app_version %}</small></div>
 <nav><label>{{ 'WORKSPACE'|tr }}</label>
 <a href="/"><i class="bi bi-grid"></i> {{ 'Dashboard'|tr }}</a>
 <a href="/new/PR/"><i class="bi bi-cart3"></i> {{ 'Purchase Request'|tr }}</a>

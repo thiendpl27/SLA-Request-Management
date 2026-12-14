@@ -11,6 +11,13 @@ class LanguageTests(TestCase):
         response = self.client.post("/language/", {"language": code, "next": "/login/"})
         self.assertEqual(response.cookies["django_language"].value, code)
 
+    def test_version_on_login_and_dashboard(self):
+        from rms import __version__
+        label = f"<small>V{__version__}</small>"
+        self.assertContains(self.client.get("/login/"), label)
+        self.client.force_login(User.objects.create_user("version-check"))
+        self.assertContains(self.client.get("/"), label)
+
     def test_language_switch(self):
         page = self.client.get("/login/", HTTP_ACCEPT_LANGUAGE="vi")
         self.assertContains(page, 'lang="en"')

@@ -1,7 +1,15 @@
 from django import template
 from django.utils.translation import get_language
 
+from rms import __version__
+
 register = template.Library()
+
+
+@register.simple_tag
+def app_version():
+    return __version__
+
 
 # English source text | Vietnamese | Simplified Chinese
 MESSAGES = """Select pending requests for one Excel file.|Chọn các đơn đang chờ để xuất chung một file Excel.|选择待处理的申请并导出到一个 Excel 文件。

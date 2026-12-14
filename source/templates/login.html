@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block content %}
 <section class="login">
-  <div class="logo"><b><i class="bi bi-layers-fill"></i></b> SLA RMS <small>V1.0</small></div>
+  <div class="logo"><b><i class="bi bi-layers-fill"></i></b> SLA RMS <small>V{% app_version %}</small></div>
   <h1>{{ 'SLA Request Management System'|tr }}</h1>
   {% if local %}
   <div class="auth-switch">

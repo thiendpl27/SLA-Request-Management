@@ -1,5 +1,6 @@
 """Build an offline Windows portable tree from a verified runtime and compiled launcher."""
 import py_compile
+import runpy
 import hashlib
 import shutil
 import sys
@@ -7,6 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
 root = Path(__file__).resolve().parents[1]
+version = runpy.run_path(str(root / "rms" / "__init__.py"))["__version__"]
 build = Path(sys.argv[1]).resolve()
 dest = build / "SLA_RMS"
 runtime = build / "runtime.zip"
@@ -34,8 +36,7 @@ for folder in ("config","rms"):
         target.parent.mkdir(parents=True,exist_ok=True)
         py_compile.compile(str(source),str(target),str(relative),doraise=True)
 shutil.copytree(root/"templates",internal/"templates")
-shutil.copytree(root/"static",internal/"staticfiles",ignore=shutil.ignore_patterns("bootstrap-*min.css","bootstrap.rtl.min.css"))
-shutil.copy2(root/"static/vendor/font/bootstrap-icons.min.css",internal/"staticfiles/vendor/font")
+shutil.copytree(root / "static", internal / "staticfiles")
 py_compile.compile(str(root/"scripts/storage.py"),str(internal/"storage.pyc"),"storage.py",doraise=True)
 shutil.copy2(root/"packaging_windows/start.py",internal)
 shutil.copy2(build/"SLA_RMS.exe",dest)
@@ -48,7 +49,7 @@ for path in sorted(internal.rglob("*")):
         digest.update(path.relative_to(internal).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
 (internal / "build.sha256").write_text(digest.hexdigest(), encoding="ascii")
-with ZipFile(build/"SLA_RMS_Portable_x64.zip","x",ZIP_DEFLATED) as z:
+with ZipFile(build / f"SLA_RMS_v{version}_Windows_x64.zip","x",ZIP_DEFLATED) as z:
     for path in dest.rglob("*"):
         if path.is_file():
             z.write(path,path.relative_to(build))

@@ -22,7 +22,8 @@ def main():
     import msvcrt
 
     os.chdir(ROOT)
-    print("SLA RMS V1.0 - Windows x64 - DEMO")
+    from rms import __version__
+    print(f"SLA RMS V{__version__} - Windows x64 - DEMO")
     with open(ROOT / "_internal" / "running.lock", "a+b") as lock:
         stopping = "--stop" in sys.argv
         lock.seek(0)
