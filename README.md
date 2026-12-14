@@ -4,7 +4,7 @@
 
 Create purchase and material requests, reuse catalog data and track each request through completion. Administrators can review requests and export selected items to Excel.
 
-**[Download for Windows x64](https://github.com/thiendpl27/SLA-Request-Management/blob/downloads/windows/SLA_RMS_v1.1_Windows_x64.zip?raw=true)** · [Release notes](CHANGELOG.md) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md)
+**[Download for Windows x64](https://github.com/thiendpl27/SLA-Request-Management/blob/main/download/SLA_RMS_v1.1_Windows_x64.zip?raw=true)** · [SHA-256](download/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md)
 
 ## Get started
 
