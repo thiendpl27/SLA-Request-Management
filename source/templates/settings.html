@@ -1,5 +1,14 @@
 {% extends 'base.html' %}
 {% block content %}
+{% if network %}
+<section>
+  <h2>{% if network.shared %}LAN + Localhost{% else %}Localhost{% endif %}</h2>
+  <div>Localhost · {{ network.local }}</div>
+  {% if network.shared %}<div>LAN · <strong>{{ network.shared }}</strong></div>
+  <small>{{ 'Unencrypted HTTP. Use test data only.'|tr }}</small>{% endif %}
+  {% if network.warning %}<div class="alert alert-warning">{{ network.warning|tr }}</div>{% endif %}
+</section>
+{% endif %}
 {% if error %}<div class="alert alert-danger">{{ error|tr }}</div>{% endif %}
 {% if mapping %}
 <section>

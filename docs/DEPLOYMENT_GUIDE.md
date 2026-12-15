@@ -40,4 +40,4 @@ Enter the trusted backup directory at the prompt. The tool checks file hashes an
 
 ## Network boundary
 
-The portable build uses loopback only, including after an upgrade from a LAN-enabled build. Local HTTP is unencrypted. Use demonstration data. Native Windows, company security controls and official templates require acceptance testing.
+The portable build defaults to localhost. Create an Admin locally, then stop the server. In `LAN_Config.ini` beside the executable change `Mode = Localhost` to `Mode = LAN`. Keep `Port = 2707`. With `Host = Auto` the app selects a single private IPv4 address. If detection is ambiguous, set `Host` to the approved Ethernet or Wi-Fi IPv4 shown by `ipconfig`. Restart and check System Settings for the LAN URL. Share only that URL. Self-registration is disabled while sharing. Restrict inbound TCP to approved clients through IT. To disable sharing, restore `Mode = Localhost` and restart. Local HTTP is unencrypted. Use demonstration data. Native Windows, company security controls and official templates require acceptance testing.

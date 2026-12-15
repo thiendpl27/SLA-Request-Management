@@ -65,9 +65,12 @@ class Setup:
         return Request.objects.latest("id")
 
     def preview(self, requests, t=None):
-        resp = self.client.post(
-            "/export/", dict(requests=requests, template=(t or self.t).pk)
-        )
+        if Request.objects.filter(pk__in=requests, kind="PR").count() == len(requests):
+            post = {f"route_{i.pk}": "PR" for req in Request.objects.filter(pk__in=requests)
+                    for i in req.items.all()}
+        else:
+            post = dict(requests=requests, template=(t or self.t).pk)
+        resp = self.client.post("/export/", post)
         self.assertEqual(resp.status_code, 200, resp.content[:200])
         return resp.context["ticket"]
 
@@ -681,6 +684,17 @@ class Concurrent(Setup, TransactionTestCase):
         self.assertEqual(self.race(jobs), [302, 302])
         self.assertEqual(Equipment.objects.count(), 1)
         self.assertEqual(Request.objects.count(), 2)
+
+    def test_concurrent_draft_submissions(self):
+        jobs = []
+        for user in (self.u, self.b):
+            self.client.force_login(user)
+            draft = self.add(action="draft")
+            self.assertIsNone(draft.serial)
+            jobs.append((user, f"/requests/{draft.pk}/edit/", {**data(), "form-INITIAL_FORMS": 1}))
+        self.assertEqual(self.race(jobs), [302, 302])
+        rows = Request.objects.order_by("submitted", "serial")
+        self.assertEqual([row.code for row in rows], ["MR-00001", "MR-00002"])
 
     def test_same_code(self):
         self.assertEqual(

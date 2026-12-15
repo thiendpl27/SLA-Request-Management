@@ -17,6 +17,9 @@ Undo last merge|Hoàn tác lần gộp cuối|撤销上次合并
 Merge or clear the selection before exporting.|Gộp hoặc bỏ chọn các dòng trước khi xuất.|请先合并或取消选择再导出。
 Select matching rows to sum quantities, or leave them separate.|Chọn các dòng giống nhau để cộng số lượng hoặc để riêng từng dòng.|选择相同的行合计数量，或保留各行。
 Invalid selection|Lựa chọn không hợp lệ|选择无效
+Unencrypted HTTP. Use test data only.|HTTP chưa mã hóa. Chỉ dùng dữ liệu thử.|HTTP 未加密。请仅使用测试数据。
+Choose Purchasing or MRO for each item to export. Leave other items blank.|Chọn Purchasing hoặc MRO cho từng sản phẩm cần xuất. Để trống các sản phẩm khác.|为每个要导出的物品选择 Purchasing 或 MRO。其他物品留空。
+Select rows from one destination.|Chỉ chọn các dòng cùng nơi nhận.|请选择相同目的地的行。
 My drafts|Bản nháp của tôi|我的草稿
 Submitted|Ngày gửi|提交日期
 Previous|Trang trước|上一页

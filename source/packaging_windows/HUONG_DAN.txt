@@ -17,10 +17,19 @@ Giải nén bản mới vào thư mục khác. Trước lần mở đầu tiên,
 Khi phát hiện dữ liệu từ bản khác, chương trình tự sao lưu và kiểm tra trong backups trước khi nâng cấp. Nếu sao lưu lỗi, chương trình dừng. Xem logs/launcher.log.
 Kiểm tra đăng nhập, đơn, ảnh và lịch sử xuất trước khi dùng tiếp. Giữ bản cũ và bản sao lưu ở nơi an toàn.
 
-Bản portable chỉ chạy trên máy này, kể cả khi có địa chỉ LAN cũ. Chỉ dùng dữ liệu thử vì HTTP chưa mã hóa.
+## LAN thử nghiệm (HTTP chưa mã hóa, chỉ dùng tài khoản và dữ liệu thử)
+1. Tạo Admin tại máy Host. Admin tạo tài khoản nhân viên trong User Management.
+2. Dừng bằng Stop_SLA_RMS.exe. Mở LAN_Config.ini cạnh SLA_RMS.exe bằng Notepad.
+3. Chỉ đổi Mode = Localhost thành Mode = LAN. Giữ Host = Auto và Port = 2707.
+   Lưu rồi chạy SLA_RMS.exe. Nếu có nhiều IP, dùng ipconfig để tìm IPv4 của Wi-Fi hoặc Ethernet.
+   Đặt Host bằng IPv4 đó thay cho Auto, lưu và khởi động lại. Không dùng IP của máy khách.
+4. Admin vào System Settings. Gửi địa chỉ LAN hiện ở đó cho đồng nghiệp.
+   Nếu chỉ hiện Localhost, kiểm tra cảnh báo, IP và cổng. Khi bật LAN, tự đăng ký bị tắt.
+5. Giữ Host hoạt động. Nếu cần, nhờ IT cho phép TCP 2707 từ mạng nội bộ được duyệt.
+   Muốn tắt chia sẻ, đặt Mode = Localhost và khởi động lại ứng dụng.
 Sau khi đã có Admin, có thể đặt RMS_DISABLE_SIGNUP=1 trong .env rồi mở lại để khóa tự đăng ký. Admin vẫn tạo được tài khoản.
 
-Có hai mẫu Excel DEMO. Chưa xác minh trên Windows thật hoặc với biểu mẫu công ty.
+Có ba mẫu Excel DEMO. Trong Daily Export, chọn Purchasing hoặc MRO cho từng sản phẩm. Sau MRO có thể xuất sang Purchasing một lần. Chọn All time để tìm đơn cũ. Chưa xác minh trên Windows thật hoặc với biểu mẫu công ty.
 Không có mật khẩu mặc định. Không yêu cầu cài Python, npm hoặc Internet.
 EXE chưa ký số. Nếu chính sách chặn, gửi IT kiểm duyệt, không tắt bảo mật.
 

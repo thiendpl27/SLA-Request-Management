@@ -1,6 +1,9 @@
 # Release notes
 
 ## v1.1
+- Enable optional LAN sharing in `LAN_Config.ini`. The default stays local.
+- Drafts receive a number only on submission. Existing submitted codes from the separate PR and MR sequences are preserved.
+- Route individual purchase items to Purchasing or MRO. Each item can go to MRO once before Purchasing.
 
 - **Back up before upgrading.** PR and MR now have separate sequences. Existing requests are renumbered within each type. Earlier documents may show different codes.
 - My drafts lists personal drafts for both request types. Administrators can reject material requests. Material actions and direct quantity entry match the purchase workflow.

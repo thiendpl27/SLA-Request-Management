@@ -29,6 +29,11 @@ class Range(forms.Form):
 
 
 def available(kind):
+    if kind == "PR":
+        return Item.objects.filter(
+            request__kind="PR", request__status__in=["PENDING", "IN_PROGRESS"],
+            source__isnull=True,
+        ).select_related("request__owner", "quotation").order_by("request_id", "pk")
     return (
         Item.objects.filter(
             request_id__in=Request.objects.filter(kind=kind, status="PENDING")
@@ -42,9 +47,15 @@ def available(kind):
 @admin_only
 def daily(r):
     if r.method == "POST":
+        generated = []
         try:
-            with transaction.atomic():
-                return review(r)
+            try:
+                with transaction.atomic():
+                    return review(r, generated)
+            except Exception:
+                for path in generated:
+                    path.unlink(missing_ok=True)
+                raise
         except (
             ValueError,
             TypeError,
@@ -84,80 +95,117 @@ def daily(r):
             form=form,
             kind=kind,
             today=today,
-            has_template=current(kind) is not None,
+            has_template=current(kind) is not None or (kind == "PR" and current("MRO") is not None),
         ),
     )
 
 
-def review(r):
+def selection(post):
+    if "groups" in post or "items" in post:
+        raise ValueError("Invalid selection")
+    routes = {}
+    for key in post:
+        if key.startswith("route_"):
+            pk = int(key[6:])
+            values = post.getlist(key)
+            if pk in routes or len(values) != 1 or values[0] not in ("PR", "MRO"):
+                raise ValueError("Invalid destination")
+            routes[pk] = values[0]
+    if routes:
+        if "requests" in post:
+            raise ValueError("Mixed selection")
+        return {"routes": sorted([pk, route] for pk, route in routes.items())}
+    ids = sorted(int(n) for n in post.getlist("requests"))
+    if not ids or len(ids) != Request.objects.filter(kind="MR", pk__in=ids).count():
+        raise ValueError("Choose a destination per purchase item")
+    return {"ids": ids}
+
+
+def batches(payload):
+    if "routes" in payload:
+        routes = dict(payload["routes"])
+        items = list(available("PR").filter(pk__in=routes))
+        if len(items) != len(routes):
+            raise ValueError("Items changed. Preview again.")
+        parts = {}
+        for item in items:
+            target = routes[item.pk]
+            if target == "MRO" and hasattr(item, "quotation"):
+                raise ValueError("Already exported to MRO")
+            parts.setdefault(target, []).append(item)
+    else:
+        items = list(available("MR").filter(request_id__in=payload["ids"]))
+        if sorted({i.request_id for i in items}) != payload["ids"]:
+            raise ValueError("Select pending requests")
+        parts = {"MR": items}
+    result = {}
+    snapshot = []
+    for kind, lines in parts.items():
+        t = current(kind)
+        if not t:
+            raise ValueError("Check the template in System Settings and preview again.")
+        snapshot.append([t.pk, [[i.pk, i.request.version] for i in lines]])
+        result[kind] = (t, lines)
+    if payload.setdefault("snapshot", snapshot) != snapshot:
+        raise ValueError("Requests or templates changed. Preview again.")
+    return result
+
+
+def review(r, generated):
     reviewing = "ticket" in r.POST
+    salt = "routed-export-v1"
     if reviewing:
-        payload = signing.loads(r.POST["ticket"], salt="whole-requests", max_age=900)
+        payload = signing.loads(r.POST["ticket"], salt=salt, max_age=900)
         if payload["admin"] != r.user.pk:
             raise ValueError("Invalid preview")
     else:
-        payload = dict(
-            ids=sorted(int(n) for n in r.POST.getlist("requests")),
-            admin=r.user.pk,
-        )
-    kinds = list(Request.objects.filter(pk__in=payload["ids"]).values_list("kind", flat=True).distinct())
-    if len(kinds) != 1:
-        raise ValueError("Select requests of the same type")
-    t = current(kinds[0])
-    if not t or (reviewing and payload["template"] != t.pk):
-        raise ValueError("Check the template in System Settings and preview again.")
-    payload["template"] = t.pk
-    if "groups" in r.POST or "items" in r.POST:
-        raise ValueError("Select whole requests")
-    items = list(available(t.kind).filter(request_id__in=payload["ids"]))
-    if not items or sorted({i.request_id for i in items}) != payload["ids"]:
-        raise ValueError("Select pending requests of the same type")
-    snapshot = [[i.pk, i.request.version] for i in items]
-    groups = payload.setdefault("merges", [])
+        payload = dict(selection(r.POST), admin=r.user.pk, merges=[])
+    parts = batches(payload)
+    groups = payload["merges"]
     error = ""
-    rows = merge_rows(compute(items), groups)
+
+    def build():
+        return [(t, merge_rows(compute(lines), [ids for route, ids in groups if route == kind]))
+                for kind, (t, lines) in parts.items()]
+
     if reviewing:
-        if snapshot != payload["snapshot"]:
-            raise ValueError("Requests changed. Preview again.")
         action = r.POST.get("action", "export")
         selected = [int(pk) for pk in r.POST.getlist("selected")]
         if action == "merge":
+            matches = [k for k, (_, lines) in parts.items()
+                       if set(selected).issubset({i.pk for i in lines})]
             if len(selected) < 2:
                 error = tr("Select at least two ungrouped items")
+            elif len(matches) != 1:
+                error = tr("Select rows from one destination.")
             else:
+                groups.append([matches[0], selected])
                 try:
-                    rows = merge_rows(compute(items), groups + [selected])
+                    build()
                 except ValueError as exc:
+                    groups.pop()
                     error = tr(str(exc))
-                else:
-                    groups.append(selected)
         elif action == "undo" and groups:
             groups.pop()
-            rows = merge_rows(compute(items), groups)
         elif action == "export":
             if selected:
                 error = tr("Merge or clear the selection before exporting.")
             else:
-                publish(r.user, t, rows)
-                return redirect("/history/")
+                for template, rows in build():
+                    publish(r.user, template, rows, generated)
+                return redirect("/history/?all=1" if "routes" in payload else "/history/")
         else:
             raise ValueError("Invalid action")
-    payload["snapshot"] = snapshot
-    keys = ordered(t)
-    data = [(s, [v[k] for k in keys]) for s, v in rows]
-    return render(
-        r,
-        "preview.html",
-        dict(
-            title="Excel Preview",
-            data=data,
-            merged=bool(groups),
-            error=error,
-            keys=[t.mapping.get("labels", {}).get(key, key) for key in keys],
-            t=t,
-            ticket=signing.dumps(payload, salt="whole-requests"),
-        ),
-    )
+    sheets = []
+    for t, rows in build():
+        keys = ordered(t)
+        sheets.append(dict(t=t, data=[(s, [v[k] for k in keys]) for s, v in rows],
+                           keys=[t.mapping.get("labels", {}).get(k, k) for k in keys]))
+    return render(r, "preview.html", dict(
+        title="Excel Preview", sheets=sheets, merged=bool(groups), error=error,
+        can_merge=any(len(sheet["data"]) > 1 for sheet in sheets),
+        ticket=signing.dumps(payload, salt=salt, compress=True), **sheets[0],
+    ))
 
 
 def history_time():

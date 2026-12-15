@@ -139,7 +139,7 @@ class RequestCounter(m.Model):
 
 
 class Request(Stamp):
-    serial = m.PositiveBigIntegerField(editable=False)
+    serial = m.PositiveBigIntegerField(editable=False, null=True)
     token = m.UUIDField(default=uuid.uuid4, unique=True)
     owner = ref(User)
     kind = m.CharField(max_length=2, choices=KINDS)
@@ -151,23 +151,32 @@ class Request(Stamp):
 
     class Meta:
         constraints = [
-            m.UniqueConstraint(fields=["kind", "serial"], name="unique_request_serial")
+            m.UniqueConstraint(fields=["kind", "serial"], name="unique_request_serial"),
+            m.CheckConstraint(
+                condition=(Q(status="DRAFT", serial__isnull=True)
+                           | (~Q(status="DRAFT") & Q(serial__isnull=False, serial__gt=0))),
+                name="serial_only_after_submission",
+            ),
         ]
 
     def save(self, *args, **kwargs):
-        if not self._state.adding:
+        if self.status == "DRAFT":
+            self.serial = None
+        if self.status == "DRAFT" or self.serial is not None:
             return super().save(*args, **kwargs)
-        # SQLite uses BEGIN IMMEDIATE. Keep the counter and insert in one transaction.
+        # BEGIN IMMEDIATE orders first submissions across employees, including draft edits.
         with transaction.atomic():
             counter, _ = RequestCounter.objects.select_for_update().get_or_create(kind=self.kind)
             counter.last += 1
             counter.save(update_fields=["last"])
             self.serial = counter.last
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = set(kwargs["update_fields"]) | {"serial"}
             return super().save(*args, **kwargs)
 
     @property
     def code(self):
-        return f"{self.kind}-{self.serial:05}"
+        return f"{self.kind}-{self.serial:05}" if self.serial is not None else ""
 
     @property
     def exported(self):
@@ -206,8 +215,11 @@ class Item(Product, Device):
         ]
 
 
+EXPORT_KINDS = {"PR": "Purchasing", "MRO": "MRO", "MR": M}
+
+
 class ExcelTemplate(m.Model):
-    kind = m.CharField(max_length=2, choices=KINDS)
+    kind = m.CharField(max_length=3, choices=EXPORT_KINDS)
     version = m.CharField(max_length=50)
     path = m.CharField(max_length=200)
     mapping = m.JSONField()
@@ -234,6 +246,11 @@ class ExportRow(m.Model):
 class ExportRowSource(m.Model):
     row = ref(ExportRow, related_name="sources")
     item = m.OneToOneField(Item, m.PROTECT, related_name="source")
+
+
+class QuotationSource(m.Model):
+    row = ref(ExportRow, related_name="quotation_sources")
+    item = m.OneToOneField(Item, m.PROTECT, related_name="quotation")
 
 
 class AuditLog(m.Model):

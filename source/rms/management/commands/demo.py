@@ -27,7 +27,7 @@ class Command(BaseCommand):
                 raise CommandError("Mismatch")
             user.set_password(password)
             user.save()
-        for kind in KINDS:
+        for kind in (*KINDS, "MRO"):
             create_demo(kind)
         for index, (name, model, brand, spec) in enumerate(
             [

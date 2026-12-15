@@ -245,3 +245,4 @@ dialog.PR{width:min(96%,1600px)}
 .field-notes .photo:not([hidden]){display:block;margin-top:8px;object-fit:contain;border:1px solid var(--line)}
 .pill.REJECTED{background:#ffe4e6;color:#9f1239}
 [data-bs-theme=dark] .pill.REJECTED{background:#552334;color:#ffb4bf}
+#export input[type=radio]{width:18px;height:18px;padding:0;accent-color:var(--ocean);cursor:pointer}

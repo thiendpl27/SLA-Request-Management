@@ -10,9 +10,9 @@ Choose **Inspect**, check the worksheet and header row, then confirm the first d
 
 ## Demonstration column order
 
-Both demo workbooks use row 2 for headers and row 3 for the first item. Custom coordinates come from the confirmed mapping.
+All three demo workbooks use row 2 for headers and row 3 for the first item. Custom coordinates come from the confirmed mapping.
 
-| Column | Purchase Request | Material Request |
+| Column | Purchasing or MRO | Material Request |
 |---|---|---|
 | A | Item number | Item number |
 | B | Category | Material Number as text |
@@ -30,10 +30,10 @@ Purpose, employee details and optional material images stay in the application. 
 
 ## Export and combine rows
 
-1. In **Daily Export**, choose one type and submission dates. **All pending requests** includes older requests. Select complete requests and open **Excel Preview**.
-2. Leave rows separate by default. To add quantities, select two or more ungrouped lines with identical mapped values except quantity and position. A different unit, specification, image reference, remark or RFQ date prevents a merge.
+1. In **Daily Export**, choose one type and submission dates. For purchase items select **Purchasing** directly or **MRO** to request a quotation. Leave other lines blank. After MRO the line remains eligible only for Purchasing. Use **All time** for older submissions. Material requests are still exported as complete requests. Open **Excel Preview**.
+2. Leave rows separate by default. To add quantities, select two or more ungrouped lines in the same destination with identical mapped values except quantity and position. A different unit, specification, image reference, remark or RFQ date prevents a merge.
 3. Choose **Merge Selected** and check the source references. **Undo last merge** reverses one group. For quantities 20, 30 and 50, merging the first two yields 50 and 50. Selecting all three together yields 100.
 4. Choose **Export Excel**. The server checks the signed preview, operator, template and request versions again. Preview tickets expire after 15 minutes. Refresh changed or expired selections.
-5. Download the workbook from **Export History**. The original quantities remain on each request. Retrieve the stored file to avoid a second export.
+5. Download each destination workbook from **Export History**. The original quantities remain on each request. Retrieve the stored file to avoid a second export.
 
 ![Excel Preview with a partial merge and individual source quantities](assets/screenshots/excel-preview.png)

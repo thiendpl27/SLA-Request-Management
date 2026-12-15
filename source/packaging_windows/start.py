@@ -60,20 +60,28 @@ def main():
         from config.wsgi import application
         from django.core.management import call_command
         from waitress import create_server
-        from rms.models import ExcelTemplate
+        from rms.models import ExcelTemplate, User
 
         print("Preparing database / Khoi tao du lieu...")
         call_command("migrate", interactive=False, verbosity=0)
-        if not ExcelTemplate.objects.exists():
+        if not ExcelTemplate.objects.filter(kind="MRO").exists():
             call_command("demo_templates")
         from django.conf import settings
         from rms.network import portable_listeners
 
         (ROOT / "data/installed-build").write_text(build_id, encoding="ascii")
-        sockets, warning = portable_listeners()
+        sockets, warning = portable_listeners(User.objects.filter(is_active=True, role="ADMIN").exists())
         port = sockets[0].getsockname()[1]
         url = f"http://127.0.0.1:{port}/"
         settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+        shared = ""
+        if len(sockets) == 2:
+            ip = sockets[1].getsockname()[0]
+            settings.ALLOWED_HOSTS.append(ip)
+            settings.RMS_LOCAL_ACCOUNTS = False
+            shared = f"http://{ip}:{port}/"
+            print("LAN:", shared)
+        settings.PORTABLE_NETWORK = dict(local=url, shared=shared, warning=warning)
         server = create_server(
             application,
             sockets=sockets,

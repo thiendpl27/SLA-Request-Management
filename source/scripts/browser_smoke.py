@@ -179,6 +179,14 @@ with tempfile.TemporaryDirectory() as root:
             for route in ["/requests/", "/export/"]:
                 page.goto(base + route)
                 assert page.input_value("#id_since") == page.input_value("#id_until") != ""
+            page.goto(base + "/export/?kind=PR&all=1")
+            assert page.locator("#preview").is_disabled()
+            page.locator('input[value="PR"][type=radio]').nth(0).check()
+            page.locator('input[value="MRO"][type=radio]').nth(1).check()
+            assert "Purchasing (1) · MRO (1)" in page.locator("#totals").inner_text()
+            page.click("#preview")
+            page.wait_for_selector("input[name=ticket]", state="attached")
+            assert page.locator("main table").count() == 2
             page.goto(base + "/requests/?kind=PR&status=PENDING")
             page.locator("tbody tr").first.locator("a").click()
             assert page.locator("button[value=reject]").evaluate(

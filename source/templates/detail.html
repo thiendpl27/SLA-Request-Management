@@ -24,4 +24,4 @@
 {% for i in obj.items.all %}<section><h2>{{ forloop.counter }}. {{ i.name }} · {{ i.quantity|floatformat:"-3" }} {{ i.unit }}</h2>
 {% if i.image %}<a href="/photo/item/{{ i.pk }}/"><img src="/photo/item/{{ i.pk }}/"></a>{% endif %}
 <p>{{ i.number }} {{ i.category }} {{ i.brand }} {{ i.model }}</p>{{ i.specification|linebreaks }}<strong>{{ 'Purpose of Use'|tr }}</strong> {{ i.purpose }}<p>{{ i.remarks }} {% if i.rfq %}RFQ {{ i.rfq }}{% endif %}</p>
-{% if user.admin %}{% if i.source %}{{ 'Exported'|tr }} #{{ i.source.row.batch_id }}{% endif %}{% endif %}</section>{% endfor %}{% endblock %}
+{% if user.admin %}{% if i.quotation %}MRO #{{ i.quotation.row.batch_id }} · {% endif %}{% if i.source %}{% if obj.kind == 'PR' %}Purchasing {% endif %}{{ 'Exported'|tr }} #{{ i.source.row.batch_id }}{% endif %}{% endif %}</section>{% endfor %}{% endblock %}

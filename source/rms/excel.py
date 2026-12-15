@@ -12,7 +12,7 @@ from openpyxl.drawing.image import Image
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import column_index_from_string, get_column_letter
 
-from .models import KINDS, ExcelTemplate, ExportBatch, ExportRow, ExportRowSource
+from .models import EXPORT_KINDS, QuotationSource, ExcelTemplate, ExportBatch, ExportRow, ExportRowSource
 from .permissions import audit
 from .purchase import PURCHASE_FIELDS
 
@@ -20,7 +20,8 @@ KEYS = {
     "PR": list(PURCHASE_FIELDS),
     "MR": ["index", "number", "name", "model", "specification", "quantity"],
 }
-FILES = {"PR": "SLA_Purchase_Request", "MR": "TE_SLA_Material_Requisition_List"}
+KEYS["MRO"] = KEYS["PR"]
+FILES = {"PR": "Purchasing", "MRO": "MRO", "MR": "TE_SLA_Material_Requisition_List"}
 
 
 def folder():
@@ -77,7 +78,7 @@ def validate(kind, filename, mapping):
         raise ValueError("Merged data or footer not supported")
     if any(c.value is not None for c in ws._cells.values() if c.row >= start):
         raise ValueError("Nonempty data or footer")
-    if kind == "PR" and not mapping.get("date_format"):
+    if kind in ("PR", "MRO") and not mapping.get("date_format"):
         raise ValueError("Date format required")
     mapping["labels"] = {
         key: str(ws[f"{col}{head}"].value) for key, col in cols.items()
@@ -93,7 +94,7 @@ def create_demo(kind):
     ws = wb.active
     ws.title = "DEMO " + kind
     ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(KEYS[kind]))
-    ws["A1"] = "DEMO TEMPLATE — " + KINDS[kind]
+    ws["A1"] = "DEMO TEMPLATE — " + EXPORT_KINDS[kind]
     ws["A1"].font = Font(size=16, bold=True)
     ws.row_dimensions[1].height = 32
     cols = {}
@@ -224,12 +225,19 @@ def generate(template, rows):
     out = settings.BASE_DIR / "exported_files" / relative
     out.parent.mkdir()
     with out.open("xb") as f:
-        wb.save(f)
+        try:
+            wb.save(f)
+        except Exception:
+            f.close()
+            out.unlink(missing_ok=True)
+            raise
     return str(relative.as_posix())
 
 
-def publish(user, template, rows):
+def publish(user, template, rows, generated=None):
     path = generate(template, rows)
+    if generated is not None:
+        generated.append(settings.BASE_DIR / "exported_files" / path)
     batch = ExportBatch.objects.create(
         template=template, admin=user, path=path, count=sum(len(s) for s, v in rows)
     )
@@ -239,14 +247,15 @@ def publish(user, template, rows):
             batch=batch, position=values["index"], quantity=values["quantity"]
         )
         for i in sources:
-            ExportRowSource.objects.create(row=row, item=i)
+            link = QuotationSource if template.kind == "MRO" else ExportRowSource
+            link.objects.create(row=row, item=i)
             requests[i.request_id] = i.request
     for obj in requests.values():
         if obj.status == "PENDING":
             obj.status = "IN_PROGRESS"
             obj.started = timezone.now()
-            obj.version += 1
-            obj.save()
             audit(user, "Start processing", obj, "PENDING", obj.status)
+        obj.version += 1
+        obj.save()
     audit(user, "Export Excel", batch, after=path)
     return batch

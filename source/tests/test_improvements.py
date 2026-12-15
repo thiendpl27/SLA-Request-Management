@@ -15,38 +15,56 @@ from .test_rms import Setup, data, fan_photo
 
 
 class RequestSafety(Setup, TestCase):
-    def test_drafts_in_menu_are_private_and_keep_their_number(self):
+    def test_drafts_in_menu_are_private_and_unnumbered(self):
         other = Request.objects.create(kind="MR", owner=self.b)
         pr = self.add("PR", action="draft")
         url = "/drafts/"
         self.assertRedirects(self.client.post("/new/MR/", data(action="draft")), url)
         mr = Request.objects.latest("pk")
-        self.assertEqual(mr.code, "MR-00002")
+        self.assertIsNone(mr.serial)
         page = self.client.get(url)
-        self.assertContains(page, mr.code)
-        self.assertNotContains(page, other.code)
-        self.assertContains(page, pr.code)
-        self.assertNotContains(self.client.get("/new/PR/"), pr.code)
-        self.assertNotContains(self.client.get("/drafts/?kind=PR"), mr.code)
+        self.assertContains(page, f'href="/requests/{mr.pk}/"')
+        self.assertNotContains(page, f'href="/requests/{other.pk}/"')
+        self.assertContains(page, f'href="/requests/{pr.pk}/"')
+        self.assertNotContains(self.client.get("/new/PR/"), f'href="/requests/{pr.pk}/"')
+        self.assertNotContains(self.client.get("/drafts/?kind=PR"), f'href="/requests/{mr.pk}/"')
         edit = f"/requests/{mr.pk}/edit/"
         self.assertContains(page, f'href="{edit}"')
         self.client.post(edit, {**data(), "form-INITIAL_FORMS": 1})
-        self.assertNotContains(self.client.get(url), mr.code)
+        self.assertNotContains(self.client.get(url), f'href="/requests/{mr.pk}/"')
         mr.refresh_from_db()
-        self.assertEqual((mr.code, mr.status), ("MR-00002", "PENDING"))
+        self.assertEqual((mr.code, mr.status), ("MR-00001", "PENDING"))
         self.client.force_login(self.a)
         drafts = [self.add(action="draft") for _ in range(4)]
         page = self.client.get(url)
-        self.assertNotContains(page, other.code)
-        self.assertContains(page, drafts[0].code)
-        self.assertContains(page, drafts[-1].code)
-        self.assertNotContains(page, pr.code)
+        self.assertNotContains(page, f'href="/requests/{other.pk}/"')
+        self.assertContains(page, f'href="/requests/{drafts[0].pk}/"')
+        self.assertContains(page, f'href="/requests/{drafts[-1].pk}/"')
+        self.assertNotContains(page, f'href="/requests/{pr.pk}/"')
         self.assertContains(page, f'href="/requests/{drafts[0].pk}/edit/"')
         for user in (self.u, self.a):
             self.client.force_login(user)
             nav = self.client.get(url).content.decode().split("</nav>")[0]
             self.assertLess(nav.index('href="/new/MR/"'), nav.index('href="/drafts/"'))
             self.assertLess(nav.index('href="/drafts/"'), nav.index('href="/requests/"'))
+
+    def test_submit_order_across_employees(self):
+        draft = self.add(action="draft")
+        self.client.force_login(self.b)
+        self.assertEqual(self.add().code, "MR-00001")
+        self.client.force_login(self.u)
+        url = f"/requests/{draft.pk}/edit/"
+        self.assertEqual(self.client.post(url, data(quantity="0")).status_code, 200)
+        draft.refresh_from_db()
+        self.assertIsNone(draft.serial)
+        self.assertEqual(self.client.post(url, {**data(), "form-INITIAL_FORMS": 1}).status_code, 302)
+        draft.refresh_from_db()
+        self.assertEqual(draft.code, "MR-00002")
+        self.client.post(url, {**data(), "version": 2, "form-INITIAL_FORMS": 1, "form-0-purpose": "Revised"})
+        draft.refresh_from_db()
+        self.assertEqual(draft.version, 3)
+        self.assertEqual(draft.code, "MR-00002")
+        self.assertEqual(self.add().code, "MR-00003")
 
     def test_independent_request_codes(self):
         first = self.add("PR", image=fan_photo())
@@ -59,9 +77,9 @@ class RequestSafety(Setup, TestCase):
             self.assertEqual(list(page.context["rows"]), [obj])
             self.assertContains(self.client.get(f"/requests/{obj.pk}/"), obj.code)
         draft = self.add(action="draft")
-        self.assertEqual(draft.code, "MR-00002")
+        self.assertIsNone(draft.serial)
         draft.delete()
-        self.assertEqual(self.add().code, "MR-00003")
+        self.assertEqual(self.add().code, "MR-00002")
         self.client.force_login(self.a)
         self.assertContains(self.client.get("/export/?kind=MR&all=1"), material.code)
 
@@ -145,8 +163,8 @@ class RequestSafety(Setup, TestCase):
         own = self.add(action="draft")
         listing = self.client.get("/requests/?all=1")
         for obj in [draft, own]:
-            self.assertNotContains(listing, obj.code)
-        self.assertContains(self.client.get("/requests/?drafts=1"), own.code)
+            self.assertNotContains(listing, f'href="/requests/{obj.pk}/"')
+        self.assertContains(self.client.get("/requests/?drafts=1"), f'href="/requests/{own.pk}/"')
         self.assertEqual(self.client.get(f"/requests/{draft.pk}/").status_code, 404)
         self.assertEqual(self.client.get(f"/photo/item/{draft.items.get().pk}/").status_code, 404)
 

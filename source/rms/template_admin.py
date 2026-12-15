@@ -9,6 +9,7 @@ from zipfile import BadZipFile, ZipFile
 from defusedxml.ElementTree import fromstring
 
 from django import forms
+from django.conf import settings
 from django.core import signing
 from django.db import transaction
 from django.http import FileResponse, Http404
@@ -18,12 +19,12 @@ from django.views.decorators.http import require_GET
 from openpyxl.styles.numbers import is_date_format
 
 from .excel import folder, inspect_file, validate
-from .models import ExcelTemplate, KINDS
+from .models import ExcelTemplate, EXPORT_KINDS
 from .permissions import admin_only, audit
 from .purchase import PURCHASE_FIELDS
 from .templatetags.language import TRANSLATIONS, tr
 
-FIELDS = {"PR": PURCHASE_FIELDS, "MR": {
+FIELDS = {"MRO": PURCHASE_FIELDS, "PR": PURCHASE_FIELDS, "MR": {
     "index": "Item No.", "number": "Material Number", "name": "Material Name",
     "model": "Model", "specification": "Specification", "quantity": "Quantity",
 }}
@@ -138,7 +139,7 @@ def wizard(r, ctx):
     else:
         kind = r.POST["kind"]
         upload = r.FILES.get("workbook")
-        if (kind not in KINDS or not upload or upload.size > 20000000
+        if (kind not in EXPORT_KINDS or not upload or upload.size > 20000000
                 or Path(upload.name).suffix.lower() != ".xlsx"):
             raise ValueError
         filename = uuid.uuid4().hex + ".xlsx"
@@ -164,14 +165,14 @@ def wizard(r, ctx):
         raise ValueError
     sheet, row, options = candidates[selected]
     form = MappingForm(kind, row, options, r.POST if "activate" in r.POST else None)
-    ctx.update(upload_token=token, kind_name=KINDS[kind], selected=selected,
+    ctx.update(upload_token=token, kind_name=EXPORT_KINDS[kind], selected=selected,
                candidates=[(s, n) for s, n, _ in candidates], mapping=form)
     if not form.is_valid():
         return
     values = form.cleaned_data
     cols = {key: values[key] for key in FIELDS[kind]}
     cfg = dict(sheet=sheet, header=row, start=values["start"], columns=cols)
-    if kind == "PR":
+    if kind in ("PR", "MRO"):
         fmt = wb[sheet][cols["rfq"] + str(cfg["start"])].number_format
         cfg["date_format"] = fmt if is_date_format(fmt) else "yyyy-mm-dd"
     try:
@@ -190,8 +191,8 @@ def wizard(r, ctx):
 
 @admin_only
 def setup(r):
-    ctx = dict(title="System Settings",
-               templates=[(kind, name, current(kind)) for kind, name in KINDS.items()])
+    ctx = dict(title="System Settings", network=getattr(settings, "PORTABLE_NETWORK", None),
+               templates=[(kind, name, current(kind)) for kind, name in EXPORT_KINDS.items()])
     if r.method == "POST":
         try:
             response = wizard(r, ctx)

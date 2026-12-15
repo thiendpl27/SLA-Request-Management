@@ -1,5 +1,6 @@
 """Network settings for the portable host. Never bind a wildcard interface."""
 
+import configparser
 import ipaddress
 import json
 import socket
@@ -49,9 +50,48 @@ def bind(ip, port):
         raise
 
 
-def portable_listeners():
-    # Retain a custom local port, never reactivate a previous LAN address.
-    return listeners({"port": load()["port"], "ip": ""})
+def private_addresses():
+    entries = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET, socket.SOCK_STREAM)
+    return sorted({addr[0] for *_, addr in entries if valid_ip(addr[0])})
+
+
+def portable_listeners(admin_ready=False):
+    # Old network.json may supply a local port, never consent to share.
+    local = {"port": load()["port"], "ip": ""}
+    path = settings.BASE_DIR / "LAN_Config.ini"
+    if not path.exists():
+        return listeners(local)
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        with path.open(encoding="utf-8-sig") as stream:
+            parser.read_file(stream)
+        server = parser["Server"]
+        port = server.getint("Port")
+        if port is None or not 1024 <= port <= 65535:
+            raise ValueError
+        local["port"] = port
+        mode = server["Mode"].lower()
+        if mode == "localhost":
+            return listeners(local)
+        host = server["Host"]
+        auto = host.lower() == "auto"
+        if mode != "lan" or not (auto or valid_ip(host)):
+            raise ValueError
+        if not admin_ready:
+            warning = "LAN off. Create an active administrator locally and restart."
+        else:
+            if auto:
+                addresses = private_addresses()
+                if len(addresses) != 1:
+                    sockets, error = listeners(local)
+                    hint = ", ".join(addresses) or "ipconfig"
+                    return sockets, error or f"LAN off. Set Host in LAN_Config.ini and restart. IPv4: {hint}"
+                host = addresses[0]
+            return listeners({"ip": host, "port": port})
+    except (OSError, ValueError, KeyError, configparser.Error):
+        warning = "LAN off. Check Mode, Host and Port in LAN_Config.ini."
+    sockets, error = listeners(local)
+    return sockets, error or warning
 
 
 def listeners(config):

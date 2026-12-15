@@ -6,7 +6,7 @@
 
 **New Request** counts pending work across dates. Open **All Requests** and filter by request code, employee, team, type, state or creation date. Other employees' drafts remain private. Use **My drafts** for your own unfinished work.
 
-On upgrade, existing requests are renumbered by creation order within PR and MR. The first saved request of each type is 00001. Codes are shared across employees and assigned on first save, including drafts. Existing links and export records retain their internal references. Earlier documents may show old codes.
+PR and MR have independent sequences shared across employees. Only successful submissions receive a number, in server transaction order. Upgrading from the previous numbered-draft build removes draft numbers and preserves submitted codes. Gaps below existing codes remain.
 
 Open a row to review the specifications, image, quantity and purpose. Viewing alone leaves the state unchanged.
 

@@ -23,11 +23,11 @@ Add quantity and purpose for each line. The image is optional. Changing the numb
 
 ## My drafts
 
-**Save Draft** opens **My drafts** in the sidebar, below **Material Request**. Both request types appear here, most recently updated first. Filter by request type or search by code. Select **Edit** to continue or open the code to review or delete a draft. Submitting keeps its code and removes it from this list.
+**Save Draft** opens **My drafts** in the sidebar, below **Material Request**. Both request types appear here, most recently updated first. Filter by request type or search by item name. Select **Edit** to continue or open the draft to review or delete a draft. Submitting assigns a request code and removes it from this list.
 
 ## My Requests
 
-Purchase and material requests have separate sequences starting at `PR-00001` and `MR-00001`. Drafts reserve a number. Deleting a draft leaves a gap.
+Purchase and material requests have separate sequences starting at `PR-00001` and `MR-00001`. Drafts do not reserve numbers. The server assigns numbers in successful submission order across employees.
 
 Start with today's requests or choose **All time**. Use a complete code such as `MR-00003` to narrow the result. Open a row to check each item.
 

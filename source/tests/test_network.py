@@ -52,3 +52,42 @@ class NetworkTests(TestCase):
             sockets, warning = listeners(self.data)
             self.assertEqual(sockets, expected)
             self.assertEqual(bool(warning), len(expected) == 1)
+
+    @patch("rms.network.bind")
+    def test_explicit_lan(self, bind):
+        from django.conf import settings
+        from rms.network import portable_listeners
+        path = settings.BASE_DIR / "LAN_Config.ini"
+        for ip, ready in [("0.0.0.0", True), ("8.8.8.8", True), ("192.168.1.25", False)]:
+            path.write_text(f"[Server]\nMode=LAN\nHost={ip}\nPort=2707")
+            sockets, warning = portable_listeners(ready)
+            self.assertTrue(warning)
+            self.assertEqual(len(sockets), 1)
+            bind.assert_called_once_with("127.0.0.1", 2707)
+            bind.reset_mock()
+        sockets, warning = portable_listeners(True)
+        self.assertFalse(warning)
+        self.assertEqual(len(sockets), 2)
+        bind.assert_called_with("192.168.1.25", 2707)
+        path.write_text("[Server]\nMode=Localhost\nHost=192.168.1.25\nPort=2707")
+        self.assertEqual(len(portable_listeners(True)[0]), 1)
+
+    @patch("rms.network.bind")
+    @patch("rms.network.socket.getaddrinfo")
+    def test_auto_requires_one_private_address(self, lookup, bind):
+        from django.conf import settings
+        from rms.network import portable_listeners
+        path = settings.BASE_DIR / "LAN_Config.ini"
+        path.write_text("[Server]\nMode=LAN\nHost=Auto\nPort=2707", encoding="utf-8-sig")
+        lookup.return_value = [(0, 0, 0, "", (ip, 0)) for ip in
+                               ("127.0.0.1", "8.8.8.8", "192.168.1.5", "192.168.1.5")]
+        sockets, warning = portable_listeners(True)
+        self.assertEqual(len(sockets), 2)
+        self.assertFalse(warning)
+        bind.assert_called_with("192.168.1.5", 2707)
+        for entries in (lookup.return_value + [(0, 0, 0, "", ("10.0.0.1", 0))], []):
+            lookup.return_value = entries
+            bind.reset_mock()
+            sockets, warning = portable_listeners(True)
+            self.assertIn("LAN_Config.ini", warning)
+            bind.assert_called_once_with("127.0.0.1", 2707)

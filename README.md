@@ -15,6 +15,10 @@ Create purchase and material requests, reuse catalog data and track each request
 
 > **Updating an existing installation?** PR and MR codes are renumbered separately on first upgrade to this build. Stop and back up the old installation first. Follow the [upgrade steps](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10) before opening the new executable.
 
+## LAN access
+
+Create an Admin on the Host PC first. Stop SLA RMS, open `LAN_Config.ini` beside the EXE and change `Mode = Localhost` to `Mode = LAN`. Restart the app and copy the LAN address from **System Settings**. If several adapters are detected, [choose the Host IPv4](docs/DEPLOYMENT_GUIDE.md#network-boundary). Keep the Host awake. Use test data only on a trusted network because HTTP is unencrypted.
+
 ## Workspaces
 
 | Workspace | What you can do |

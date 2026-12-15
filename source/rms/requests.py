@@ -45,7 +45,7 @@ class Filters(forms.Form):
 
 
 def scoped(user):
-    rows = Request.objects.select_related("owner").prefetch_related("items__source")
+    rows = Request.objects.select_related("owner").prefetch_related("items__source", "items__quotation")
     if user.admin:
         return rows.filter(~Q(status="DRAFT") | Q(owner=user))
     return rows.filter(owner=user)
@@ -116,7 +116,7 @@ def listing(r, own_drafts=False):
 
 def detail(r, pk):
     obj = get_object_or_404(scoped(r.user), pk=pk)
-    return render(r, "detail.html", dict(title=obj.code, obj=obj))
+    return render(r, "detail.html", dict(title=obj.code or "Draft", obj=obj))
 
 
 @transaction.atomic
