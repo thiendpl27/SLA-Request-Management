@@ -106,3 +106,18 @@ class NetworkTests(TestCase):
             bind.assert_called_with("10.20.30.40", 2707)
         path.rename(path.with_suffix(".ini.txt"))
         self.assertIn("Missing", portable_listeners(True)[1])
+
+    @patch("rms.network.bind")
+    def test_admin_activation_keeps_local_listener(self, bind):
+        from django.conf import settings
+        from rms.network import WAIT_ADMIN, portable_listeners
+        path = settings.BASE_DIR / "LAN_Config.ini"
+        path.write_text("[Server]\nMode=LAN\nHost=192.168.1.25\nPort=2707")
+        local, warning = portable_listeners(False)
+        self.assertEqual(warning, WAIT_ADMIN)
+        bind.reset_mock()
+        sockets, warning = portable_listeners(True, existing=local[0])
+        self.assertIs(sockets[0], local[0])
+        self.assertEqual(len(sockets), 2)
+        self.assertFalse(warning)
+        bind.assert_called_once_with("192.168.1.25", 2707)

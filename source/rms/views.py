@@ -16,13 +16,22 @@ from .permissions import audit
 class Login(LoginView):
     template_name = "login.html"
 
-    def can_create(self):
+    def on_host(self):
         r = self.request
         return (
-            settings.RMS_LOCAL_ACCOUNTS
-            and not r.user.is_authenticated
-            and r.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
+            r.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
             and r.get_host().split(":")[0].lower() in {"127.0.0.1", "localhost"}
+        )
+
+    def can_create(self):
+        if not settings.RMS_LOCAL_ACCOUNTS or self.request.user.is_authenticated:
+            return False
+        if self.on_host():
+            return True
+        shared = getattr(settings, "PORTABLE_NETWORK", {}).get("shared")
+        return (
+            shared == f"http://{self.request.get_host()}/"
+            and User.objects.filter(role="ADMIN", is_active=True).exists()
         )
 
     def get_context_data(self, **kwargs):
@@ -45,6 +54,8 @@ class Login(LoginView):
         if form.is_valid():
             with transaction.atomic():
                 first = not User.objects.exists()
+                if first and not self.on_host():
+                    raise PermissionDenied
                 if first != (r.POST.get("initial") == "1"):
                     return redirect("/login/")
                 if User.objects.filter(username=form.instance.username).exists():

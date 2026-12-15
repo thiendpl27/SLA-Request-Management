@@ -40,7 +40,6 @@ shutil.copytree(root / "static", internal / "staticfiles")
 py_compile.compile(str(root/"scripts/storage.py"),str(internal/"storage.pyc"),"storage.py",doraise=True)
 shutil.copy2(root/"packaging_windows/start.py",internal)
 shutil.copy2(build/"SLA_RMS.exe",dest)
-shutil.copy2(build/"SLA_RMS.exe",dest/"Stop_SLA_RMS.exe")
 shutil.copy2(root/"packaging_windows/HUONG_DAN.txt",dest)
 shutil.copy2(root/"packaging_windows/LAN_Config.ini",dest)
 # Identify the packaged payload independently of the public product version.

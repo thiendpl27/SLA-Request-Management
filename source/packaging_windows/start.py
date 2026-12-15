@@ -11,7 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-STOP = ROOT / "_internal" / "stop.request"
 OPEN = ROOT / "_internal" / "open.request"
 
 
@@ -40,25 +39,11 @@ def main():
     from rms import __version__
     print(f"SLA RMS V{__version__} - Windows x64 - DEMO")
     with open(ROOT / "_internal" / "running.lock", "a+b") as lock:
-        stopping = "--stop" in sys.argv
         lock.seek(0)
         try:
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
-            if stopping:
-                STOP.touch()
-                for _ in range(150):
-                    time.sleep(0.1)
-                    try:
-                        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-                        return 0
-                    except OSError:
-                        continue
-                notify("Máy chủ vẫn đang dừng. Hãy kiểm tra lại trước khi cập nhật.")
-            else:
-                OPEN.touch()
-            return 0
-        if stopping:
+            OPEN.touch()
             return 0
         kernel = ctypes.windll.kernel32
         kernel.SetConsoleTitleW("SLA RMS - Server")
@@ -66,7 +51,6 @@ def main():
         if not kernel.SetConsoleCtrlHandler(handler, True):
             raise ctypes.WinError()
         status("Starting SLA RMS")
-        STOP.unlink(missing_ok=True)
         OPEN.unlink(missing_ok=True)
         from storage import before_upgrade
         build_id = (ROOT / "_internal/build.sha256").read_text(encoding="ascii").strip()
@@ -90,16 +74,13 @@ def main():
         from rms.network import portable_listeners
 
         (ROOT / "data/installed-build").write_text(build_id, encoding="ascii")
-        local_signup = settings.RMS_LOCAL_ACCOUNTS
-        while not STOP.exists() and not closing.is_set():
+        while not closing.is_set():
             revision = config_revision()
             ready = User.objects.filter(is_active=True, role="ADMIN").exists()
             sockets, warning = portable_listeners(ready)
-            settings.RMS_LOCAL_ACCOUNTS = local_signup and len(sockets) == 1
             if not serve(application, sockets, warning, revision):
                 break
-        STOP.unlink(missing_ok=True)
-        status("STOPPED")
+        status("LAN: OFFLINE - STOPPED")
     return 0
 
 
@@ -131,25 +112,48 @@ def serve(application, sockets, warning, revision):
 
     url = f"http://127.0.0.1:{sockets[0].getsockname()[1]}/"
     settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
-    shared = ""
-    if len(sockets) == 2:
-        ip, port = sockets[1].getsockname()
-        settings.ALLOWED_HOSTS.append(ip)
-        shared = f"http://{ip}:{port}/"
-    settings.PORTABLE_NETWORK = dict(local=url, shared=shared, warning=warning)
+    from rms.network import WAIT_ADMIN, portable_listeners
+    from rms.models import User
+
     channels = {}
-    server = create_server(application, map=channels, sockets=sockets, threads=6,
-                           max_request_body_size=32 * 1024 * 1024)
-    report = [f"Host PC: {url}", f"Config: {ROOT / 'LAN_Config.ini'}"]
-    if shared:
-        report += [f"LAN: {shared}", "HTTP - Test data only. Verify access on another device."]
-    else:
-        report.append(warning or "Localhost only. Set Mode = LAN to share.")
-    report.append("Keep this window open. Press Ctrl+C or close it to stop ALL connections.")
-    status("\n".join(report))
+    servers = []
+
+    def listen(sock):
+        servers.append(create_server(application, map=channels, sockets=[sock],
+                                     _dispatcher=servers[0].task_dispatcher if servers else None,
+                                     threads=6, max_request_body_size=32 * 1024 * 1024))
+
+    def announce():
+        shared = ""
+        if len(sockets) == 2:
+            ip, port = sockets[1].getsockname()
+            settings.ALLOWED_HOSTS.append(ip)
+            listen(sockets[1])
+            shared = f"http://{ip}:{port}/"
+        settings.PORTABLE_NETWORK = dict(local=url, shared=shared, warning=warning)
+        report = [f"Host PC only: {url}", f"Config: {ROOT / 'LAN_Config.ini'}",
+                  "Wi-Fi IPv4 at startup: " + os.getenv("RMS_WIFI_IPV4", "not detected")]
+        if shared:
+            report += ["LAN: ONLINE (listening)", f"SHARE THIS LINK: {shared}",
+                       "HTTP - Test data only. Verify access on another device."]
+        else:
+            report += ["LAN: OFFLINE", warning or "Localhost only. Set Mode = LAN to share."]
+        report.append("Keep this window open. Press Ctrl+C or close it to stop ALL connections.")
+        status("\n".join(report))
+
+    listen(sockets[0])
     first = True
+    check_at = 0
     try:
-        while channels and not STOP.exists() and not closing.is_set():
+        announce()
+        while channels and not closing.is_set():
+            if warning == WAIT_ADMIN and time.monotonic() >= check_at:
+                check_at = time.monotonic() + 1
+                if User.objects.filter(is_active=True, role="ADMIN").exists():
+                    if config_revision() != revision:
+                        return True
+                    sockets, warning = portable_listeners(True, existing=sockets[0])
+                    announce()
             if first or OPEN.exists():
                 reopen = OPEN.exists()
                 OPEN.unlink(missing_ok=True)
@@ -159,13 +163,13 @@ def serve(application, sockets, warning, revision):
                 first = False
                 try:
                     os.startfile(url)
-                    if warning:
+                    if warning and warning != WAIT_ADMIN:
                         os.startfile(str(ROOT / "LAN_Status.txt"))
                 except OSError:
                     print("Open manually:", url)
             wasyncore.loop(timeout=0.3, map=channels, count=1)
     finally:
-        server.task_dispatcher.shutdown(cancel_pending=False, timeout=10)
+        servers[0].task_dispatcher.shutdown(cancel_pending=False, timeout=10)
         wasyncore.close_all(channels)
     return False
 
@@ -177,7 +181,7 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception:
-        status("Startup failed. Check logs/launcher.log.")
+        status("LAN: OFFLINE - Startup failed. Check logs/launcher.log.")
         traceback.print_exc()
         sys.exit(1)
     finally:

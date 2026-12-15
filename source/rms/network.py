@@ -55,12 +55,15 @@ def private_addresses():
     return sorted({addr[0] for *_, addr in entries if valid_ip(addr[0])})
 
 
-def portable_listeners(admin_ready=False):
+WAIT_ADMIN = "LAN off. Create the first Admin on this PC. LAN will start automatically."
+
+
+def portable_listeners(admin_ready=False, existing=None):
     # Old network.json may supply a local port, never consent to share.
     local = {"port": load()["port"], "ip": ""}
     path = settings.BASE_DIR / "LAN_Config.ini"
     if not path.exists():
-        sockets, error = listeners(local)
+        sockets, error = listeners(local, existing)
         return sockets, error or "LAN off. Missing LAN_Config.ini beside SLA_RMS.exe. Check for a .txt extension."
     parser = configparser.ConfigParser(interpolation=None)
     try:
@@ -74,13 +77,13 @@ def portable_listeners(admin_ready=False):
         local["port"] = port
         mode = server["Mode"].lower()
         if mode == "localhost":
-            return listeners(local)
+            return listeners(local, existing)
         host = server.get("Host", "Auto")
         auto = host.lower() == "auto"
         if mode != "lan" or not (auto or valid_ip(host)):
             raise ValueError
         if not admin_ready:
-            warning = "LAN off. Create an active administrator locally and restart."
+            warning = WAIT_ADMIN
         else:
             if auto:
                 try:
@@ -88,22 +91,22 @@ def portable_listeners(admin_ready=False):
                 except OSError:
                     addresses = []
                 if len(addresses) != 1:
-                    sockets, error = listeners(local)
+                    sockets, error = listeners(local, existing)
                     hint = ", ".join(addresses) or "ipconfig"
                     return sockets, error or f"LAN off. Set Host in LAN_Config.ini and restart. IPv4: {hint}"
                 host = addresses[0]
-            return listeners({"ip": host, "port": port})
+            return listeners({"ip": host, "port": port}, existing)
     except (OSError, ValueError, KeyError, configparser.Error):
         warning = "LAN off. Check Mode, Host and Port in LAN_Config.ini."
-    sockets, error = listeners(local)
+    sockets, error = listeners(local, existing)
     return sockets, error or warning
 
 
-def listeners(config):
+def listeners(config, existing=None):
     port = config["port"]
     ip = config["ip"]
     try:
-        local = bind(LOCAL, port)
+        local = existing if existing is not None else bind(LOCAL, port)
     except OSError as exc:
         local = bind(LOCAL, 0)
         # A temporary port was not approved for LAN.

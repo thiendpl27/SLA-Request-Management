@@ -13,7 +13,7 @@
 2. Extract the complete ZIP to a private writable directory. The package includes its runtime and local assets. It targets Windows 10/11 x64. The executables are unsigned. Follow company approval procedures if execution is blocked.
 3. Run `SLA_RMS.exe`. If the browser does not open, check `logs/launcher.log` for the current address. The default local port is 2707. A busy port can cause a different port to be assigned.
 4. Create the first Admin account under supervision. To disable subsequent local registration, set `RMS_DISABLE_SIGNUP=1` in `.env` beside the executable and restart. Admins can still create users.
-5. Stop the background process with `Stop_SLA_RMS.exe` before maintenance.
+5. Close the server terminal before maintenance.
 
 ## Upgrade from v1.0
 
@@ -40,4 +40,4 @@ Enter the trusted backup directory at the prompt. The tool checks file hashes an
 
 ## Network boundary
 
-The portable build defaults to localhost. Create an Admin locally, then stop the server. In `LAN_Config.ini` beside the executable change `Mode = Localhost` to `Mode = LAN`. Keep `Port = 2707`. With `Host = Auto` the app selects a single private IPv4 address. If detection is ambiguous, set `Host` to the approved Ethernet or Wi-Fi IPv4 shown by `ipconfig`. Restart and check System Settings for the LAN URL. Share only that URL. Self-registration is disabled while sharing. Restrict inbound TCP to approved clients through IT. To disable sharing, restore `Mode = Localhost` and restart. Local HTTP is unencrypted. Use demonstration data. Native Windows, company security controls and official templates require acceptance testing.
+The portable build defaults to localhost. When LAN mode is selected, sharing starts automatically after local Admin creation. In `LAN_Config.ini` beside the executable change `Mode = Localhost` to `Mode = LAN`. Keep `Port = 2707`. With `Host = Auto` the app selects a single private IPv4 address. If detection is ambiguous, set `Host` to the approved Ethernet or Wi-Fi IPv4 shown by `ipconfig`. Restart and check System Settings for the LAN URL. Share only that URL. LAN registration creates employees only. Set RMS_DISABLE_SIGNUP=1 in .env and restart to disable registration. Restrict inbound TCP to approved clients through IT. To disable sharing, restore `Mode = Localhost` and restart. Local HTTP is unencrypted. Use demonstration data. Native Windows, company security controls and official templates require acceptance testing.

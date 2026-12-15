@@ -82,3 +82,18 @@ class LocalAccounts(TestCase):
         self.client = Client(enforce_csrf_checks=True, HTTP_HOST="localhost")
         self.assertEqual(self.create("A", "1").status_code, 403)
         self.assertFalse(User.objects.exists())
+
+    @override_settings(ALLOWED_HOSTS=["localhost", "192.168.1.10"],
+                       PORTABLE_NETWORK={"shared": "http://192.168.1.10:2707/"})
+    def test_lan_signup_only_employee(self):
+        remote = dict(HTTP_HOST="192.168.1.10:2707", REMOTE_ADDR="192.168.1.11")
+        self.assertEqual(self.create("A", "1", **remote).status_code, 403)
+        self.create("A", "1")
+        self.client.logout()
+        self.assertContains(self.client.get("/login/", **remote), "Create account")
+        with self.settings(RMS_LOCAL_ACCOUNTS=False):
+            self.assertEqual(self.create("B", "0", **remote).status_code, 403)
+        self.assertEqual(self.create("B", "0", **remote).status_code, 302)
+        employee = User.objects.get(username="B")
+        self.assertEqual(employee.role, "USER")
+        self.assertFalse(employee.is_superuser)

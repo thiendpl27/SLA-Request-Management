@@ -9,12 +9,11 @@ SLA RMS V1.1 | Portable DEMO | Windows 10/11 x64
    Nếu đã có tài khoản, chọn Sign In (Đăng nhập) và dùng mật khẩu hiện tại.
 5. Giữ cửa sổ SLA RMS - Server mở. Đóng trình duyệt không dừng máy chủ.
    Đợi mọi người lưu xong rồi nhấn Ctrl+C hoặc đóng cửa sổ Terminal để dừng cho tất cả.
-   Stop_SLA_RMS.exe chỉ là phương án dự phòng.
    Không giải nén đè khi nâng cấp. Dữ liệu được lưu bên cạnh EXE.
 
 ## Cập nhật an toàn
 
-Dừng ứng dụng cũ bằng Stop_SLA_RMS.exe. Sao lưu toàn bộ thư mục cũ.
+Dừng ứng dụng cũ. Sao lưu toàn bộ thư mục cũ.
 Giải nén bản mới vào thư mục khác. Trước lần mở đầu tiên, sao chép nguyên các thư mục data, media, excel_templates, exported_files và .env (nếu có) từ bản cũ đã dừng. Không chép _internal.
 Khi phát hiện dữ liệu từ bản khác, chương trình tự sao lưu và kiểm tra trong backups trước khi nâng cấp. Nếu sao lưu lỗi, chương trình dừng. Xem logs/launcher.log.
 Kiểm tra đăng nhập, đơn, ảnh và lịch sử xuất trước khi dùng tiếp. Giữ bản cũ và bản sao lưu ở nơi an toàn.
@@ -25,10 +24,10 @@ Kiểm tra đăng nhập, đơn, ảnh và lịch sử xuất trước khi dùng
 3. Chỉ đổi Mode = Localhost thành Mode = LAN. Giữ Host = Auto và Port = 2707.
    Lưu rồi chạy SLA_RMS.exe. Nếu có nhiều IP, dùng ipconfig để tìm IPv4 của Wi-Fi hoặc Ethernet.
    Đặt Host bằng IPv4 đó thay cho Auto, lưu và khởi động lại. Không dùng IP của máy khách.
-4. Xem LAN_Status.txt cạnh SLA_RMS.exe hoặc System Settings. Gửi dòng LAN cho đồng nghiệp.
+4. Xem LAN_Status.txt cạnh SLA_RMS.exe hoặc System Settings. Gửi đường dẫn SHARE THIS LINK cho đồng nghiệp.
    Nếu đang chạy, bấm lại SLA_RMS.exe để áp dụng cấu hình mới. Thay đổi cấu hình sẽ tạm ngắt kết nối.
-   Nếu vừa tạo Admin lần đầu, chạy lại SLA_RMS.exe để bật LAN.
-   Nếu chỉ hiện Localhost, kiểm tra cảnh báo, IP và cổng. Khi bật LAN, tự đăng ký bị tắt.
+   Nếu Mode = LAN, sau khi tạo Admin đầu tiên, chờ LAN: ONLINE rồi gửi đường dẫn SHARE THIS LINK.
+   Nếu chỉ hiện Localhost, kiểm tra cảnh báo, IP và cổng. Máy khác chọn Create account để đăng ký quyền User.
 5. Giữ Host hoạt động. Nếu cần, nhờ IT cho phép TCP 2707 từ mạng nội bộ được duyệt.
    Muốn tắt chia sẻ, đặt Mode = Localhost và khởi động lại ứng dụng.
 Sau khi đã có Admin, có thể đặt RMS_DISABLE_SIGNUP=1 trong .env rồi mở lại để khóa tự đăng ký. Admin vẫn tạo được tài khoản.

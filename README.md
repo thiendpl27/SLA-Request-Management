@@ -11,13 +11,13 @@ Create purchase and material requests, reuse catalog data and track each request
 1. Extract the entire ZIP into a writable folder. Keep `_internal` beside the two executables.
 2. Run `SLA_RMS.exe`. The browser opens automatically. The default address is `http://127.0.0.1:2707/`.
 3. Choose **Create account** on first use. The first account becomes Admin. Use **Sign In** for an existing installation.
-4. Run `Stop_SLA_RMS.exe` to stop the application. Closing the browser leaves it running.
+4. Close the server terminal to stop the application. Closing the browser leaves it running.
 
 > **Updating an existing installation?** PR and MR codes are renumbered separately on first upgrade to this build. Stop and back up the old installation first. Follow the [upgrade steps](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10) before opening the new executable.
 
 ## LAN access
 
-Create an Admin on the Host PC first. Stop SLA RMS, open `LAN_Config.ini` beside the EXE and change `Mode = Localhost` to `Mode = LAN`. Restart the app and copy the LAN address from **System Settings**. If several adapters are detected, [choose the Host IPv4](docs/DEPLOYMENT_GUIDE.md#network-boundary). Keep the Host awake. Use test data only on a trusted network because HTTP is unencrypted.
+Open `LAN_Config.ini` beside the EXE and change `Mode = Localhost` to `Mode = LAN`. Run the app. After the first local Admin is created, LAN starts automatically. Copy **SHARE THIS LINK** from the server terminal. If several adapters are detected, [choose the Host IPv4](docs/DEPLOYMENT_GUIDE.md#network-boundary). Keep the Host awake. Use test data only on a trusted network because HTTP is unencrypted.
 
 ## Workspaces
 
