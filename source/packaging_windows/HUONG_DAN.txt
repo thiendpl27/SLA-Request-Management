@@ -7,7 +7,9 @@ SLA RMS V1.1 | Portable DEMO | Windows 10/11 x64
    Mật khẩu ít nhất 8 ký tự. Hệ thống tự đăng nhập sau khi tạo.
    Nếu chưa có tài khoản, người đầu tiên là Admin. Các tài khoản sau là User.
    Nếu đã có tài khoản, chọn Sign In (Đăng nhập) và dùng mật khẩu hiện tại.
-5. Máy chủ chạy nền khi đóng trình duyệt. Mở Stop_SLA_RMS.exe để dừng cho tất cả mọi người. Lần sau chỉ mở lại EXE.
+5. Giữ cửa sổ SLA RMS - Server mở. Đóng trình duyệt không dừng máy chủ.
+   Đợi mọi người lưu xong rồi nhấn Ctrl+C hoặc đóng cửa sổ Terminal để dừng cho tất cả.
+   Stop_SLA_RMS.exe chỉ là phương án dự phòng.
    Không giải nén đè khi nâng cấp. Dữ liệu được lưu bên cạnh EXE.
 
 ## Cập nhật an toàn
@@ -19,11 +21,13 @@ Kiểm tra đăng nhập, đơn, ảnh và lịch sử xuất trước khi dùng
 
 ## LAN thử nghiệm (HTTP chưa mã hóa, chỉ dùng tài khoản và dữ liệu thử)
 1. Tạo Admin tại máy Host. Admin tạo tài khoản nhân viên trong User Management.
-2. Dừng bằng Stop_SLA_RMS.exe. Mở LAN_Config.ini cạnh SLA_RMS.exe bằng Notepad.
+2. Mở LAN_Config.ini cạnh SLA_RMS.exe bằng Notepad.
 3. Chỉ đổi Mode = Localhost thành Mode = LAN. Giữ Host = Auto và Port = 2707.
    Lưu rồi chạy SLA_RMS.exe. Nếu có nhiều IP, dùng ipconfig để tìm IPv4 của Wi-Fi hoặc Ethernet.
    Đặt Host bằng IPv4 đó thay cho Auto, lưu và khởi động lại. Không dùng IP của máy khách.
-4. Admin vào System Settings. Gửi địa chỉ LAN hiện ở đó cho đồng nghiệp.
+4. Xem LAN_Status.txt cạnh SLA_RMS.exe hoặc System Settings. Gửi dòng LAN cho đồng nghiệp.
+   Nếu đang chạy, bấm lại SLA_RMS.exe để áp dụng cấu hình mới. Thay đổi cấu hình sẽ tạm ngắt kết nối.
+   Nếu vừa tạo Admin lần đầu, chạy lại SLA_RMS.exe để bật LAN.
    Nếu chỉ hiện Localhost, kiểm tra cảnh báo, IP và cổng. Khi bật LAN, tự đăng ký bị tắt.
 5. Giữ Host hoạt động. Nếu cần, nhờ IT cho phép TCP 2707 từ mạng nội bộ được duyệt.
    Muốn tắt chia sẻ, đặt Mode = Localhost và khởi động lại ứng dụng.

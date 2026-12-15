@@ -17,7 +17,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR args, int show)
     STARTUPINFOW startup = {0};
     startup.cb = sizeof(startup);
     PROCESS_INFORMATION child = {0};
-    if (!CreateProcessW(python, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
+    if (!CreateProcessW(python, command, NULL, NULL, FALSE, stop ? CREATE_NO_WINDOW : CREATE_NEW_CONSOLE,
                         NULL, base, &startup, &child)) {
         MessageBoxW(NULL, L"Cannot open runtime. Extract the entire ZIP.", L"SLA RMS", MB_ICONERROR);
         return 1;

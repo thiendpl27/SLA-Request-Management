@@ -60,20 +60,22 @@ def portable_listeners(admin_ready=False):
     local = {"port": load()["port"], "ip": ""}
     path = settings.BASE_DIR / "LAN_Config.ini"
     if not path.exists():
-        return listeners(local)
+        sockets, error = listeners(local)
+        return sockets, error or "LAN off. Missing LAN_Config.ini beside SLA_RMS.exe. Check for a .txt extension."
     parser = configparser.ConfigParser(interpolation=None)
     try:
-        with path.open(encoding="utf-8-sig") as stream:
-            parser.read_file(stream)
+        raw = path.read_bytes()
+        encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+        parser.read_string(raw.decode(encoding))
         server = parser["Server"]
-        port = server.getint("Port")
+        port = server.getint("Port", fallback=DEFAULT_PORT)
         if port is None or not 1024 <= port <= 65535:
             raise ValueError
         local["port"] = port
         mode = server["Mode"].lower()
         if mode == "localhost":
             return listeners(local)
-        host = server["Host"]
+        host = server.get("Host", "Auto")
         auto = host.lower() == "auto"
         if mode != "lan" or not (auto or valid_ip(host)):
             raise ValueError
@@ -81,7 +83,10 @@ def portable_listeners(admin_ready=False):
             warning = "LAN off. Create an active administrator locally and restart."
         else:
             if auto:
-                addresses = private_addresses()
+                try:
+                    addresses = private_addresses()
+                except OSError:
+                    addresses = []
                 if len(addresses) != 1:
                     sockets, error = listeners(local)
                     hint = ", ".join(addresses) or "ipconfig"
@@ -99,13 +104,13 @@ def listeners(config):
     ip = config["ip"]
     try:
         local = bind(LOCAL, port)
-    except OSError:
+    except OSError as exc:
         local = bind(LOCAL, 0)
         # A temporary port was not approved for LAN.
-        return [local], "Local port unavailable. LAN is off. Choose another port."
+        return [local], f"LAN off. Port {port} unavailable. Stop the other instance or change Port. {exc}"
     if ip:
         try:
             return [local, bind(ip, port)], ""
-        except OSError:
-            return [local], "LAN unavailable. Check the host IPv4 and port."
+        except OSError as exc:
+            return [local], f"LAN off. Cannot bind {ip}:{port}. Check Host and Port. {exc}"
     return [local], ""

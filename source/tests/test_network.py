@@ -91,3 +91,18 @@ class NetworkTests(TestCase):
             sockets, warning = portable_listeners(True)
             self.assertIn("LAN_Config.ini", warning)
             bind.assert_called_once_with("127.0.0.1", 2707)
+
+    @patch("rms.network.bind")
+    def test_windows_config_formats_and_retry(self, bind):
+        from django.conf import settings
+        from rms.network import portable_listeners
+        path = settings.BASE_DIR / "LAN_Config.ini"
+        for enc in ("utf-8-sig", "utf-16"):
+            path.write_text("[Server]\nMode=LAN\nHost=10.20.30.40", encoding=enc)
+            self.assertTrue(portable_listeners(False)[1])
+            sockets, warning = portable_listeners(True)
+            self.assertFalse(warning)
+            self.assertEqual(len(sockets), 2)
+            bind.assert_called_with("10.20.30.40", 2707)
+        path.rename(path.with_suffix(".ini.txt"))
+        self.assertIn("Missing", portable_listeners(True)[1])
