@@ -5,11 +5,12 @@ from django.contrib.auth.views import LoginView, PasswordChangeView
 from django.core.cache import cache
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
 from .forms import LocalAccount
-from .models import STATES, Equipment, Material, Request, User
+from .models import STATES, Equipment, Material, Request, RequestComment, User
 from .permissions import audit
 
 
@@ -133,7 +134,7 @@ def dashboard(r):
         "dashboard.html",
         dict(
             cards=cards,
-            rows=qs.select_related("owner")
+            rows=qs.annotate(has_comments=Exists(RequestComment.objects.filter(request_id=OuterRef("pk")))).select_related("owner")
             .prefetch_related("items__source")
             .order_by("-updated")[:8],
             title="Dashboard",

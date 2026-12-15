@@ -12,7 +12,13 @@ def app_version():
 
 
 # English source text | Vietnamese | Simplified Chinese
-MESSAGES = """Select pending requests for one Excel file.|Chọn các đơn đang chờ để xuất chung một file Excel.|选择待处理的申请并导出到一个 Excel 文件。
+MESSAGES = """Admin comments|Nhận xét của Admin|管理员评论
+Send comment|Gửi nhận xét|发送评论
+Comment sent|Đã gửi nhận xét|评论已发送
+Enter a comment of up to 2,000 characters.|Nhập nhận xét tối đa 2.000 ký tự.|请输入不超过 2,000 个字符的评论。
+Only the requester can edit this request.|Chỉ người tạo đơn mới có thể chỉnh sửa đơn này.|仅申请人可以修改此申请。
+This request is read-only.|Đơn này chỉ được xem.|该申请为只读。
+Select pending requests for one Excel file.|Chọn các đơn đang chờ để xuất chung một file Excel.|选择待处理的申请并导出到一个 Excel 文件。
 Undo last merge|Hoàn tác lần gộp cuối|撤销上次合并
 Merge or clear the selection before exporting.|Gộp hoặc bỏ chọn các dòng trước khi xuất.|请先合并或取消选择再导出。
 Select matching rows to sum quantities, or leave them separate.|Chọn các dòng giống nhau để cộng số lượng hoặc để riêng từng dòng.|选择相同的行合计数量，或保留各行。

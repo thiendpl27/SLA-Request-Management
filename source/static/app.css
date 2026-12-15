@@ -246,3 +246,7 @@ dialog.PR{width:min(96%,1600px)}
 .pill.REJECTED{background:#ffe4e6;color:#9f1239}
 [data-bs-theme=dark] .pill.REJECTED{background:#552334;color:#ffb4bf}
 #export input[type=radio]{width:18px;height:18px;padding:0;accent-color:var(--ocean);cursor:pointer}
+
+.btn.filter-action{width:7.5rem;flex:0 0 auto;white-space:nowrap}
+.btn.filter-action.btn-secondary{background:#64748b;border-color:#64748b;color:#fff}
+.btn.filter-action.btn-secondary:hover{background:#475569;border-color:#475569}

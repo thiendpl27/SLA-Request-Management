@@ -188,11 +188,26 @@ class Request(Stamp):
         return self.kind in KINDS and self.status in ("PENDING", "IN_PROGRESS")
 
     @property
+    def commentable(self):
+        return self.status in ("PENDING", "REJECTED")
+
+    @property
     def editable(self):
         return (
             self.status in ("DRAFT", "PENDING")
-            and not self.items.filter(source__isnull=False).exists()
+            and not self.items.filter(Q(source__isnull=False) | Q(quotation__isnull=False)).exists()
         )
+
+
+class RequestComment(m.Model):
+    request = m.ForeignKey(Request, m.CASCADE, related_name="comments")
+    author = ref(User)
+    body = m.TextField(max_length=2000)
+    created = m.DateTimeField(auto_now_add=True)
+    version = m.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["-pk"]
 
 
 class Item(Product, Device):

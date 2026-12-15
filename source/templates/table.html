@@ -20,7 +20,7 @@
     <tbody>
       {% for x in rows %}
       <tr data-link="/requests/{{ x.pk }}/">
-        <td><a href="/requests/{{ x.pk }}/">{% if x.code %}{{ x.code }}{% else %}{{ "Draft"|tr }}{% endif %}</a></td>
+        <td><a href="/requests/{{ x.pk }}/">{% if x.code %}{{ x.code }}{% else %}{{ "Draft"|tr }}{% endif %}</a>{% if x.has_comments %}<br><small class="text-primary">{{ "Admin comments"|tr }}</small>{% endif %}</td>
         <td>{{ x.get_kind_display|tr }}</td>
         {% if user.admin %}
           <td>{{ x.owner.full_name|default:"—" }}</td>

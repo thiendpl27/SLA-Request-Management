@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% block content %}
-<section><form class="tools filters">{% for field in form %}<div>{{ field.label_tag }}{{ field }}</div>{% endfor %}<button class="btn btn-primary align-self-end">{{ 'Search'|tr }}</button></form>
+<section><form class="tools filters">{% for field in form %}<div>{{ field.label_tag }}{{ field }}</div>{% endfor %}<button class="btn btn-primary filter-action align-self-end">{{ 'Search'|tr }}</button></form>
 <div class="tools"><a href="?kind={{ kind }}&amp;all=1">{% if kind == 'PR' %}{{ 'All time'|tr }}{% else %}{{ 'All pending requests'|tr }}{% endif %}</a><a href="?kind={{ kind }}&since={{ today }}&until={{ today }}">{{ 'Today'|tr }}</a></div></section>
 <section><form method="post" id="export">{% csrf_token %}
 {% if kind == 'PR' %}
@@ -15,7 +15,7 @@
 <td>{{ i.quantity|floatformat:"-3" }} {{ i.unit }}</td><td>{{ i.request.submitted|date:"d M Y" }}</td>
 <td class="text-center"><input type="radio" name="route_{{ i.pk }}" value="PR" aria-label="Purchasing · {{ i.request.code }} · {{ i.name }}"></td>
 <td class="text-center">{% if i.quotation %}{{ 'Exported'|tr }} #{{ i.quotation.row.batch_id }}{% else %}<input type="radio" name="route_{{ i.pk }}" value="MRO" aria-label="MRO · {{ i.request.code }} · {{ i.name }}">{% endif %}</td>
-<td><button class="btn btn-sm btn-light" type="button" data-clear>{{ 'Reset'|tr }}</button></td>
+<td><button class="btn btn-secondary filter-action" type="button" data-clear>{{ 'Reset'|tr }}</button></td>
 </tr>
 {% empty %}<tr><td colspan="9">{{ 'No results'|tr }}</td></tr>{% endfor %}
 </tbody></table></div>

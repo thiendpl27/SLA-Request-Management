@@ -21,6 +21,31 @@
 {% block content %}<section><div class="heading"><h2>{{ obj.get_kind_display|tr }}</h2><span class="pill {{ obj.status }}">{{ obj.get_status_display|tr }}</span></div>
 <p>{{ obj.owner.full_name|default:"—" }}</p>
 {% if not user.admin %}<small>{{ obj.created }} → {{ obj.updated }} · v{{ obj.version }}</small>{% endif %}</section>
+{% with comments=obj.comments.all %}
+{% if comments or user.admin and obj.commentable %}
+<section>
+  <h2>{{ 'Admin comments'|tr }}</h2>
+  {% if user.admin and obj.commentable and not confirm_complete %}
+  <form method="post" action="/requests/{{ obj.pk }}/state/" class="mb-3">
+    {% csrf_token %}
+    <input type="hidden" name="version" value="{{ obj.version }}">
+    <textarea class="form-control mb-2" name="comment" rows="3" required maxlength="2000" aria-label="{{ 'Admin comments'|tr }}"></textarea>
+    <button class="btn btn-primary" name="action" value="comment">{{ 'Send comment'|tr }}</button>
+  </form>
+  {% endif %}
+  {% if comments %}
+  <small>{% if obj.editable %}{{ 'Only the requester can edit this request.'|tr }}{% else %}{{ 'This request is read-only.'|tr }}{% endif %}</small>
+  {% for comment in comments %}
+  <div class="border-top mt-2 pt-2 text-break">
+    <strong>{{ comment.author.full_name|default:comment.author.username }}</strong>
+    <small> · {{ comment.created|date:"d M Y H:i" }} · v{{ comment.version }}</small>
+    <p>{{ comment.body|linebreaksbr }}</p>
+  </div>
+  {% endfor %}
+  {% endif %}
+</section>
+{% endif %}
+{% endwith %}
 {% for i in obj.items.all %}<section><h2>{{ forloop.counter }}. {{ i.name }} · {{ i.quantity|floatformat:"-3" }} {{ i.unit }}</h2>
 {% if i.image %}<a href="/photo/item/{{ i.pk }}/"><img src="/photo/item/{{ i.pk }}/"></a>{% endif %}
 <p>{{ i.number }} {{ i.category }} {{ i.brand }} {{ i.model }}</p>{{ i.specification|linebreaks }}<strong>{{ 'Purpose of Use'|tr }}</strong> {{ i.purpose }}<p>{{ i.remarks }} {% if i.rfq %}RFQ {{ i.rfq }}{% endif %}</p>

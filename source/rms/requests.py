@@ -7,14 +7,14 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import FIELDS, lines, localized
-from .models import KINDS, STATES, Equipment, Item, Material, Request
+from .models import KINDS, STATES, Equipment, Item, Material, Request, RequestComment
 from .permissions import audit
 from .services import save_lines
 
@@ -45,7 +45,7 @@ class Filters(forms.Form):
 
 
 def scoped(user):
-    rows = Request.objects.select_related("owner").prefetch_related("items__source", "items__quotation")
+    rows = Request.objects.annotate(has_comments=Exists(RequestComment.objects.filter(request_id=OuterRef("pk")))).select_related("owner").prefetch_related("items__source", "items__quotation")
     if user.admin:
         return rows.filter(~Q(status="DRAFT") | Q(owner=user))
     return rows.filter(owner=user)
@@ -200,6 +200,21 @@ def transition(r, pk):
         return redirect("/drafts/")
     if not r.user.admin:
         raise PermissionDenied
+    if action == "comment":
+        if not obj.commentable:
+            raise PermissionDenied
+        if r.POST.get("version") != str(obj.version):
+            return HttpResponse("Request changed. Reload before commenting.", status=409)
+        body = r.POST.get("comment", "").strip()
+        if not body or len(body) > 2000 or "\x00" in body:
+            messages.error(r, "Enter a comment of up to 2,000 characters.")
+            return redirect(f"/requests/{pk}/")
+        comment = obj.comments.create(author=r.user, body=body, version=obj.version)
+        obj.version += 1
+        obj.save(update_fields=["updated", "version"])
+        audit(r.user, "Comment", obj, after={"comment_id": comment.pk})
+        messages.success(r, "Comment sent")
+        return redirect(f"/requests/{pk}/")
     prev = obj.status
     if action == "start" and prev == "PENDING":
         obj.started = timezone.now()
