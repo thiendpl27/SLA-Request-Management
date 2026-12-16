@@ -6,6 +6,11 @@ Create purchase and material requests, reuse catalog data and track each request
 
 **[Download for Windows x64](https://github.com/thiendpl27/SLA-Request-Management/blob/main/download/SLA_RMS_v2.0_Windows_x64.zip?raw=true)** · [SHA-256](download/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md)
 
+## Operation Manual
+
+- [Complete SLA RMS SOP – PDF](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf)
+- [Complete SLA RMS SOP – Word](docs/sop/SLA_RMS_Standard_Operating_Procedure.docx)
+
 ## Get started
 
 1. Extract the entire ZIP into a writable folder. Keep `_internal` beside `SLA_RMS.exe`.
