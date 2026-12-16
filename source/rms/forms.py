@@ -1,5 +1,4 @@
 from django import forms
-from django.utils import timezone
 from django.contrib.auth.forms import UsernameField
 from django.contrib.auth.password_validation import validate_password
 
@@ -15,12 +14,31 @@ LABELS = {
     "number": "Material Number",
     "purpose": "Purpose of Use",
     "rfq": "RFQ Date",
+    "stock": "Current Stock",
     "image": "Reference Image",
     "username": "Employee ID",
 }
 
 
+CATEGORIES = {
+    "IM01": "治具模具", "IM02": "設備儀器工具", "IM03": "電腦/相關配件",
+    "IM04": "零配件", "IM05": "維修", "IM06": "生產用品",
+    "IM07": "事務用品", "IM08": "日用百貨", "IM09": "福利安全",
+    "IM10": "工程搬遷", "IM11": "雜項",
+}
+
+
 class PhotoForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "category" in self.fields:
+            choices = [("", "—")] + [(k, f"{k} · {v}") for k, v in CATEGORIES.items()]
+            previous = self.initial.get("category")
+            if previous and previous not in CATEGORIES:
+                choices.append((previous, previous))
+            self.fields["category"] = forms.ChoiceField(choices=choices, label="Category")
+
+
     def clean_image(self):
         return safe_image(self.cleaned_data.get("image"))
 
@@ -83,10 +101,13 @@ class EquipmentForm(PhotoForm):
 def master_form(kind, model):
     if model == User:
         return Account
+    fields = (["model", "number", "name", "specification", "image", "unit"]
+              if kind == "MR" else FIELDS[kind].copy())
+    fields.insert(fields.index("unit"), "stock")
     return forms.modelform_factory(
         model,
         form=EquipmentForm if kind == "PR" else PhotoForm,
-        fields=(["model", "number", "name", "specification", "image"] if kind == "MR" else FIELDS[kind]) + ["active"],
+        fields=fields + ["active"],
         labels=LABELS | {"model": "Product Model", "image": "Image"} if kind == "MR" else LABELS,
         widgets={
             "image": forms.FileInput(attrs={"accept": "image/jpeg,image/png"}),
@@ -104,8 +125,6 @@ class Line(PhotoForm):
         super().__init__(*args, **kwargs)
         self.kind = kind
         self.draft = draft
-        if kind == "PR":
-            self.initial.setdefault("rfq", timezone.localdate())
         self.fields["quantity"].widget = forms.TextInput(attrs={"inputmode": "decimal"})
         localized(self)
         for field in self.fields.values():
@@ -170,7 +189,7 @@ class Line(PhotoForm):
 
 
 def lines(kind, request, old, draft):
-    keys = list(PURCHASE_FIELDS)[1:] if kind == "PR" else FIELDS[kind] + ["quantity"]
+    keys = [key for key in PURCHASE_FIELDS if key not in ("index", "rfq")] if kind == "PR" else FIELDS[kind] + ["quantity"]
     keys.append("purpose")
     if kind == "MR":
         keys.append("image")
@@ -180,7 +199,6 @@ def lines(kind, request, old, draft):
         fields=keys,
         labels=LABELS | PURCHASE_FIELDS | {"specification": "Specification"} if kind == "PR" else LABELS | {"model": "Product Model", "name": "Material Name", "image": "Image (optional)"},
         widgets={
-            "rfq": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "image": forms.FileInput(attrs={"accept": "image/jpeg,image/png"}),
             "specification": forms.Textarea(attrs={"rows": 5 if kind == "PR" else 2}),
         },
@@ -194,8 +212,7 @@ def lines(kind, request, old, draft):
         absolute_max=120,
     )
     initial = [
-        {**forms.model_to_dict(i, fields=keys), "origin": i.equipment_id,
-         **({"rfq": timezone.localdate()} if kind == "PR" and not i.pk else {})}
+        {**forms.model_to_dict(i, fields=keys), "origin": i.equipment_id}
         for i in old
     ]
     return factory(

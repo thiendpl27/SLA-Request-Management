@@ -50,12 +50,57 @@ class EquipmentSearchTests(TestCase):
         for user in (self.owner, self.admin):
             self.client.force_login(user)
             page = self.client.get("/catalog/PR/?field=name&q=Cooling")
-            self.assertContains(page, 'scope="col"', count=14)
-            self.assertContains(page, '<th scope="col">Specification</th>\n        <th scope="col">Image</th>')
-            for value in ("Cooling fan", "Cooling", "Koonie", "F491", "pcs", "Demo Editor"):
+            self.assertContains(page, 'scope="col"', count=11)
+            self.assertContains(page, '<th scope="col">Current Stock</th>\n        <th scope="col">Unit</th>')
+            for value in ("Cooling fan", "Cooling", "Koonie", "F491", "pcs"):
                 self.assertContains(page, f"<td>{value}</td>")
             self.assertContains(page, f'src="/photo/master/{item.pk}/"')
             self.assertContains(page, "Demo Creator")
             self.assertContains(page, f'href="/new/PR/?item={item.pk}"')
             self.assertEqual(f'href="{item.pk}/"' in page.content.decode(), user.admin)
-            self.assertContains(self.client.get("/catalog/PR/?q=missing"), 'colspan="14"')
+            self.assertContains(self.client.get("/catalog/PR/?q=missing"), 'colspan="11"')
+
+    def test_admin_remove_preserves_requests(self):
+        from rms.models import Request
+        eq = Equipment.objects.get(name="Cooling fan")
+        req = Request.objects.create(owner=self.owner, kind="PR", status="PENDING")
+        item = req.items.create(name=eq.name, equipment=eq, quantity=2)
+        url = f"/catalog/PR/{eq.pk}/delete/"
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(url).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertRedirects(self.client.post(url), "/catalog/PR/")
+        self.assertNotIn(eq.name, self.results("name", "Cooling"))
+        item.refresh_from_db()
+        self.assertEqual(item.equipment.name, eq.name)
+        self.assertEqual(self.client.get(f"/new/PR/?item={eq.pk}").status_code, 404)
+
+    def test_inventory_fields_in_both_catalogs(self):
+        from rms.models import Material
+        for kind, model, extra in [
+            ("PR", Equipment, dict(category="IM02", brand="Demo")),
+            ("MR", Material, dict(number="00081")),
+        ]:
+            path = f"/catalog/{kind}/"
+            self.client.force_login(self.admin)
+            data = dict(name="Valve", model="V3", specification="Hidden specification",
+                        unit="pcs", active="on", **extra)
+            self.assertRedirects(self.client.post(path+"add/", data), path)
+            obj = model.objects.get(name="Valve")
+            self.assertIsNone(obj.stock)
+            edit = f"{path}{obj.pk}/"
+            self.assertContains(self.client.post(edit, dict(data, stock="-1")), "errorlist")
+            for stock in ("2.125", "0"):
+                self.assertRedirects(self.client.post(edit, dict(data, stock=stock)), path)
+                obj.refresh_from_db()
+                self.assertEqual(float(obj.stock), float(stock))
+            self.client.force_login(self.owner)
+            self.assertEqual(self.client.post(edit, dict(data, stock=50)).status_code, 403)
+            page = self.client.get(path)
+            self.assertContains(page, 'class="text-danger">0</strong>')
+            self.assertContains(page, "Current Stock")
+            self.assertContains(page, "<td>pcs</td>")
+            self.assertNotContains(page, "Hidden specification")
+            for label in ("Created", "Updated", "Updated by", "Specification"):
+                self.assertNotContains(page, f">{label}</th>")

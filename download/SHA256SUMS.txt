@@ -1,1 +1,1 @@
-00784b4bf450aab8290dd9fed55c41b8d8d20ee64c91feef51260926649ced7f  SLA_RMS_v1.1_Windows_x64.zip
+be9da0038fb33cccb688e633b915ff5141033d05dbee0502c90423b81e707dad  SLA_RMS_v2.0_Windows_x64.zip

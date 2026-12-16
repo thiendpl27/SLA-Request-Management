@@ -30,12 +30,6 @@ class Filters(forms.Form):
     status = forms.ChoiceField(
         choices=[("", "Status"), *STATES.items()], required=False
     )
-    since = forms.DateField(
-        required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "title": "From"})
-    )
-    until = forms.DateField(
-        required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "title": "To"})
-    )
     employee = forms.CharField(
         required=False, widget=forms.TextInput(attrs={"placeholder": "Employee"})
     )
@@ -53,13 +47,9 @@ def scoped(user):
 
 def listing(r, own_drafts=False):
     rows = scoped(r.user).prefetch_related(None).prefetch_related("items")
-    # Dashboard links already select an all-time queue.
-    today = timezone.localdate().isoformat()
     filters = r.GET.copy()
     filters.pop("page", None)
     own_drafts = own_drafts or r.GET.get("drafts") == "1"
-    if not own_drafts and not filters:
-        filters.update(since=today, until=today)
     form = localized(Filters(filters))
     if own_drafts:
         rows = rows.filter(owner=r.user, status="DRAFT")
@@ -87,8 +77,6 @@ def listing(r, own_drafts=False):
                 cond |= Q(serial=int(q))
             rows = rows.filter(cond)
         for k, f in [
-            ("since", "created__date__gte"),
-            ("until", "created__date__lte"),
             ("kind", "kind"),
             ("status", "status"),
             ("team", "owner__team__icontains"),
@@ -102,7 +90,8 @@ def listing(r, own_drafts=False):
             )
     else:
         rows = rows.none()
-    page = Paginator(rows.distinct().order_by("-updated", "-pk"), 50).get_page(r.GET.get("page"))
+    order = "-updated" if r.user.admin or own_drafts else "-created"
+    page = Paginator(rows.distinct().order_by(order, "-pk"), 50).get_page(r.GET.get("page"))
     return render(
         r,
         "list.html",
@@ -114,9 +103,19 @@ def listing(r, own_drafts=False):
     )
 
 
+def unread_comments(r):
+    from django.http import JsonResponse
+    ids = RequestComment.objects.filter(request__owner=r.user, unread=True)
+    return JsonResponse(list(ids.order_by().values_list("request_id", flat=True).distinct()), safe=False)
+
+
 def detail(r, pk):
     obj = get_object_or_404(scoped(r.user), pk=pk)
-    return render(r, "detail.html", dict(title=obj.code or "Draft", obj=obj))
+    comments = list(obj.comments.select_related("author"))
+    response = render(r, "detail.html", dict(title=obj.code or "Draft", obj=obj, comments=comments))
+    if r.method == "GET" and obj.owner_id == r.user.pk:
+        obj.comments.filter(pk__in=[c.pk for c in comments if c.unread]).update(unread=False)
+    return response
 
 
 @transaction.atomic
@@ -209,7 +208,7 @@ def transition(r, pk):
         if not body or len(body) > 2000 or "\x00" in body:
             messages.error(r, "Enter a comment of up to 2,000 characters.")
             return redirect(f"/requests/{pk}/")
-        comment = obj.comments.create(author=r.user, body=body, version=obj.version)
+        comment = obj.comments.create(author=r.user, body=body, version=obj.version, unread=True)
         obj.version += 1
         obj.save(update_fields=["updated", "version"])
         audit(r.user, "Comment", obj, after={"comment_id": comment.pk})
@@ -227,7 +226,7 @@ def transition(r, pk):
         if r.POST.get("version") != str(obj.version):
             return HttpResponse("Request changed. Reload before completing.", status=409)
         if not obj.exported and r.POST.get("confirm_unexported") != "1":
-            return render(r, "detail.html", dict(title=obj.code, obj=obj, confirm_complete=True))
+            return render(r, "detail.html", dict(title=obj.code, obj=obj, comments=obj.comments.select_related("author"), confirm_complete=True))
         obj.completed = timezone.now()
         obj.status = "COMPLETED"
     else:

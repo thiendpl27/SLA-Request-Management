@@ -4,4 +4,4 @@ Use an empty temporary BUILD directory outside the repository. Place the officia
     zig cc -target x86_64-windows-gnu -Wl,--subsystem,windows -Os -s packaging_windows/launcher.c -liphlpapi -o BUILD/SLA_RMS.exe
     python packaging_windows/build.py BUILD
 
-Distribute BUILD/SLA_RMS_v1.1_Windows_x64.zip only. Never package a directory used for tests. Verify signature policy and review Python runtime security updates with IT before any production deployment. This demo is localhost by default and unsigned.
+Distribute BUILD/SLA_RMS_v2.0_Windows_x64.zip only. Never package a directory used for tests. Verify signature policy and review Python runtime security updates with IT before any production deployment. This demo is localhost by default and unsigned.

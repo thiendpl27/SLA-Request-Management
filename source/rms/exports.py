@@ -18,14 +18,8 @@ from .models import KINDS, ExportBatch, Item, Request
 from .permissions import admin_only
 
 
-class Range(forms.Form):
+class ExportKind(forms.Form):
     kind = forms.ChoiceField(choices=KINDS)
-    since = forms.DateField(
-        required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
-    )
-    until = forms.DateField(
-        required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
-    )
 
 
 def available(kind):
@@ -68,12 +62,9 @@ def daily(r):
         except Exception:
             logging.getLogger("django.request").exception("Export failed")
             return HttpResponse("Export failed. Check template and disk.", status=500)
-    today = timezone.localdate().isoformat()
     filters = r.GET.copy()
     filters.setdefault("kind", "PR")
-    if not any(key in filters for key in ("all", "id", "since", "until")):
-        filters.update({"since": today, "until": today})
-    form = Range(filters)
+    form = ExportKind(filters)
 
     localized(form)
     if not form.is_valid():
@@ -81,9 +72,6 @@ def daily(r):
     d = form.cleaned_data
     kind = d["kind"]
     items = available(kind)
-    for key, lookup in [("since", "gte"), ("until", "lte")]:
-        if d[key]:
-            items = items.filter(**{"request__submitted__date__" + lookup: d[key]})
     if r.GET.get("id", "").isdecimal():
         items = items.filter(request_id=r.GET["id"][:15])
     return render(
@@ -94,7 +82,6 @@ def daily(r):
             items=items,
             form=form,
             kind=kind,
-            today=today,
             has_template=current(kind) is not None or (kind == "PR" and current("MRO") is not None),
         ),
     )

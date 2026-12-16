@@ -12,7 +12,8 @@ def app_version():
 
 
 # English source text | Vietnamese | Simplified Chinese
-MESSAGES = """Admin comments|Nhận xét của Admin|管理员评论
+MESSAGES = """New admin comment|Nhận xét mới từ Admin|新的管理员评论
+Admin comments|Nhận xét của Admin|管理员评论
 Send comment|Gửi nhận xét|发送评论
 Comment sent|Đã gửi nhận xét|评论已发送
 Enter a comment of up to 2,000 characters.|Nhập nhận xét tối đa 2.000 ký tự.|请输入不超过 2,000 个字符的评论。
@@ -102,6 +103,13 @@ Reject|Từ chối|拒绝
 Rejected|Đã từ chối|已拒绝
 Reject this material request?|Từ chối yêu cầu vật tư này?|确认拒绝此物料申请吗？
 Reject this purchase request?|Từ chối đơn mua hàng này?|确认拒绝此采购申请吗？
+Delete|Xóa|删除
+Remove this equipment from the catalog?|Xóa thiết bị này khỏi danh mục?|从目录中删除此设备？
+Equipment removed|Đã xóa thiết bị khỏi danh mục|设备已从目录中删除
+Current Stock|Tồn kho hiện tại|当前库存
+Partially Exported|Đã xuất một phần|部分已导出
+Complete anyway|Vẫn hoàn tất|仍然完成
+Some items have not been exported. Completing this request removes them from Daily Export.|Một số mặt hàng chưa được xuất. Nếu hoàn tất đơn, các mặt hàng này sẽ rời Daily Export.|部分物品尚未导出。完成申请后这些物品将从每日导出中移除。
 Not Exported|Chưa xuất|未导出
 Exported|Đã xuất|已导出
 Exported Today|Đã xuất hôm nay|今日已导出

@@ -30,6 +30,7 @@ def save_lines(r, obj, forms, old, draft):
         i = f.save(commit=False)
         i.request = obj
         if obj.kind == "PR":
+            i.rfq = timezone.localdate(obj.created)
             i.equipment = getattr(f, "device", None)
             if not draft and not (i.equipment and i.equipment.same_pair(i.model, i.brand)):
                 # Resolve again inside the transaction, including earlier lines in this order.

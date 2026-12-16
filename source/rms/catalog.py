@@ -174,3 +174,18 @@ def manage(r, kind, pk=None):
         messages.success(r, "Saved")
         return redirect(f"/catalog/{kind}/")
     return render(r, "form.html", dict(title=TITLES[kind], form=form))
+
+
+@require_POST
+@admin_only
+@transaction.atomic
+def delete_equipment(r, pk):
+    obj = get_object_or_404(Equipment.objects.select_for_update(), pk=pk)
+    before = record(obj)
+    obj.deleted = True
+    obj.active = False
+    obj.editor = r.user
+    obj.save(update_fields=["deleted", "active", "editor", "updated"])
+    audit(r.user, "Delete equipment", obj, before, {"deleted": True})
+    messages.success(r, "Equipment removed")
+    return redirect("/catalog/PR/")

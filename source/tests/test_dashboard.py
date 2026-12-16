@@ -101,7 +101,7 @@ class DashboardTests(TestCase):
             self.assertContains(detail, "Test Employee")
             self.assertNotContains(detail, "EMP-778")
 
-    def test_today_defaults_and_older_queues(self):
+    def test_all_dates_for_admin_and_daily_export(self):
         from django.utils.timezone import localdate
         from rms.models import Item
 
@@ -111,13 +111,13 @@ class DashboardTests(TestCase):
         old = Request.objects.create(owner=admin, kind="PR", status="PENDING", submitted=yesterday)
         Request.objects.filter(pk=old.pk).update(created=yesterday)
         item = Item.objects.create(request=old, name="Older fan")
-        today = localdate().isoformat()
         for lang in ("en", "vi", "zh-hans"):
             self.client.cookies["django_language"] = lang
             for url in ("/requests/", "/export/", "/export/?kind=PR"):
                 page = self.client.get(url)
-                self.assertContains(page, f'value="{today}"', count=2)
-                self.assertNotContains(page, old.code)
+                self.assertNotContains(page, 'name="since"')
+                self.assertNotContains(page, 'name="until"')
+                self.assertContains(page, old.code)
         for url in ("/requests/?status=PENDING", "/requests/?all=1", "/requests/?since=&until="):
             self.assertContains(self.client.get(url), old.code)
         for url in ("/export/?kind=PR&all=1", f"/export/?kind=PR&id={old.id}"):

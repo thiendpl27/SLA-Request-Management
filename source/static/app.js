@@ -9,3 +9,24 @@ all('nav a').filter(a=>a.pathname===location.pathname || (a.pathname!=='/'&&loca
 all('[data-link]').forEach(row=>row.onclick=event=>{
   if(!event.target.closest('a') && !window.getSelection()?.toString()) location.assign(row.dataset.link)
 })
+
+const unreadDot=one('#unread-comments')
+if(unreadDot){
+ let pending=false
+ async function refreshComments(){
+  if(document.hidden || pending)return
+  pending=true
+  try{
+   const response=await fetch('/requests/unread/',{cache:'no-store'})
+   if(!response.ok || response.redirected)return
+   const ids=new Set(await response.json())
+   unreadDot.hidden=!ids.size
+   unreadDot.closest('a').href=ids.size?'/requests/?all=1':'/requests/'
+   for(const dot of all('[data-unread-id]'))dot.hidden=!ids.has(Number(dot.dataset.unreadId))
+  }catch{ /* Retry on the next refresh. */ }
+  finally{pending=false}
+ }
+ window.addEventListener('pageshow',refreshComments)
+ document.addEventListener('visibilitychange',refreshComments)
+ setInterval(refreshComments,30000)
+}

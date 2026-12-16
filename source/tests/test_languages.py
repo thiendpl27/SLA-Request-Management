@@ -1,5 +1,4 @@
 from django.test import TestCase
-from django.utils import timezone
 
 from rms.models import User
 from rms.purchase import PURCHASE_FIELDS
@@ -42,12 +41,12 @@ class LanguageTests(TestCase):
             self.choose(code)
             form = self.client.get("/new/PR/").context["fs"].forms[0]
             keys = [f.name for f in form.visible_fields() if f.name != "DELETE"]
-            self.assertEqual(keys, list(PURCHASE_FIELDS)[1:] + ["purpose"])
+            self.assertEqual(keys, [k for k in PURCHASE_FIELDS if k not in ("index", "rfq")] + ["purpose"])
             for key, label in PURCHASE_FIELDS.items():
                 if key == "specification":
                     label = "Specification"
-                if key != "index":
+                if key not in ("index", "rfq"):
                     self.assertEqual(form.fields[key].label, TRANSLATIONS.get(code, {}).get(label, label))
-            self.assertEqual(form["rfq"].value(), timezone.localdate())
+            self.assertNotIn("rfq", form.fields)
             self.assertEqual(form.fields["quantity"].widget.input_type, "text")
             self.assertEqual(form.fields["quantity"].widget.attrs["inputmode"], "decimal")

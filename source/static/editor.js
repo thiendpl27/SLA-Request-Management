@@ -122,7 +122,7 @@ one('#review').onclick=()=>{
   const row=body.insertRow()
   row.insertCell().textContent=i+1
   for(const div of all('.grid > div',line)){
-   const field=one('input,textarea',div)
+   const field=one('input,textarea,select',div)
    if(!i)heading(one('label',div).textContent.replace(/[:：]$/, ''))
    const cell=row.insertCell()
    if(field.type==='file'){

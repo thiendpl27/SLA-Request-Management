@@ -3,6 +3,7 @@ import uuid
 from asgiref.sync import sync_to_async
 from django.contrib.auth.hashers import check_password
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MinValueValidator
 from django.db import models as m
 from django.db import transaction
 from django.db.models import Q
@@ -98,6 +99,8 @@ class Device(m.Model):
 
 
 class Master(Product, Stamp):
+    stock = m.DecimalField(max_digits=12, decimal_places=3, blank=True, null=True,
+                           validators=[MinValueValidator(0)])
     creator = ref(User, related_name="+")
     editor = ref(User, related_name="+")
     active = m.BooleanField(default=True)
@@ -106,7 +109,16 @@ class Master(Product, Stamp):
         abstract = True
 
 
+class EquipmentManager(m.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted=False)
+
+
 class Equipment(Master, Device):
+    deleted = m.BooleanField(default=False, editable=False)
+    objects = EquipmentManager()
+
+
     def same_pair(self, model, brand):
         def normalize(value):
             return (value or "N/A").strip().casefold()
@@ -129,6 +141,7 @@ class Equipment(Master, Device):
 
 
 class Material(Master):
+    unit = m.CharField(max_length=30, blank=True)
     image = m.ImageField(blank=True)
     number = m.CharField(max_length=80, unique=True)
 
@@ -179,9 +192,16 @@ class Request(Stamp):
         return f"{self.kind}-{self.serial:05}" if self.serial is not None else ""
 
     @property
-    def exported(self):
+    def export_status(self):
         lines = list(self.items.all())
-        return bool(lines) and all(hasattr(i, "source") for i in lines)
+        count = sum(hasattr(i, "source") or hasattr(i, "quotation") for i in lines)
+        if not count:
+            return "Not Exported"
+        return "Exported" if count == len(lines) else "Partially Exported"
+
+    @property
+    def exported(self):
+        return self.export_status == "Exported"
 
     @property
     def rejectable(self):
@@ -200,6 +220,7 @@ class Request(Stamp):
 
 
 class RequestComment(m.Model):
+    unread = m.BooleanField(default=False)
     request = m.ForeignKey(Request, m.CASCADE, related_name="comments")
     author = ref(User)
     body = m.TextField(max_length=2000)

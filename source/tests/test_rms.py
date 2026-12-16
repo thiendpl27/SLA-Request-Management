@@ -22,7 +22,7 @@ def data(kind="MR", action="submit", **kw):
         name="Test", quantity="10", specification="A", purpose="Lab", model="N/A"
     )
     values.update(
-        dict(number=" 001 ") if kind == "MR" else dict(unit="pcs", category="Tools")
+        dict(number=" 001 ") if kind == "MR" else dict(unit="pcs", category="IM02")
     )
     values.update(kw)
     return {
@@ -271,7 +271,7 @@ class Flow(Setup, TestCase):
         self.assertEqual(Equipment.objects.count(), 3)
         self.client.force_login(self.a)
         page = self.client.post("/catalog/PR/add/", dict(name="Fan", model="F491",
-            brand="Koonie", category="Tools", specification="X", unit="pcs", active="on"))
+            brand="Koonie", category="IM02", specification="X", unit="pcs", active="on"))
         self.assertContains(page, "Equipment already exists")
         self.assertEqual(Equipment.objects.count(), 3)
 
@@ -316,7 +316,7 @@ class Flow(Setup, TestCase):
             self.root / "exported_files" / ExportBatch.objects.get().path
         )
         self.assertEqual(len(wb.active._images), 1)
-        self.assertIsNone(wb.active["K3"].value)
+        self.assertEqual(wb.active["K3"].value.date(), item.rfq)
 
     def test_export(self):
         ids = [self.add(name="=1+1").pk for _ in range(3)]
@@ -553,7 +553,7 @@ class Flow(Setup, TestCase):
         self.assertEqual(len(ws._images), 1)
         self.assertEqual(ws._images[0].anchor._from.col, 6)
         self.assertEqual(ws["E3"].value, "Test")
-        self.assertIsNone(ws["K3"].value)
+        self.assertEqual(ws["K3"].value.date(), item.rfq)
 
     def test_csrf(self):
         client = Client(enforce_csrf_checks=True)

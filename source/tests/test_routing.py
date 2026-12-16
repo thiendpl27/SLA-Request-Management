@@ -34,6 +34,7 @@ class Routing(Setup, TestCase):
         self.assertEqual(self.post(ticket=ticket).status_code, 302)
         self.req.refresh_from_db()
         self.assertEqual(self.req.status, "IN_PROGRESS")
+        self.assertTrue(self.req.exported)
         self.assertFalse(self.req.editable)
         self.assertEqual(self.post(ticket=ticket).status_code, 400)
         self.assertEqual(ExportBatch.objects.count(), 2)
@@ -74,3 +75,44 @@ class Routing(Setup, TestCase):
         self.assertContains(self.client.get("/export/?kind=PR&all=1"), 'type="radio"', count=2)
         self.client.force_login(self.u)
         self.assertEqual(self.post(**self.split).status_code,403)
+
+    def test_export_status_and_completion(self):
+        self.assertContains(self.client.get("/"), "Not Exported")
+        for n, item in enumerate([self.a1, self.a2], 1):
+            ticket = self.post(**{f"route_{item.pk}": "MRO"}).context["ticket"]
+            self.assertEqual(self.post(ticket=ticket).status_code, 302)
+            self.req.refresh_from_db()
+            expected = "Partially Exported" if n == 1 else "Exported"
+            self.assertEqual(self.req.export_status, expected)
+            self.assertContains(self.client.get("/"), f"<td>{expected}</td>")
+            response = self.client.post(f"/requests/{self.req.pk}/state/",
+                dict(action="complete", version=self.req.version))
+            if n == 1:
+                self.assertContains(response, "Some items have not been exported")
+            else:
+                self.assertEqual(response.status_code, 302)
+        self.req.refresh_from_db()
+        self.assertEqual(self.req.status, "COMPLETED")
+
+    def test_category_select(self):
+        from .test_rms import data
+        page = self.client.get("/new/PR/")
+        self.assertContains(page, '<select name="form-0-category"')
+        for n in range(1, 12):
+            self.assertContains(page, f'value="IM{n:02}"')
+        invalid = self.client.post("/new/PR/", data("PR", category="IM12", image=fan_photo()))
+        self.assertIn("category", invalid.context["fs"].forms[0].errors)
+        self.assertEqual(self.a1.category, "IM02")
+
+    def test_rfq_uses_creation_date(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .test_rms import data
+        self.assertEqual(self.a1.rfq, timezone.localdate(self.req.created))
+        self.client.force_login(self.u)
+        self.req.created -= timedelta(days=2)
+        self.req.save(update_fields=["created"])
+        result = self.client.post(f"/requests/{self.req.pk}/edit/",
+            data("PR", image=fan_photo(), rfq="2000-01-01"))
+        self.assertEqual(result.status_code, 302)
+        self.assertEqual(self.req.items.get().rfq, timezone.localdate(self.req.created))

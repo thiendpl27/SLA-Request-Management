@@ -20,7 +20,7 @@
     <tbody>
       {% for x in rows %}
       <tr data-link="/requests/{{ x.pk }}/">
-        <td><a href="/requests/{{ x.pk }}/">{% if x.code %}{{ x.code }}{% else %}{{ "Draft"|tr }}{% endif %}</a>{% if x.has_comments %}<br><small class="text-primary">{{ "Admin comments"|tr }}</small>{% endif %}</td>
+        <td><a href="/requests/{{ x.pk }}/">{% if x.code %}{{ x.code }}{% else %}{{ "Draft"|tr }}{% endif %}</a>{% if not user.admin %}<span hidden class="comment-dot" role="img" aria-label="{{ 'New admin comment'|tr }}" title="{{ 'New admin comment'|tr }}" data-unread-id="{{ x.pk }}"></span>{% endif %}{% if x.has_comments %}<br><small class="text-primary">{{ "Admin comments"|tr }}</small>{% endif %}</td>
         <td>{{ x.get_kind_display|tr }}</td>
         {% if user.admin %}
           <td>{{ x.owner.full_name|default:"—" }}</td>
@@ -34,7 +34,7 @@
           <td><a href="/requests/{{ x.pk }}/edit/">{{ 'Edit'|tr }}</a></td>
         {% elif not compact %}
           {% if user.admin %}
-            <td>{% if x.status == 'DRAFT' %}—{% elif x.exported %}{{ 'Exported'|tr }}{% else %}{{ 'Not Exported'|tr }}{% endif %}</td>
+            <td>{% if x.status == 'DRAFT' %}—{% else %}{{ x.export_status|tr }}{% endif %}</td>
           {% endif %}
           <td><i class="bi bi-chevron-right"></i></td>
         {% endif %}

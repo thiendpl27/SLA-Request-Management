@@ -9,7 +9,7 @@
 <a href="/new/PR/"><i class="bi bi-cart3"></i> {{ 'Purchase Request'|tr }}</a>
 <a href="/new/MR/"><i class="bi bi-box-seam"></i> {{ 'Material Request'|tr }}</a>
 <a href="/drafts/"><i class="bi bi-pencil-square"></i> {{ 'My drafts'|tr }}</a>
-<a href="/requests/"><i class="bi bi-files"></i> {% if user.admin %}{{ 'All Requests'|tr }}{% else %}{{ 'My Requests'|tr }}{% endif %}</a>
+<a href="/requests/"><i class="bi bi-files"></i> {% if user.admin %}{{ 'All Requests'|tr }}{% else %}{{ 'My Requests'|tr }}<span hidden class="comment-dot" role="img" aria-label="{{ 'New admin comment'|tr }}" title="{{ 'New admin comment'|tr }}" id="unread-comments"></span>{% endif %}</a>
 {% if user.admin %}<a href="/export/"><i class="bi bi-file-earmark-spreadsheet"></i> {{ 'Daily Export'|tr }}</a><a href="/history/"><i class="bi bi-clock-history"></i> {{ 'Export History'|tr }}</a>{% endif %}
 <label>{{ 'DATABASES'|tr }}</label>
 <a href="/catalog/PR/"><i class="bi bi-cpu"></i> {{ 'Equipment Database'|tr }}</a><a href="/catalog/MR/"><i class="bi bi-boxes"></i> {{ 'Material Database'|tr }}</a>

@@ -17,6 +17,7 @@ urlpatterns = [
 ]
 
 urlpatterns += [
+    path("catalog/PR/<int:pk>/delete/", c.delete_equipment),
     path("catalog/MR/<int:pk>/status/", c.material_status),
     path("catalog/<kind>/", c.catalog),
     path("catalog/<kind>/add/", c.manage),
@@ -29,6 +30,7 @@ urlpatterns += [
     path("new/<kind>/", req.edit),
     path("drafts/", req.listing, {"own_drafts": True}),
     path("requests/", req.listing),
+    path("requests/unread/", req.unread_comments),
     path("requests/<int:pk>/", req.detail),
     path("requests/<int:pk>/edit/", req.edit),
     path("requests/<int:pk>/state/", req.transition),

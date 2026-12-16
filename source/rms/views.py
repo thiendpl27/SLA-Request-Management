@@ -135,7 +135,7 @@ def dashboard(r):
         dict(
             cards=cards,
             rows=qs.annotate(has_comments=Exists(RequestComment.objects.filter(request_id=OuterRef("pk")))).select_related("owner")
-            .prefetch_related("items__source")
+            .prefetch_related("items__source", "items__quotation")
             .order_by("-updated")[:8],
             title="Dashboard",
         ),

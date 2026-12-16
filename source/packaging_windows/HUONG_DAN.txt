@@ -1,4 +1,4 @@
-SLA RMS V1.1 | Portable DEMO | Windows 10/11 x64
+SLA RMS V2.0 | Portable DEMO | Windows 10/11 x64
 
 1. Giải nén toàn bộ ZIP vào thư mục riêng có quyền ghi, ví dụ D:\SLA_RMS.
 2. Mở SLA_RMS.exe. Giữ nguyên thư mục _internal và các thư mục bên cạnh.

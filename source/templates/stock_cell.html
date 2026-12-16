@@ -1,0 +1,1 @@
+<td class="text-end">{% if x.stock == None %}—{% elif x.stock == 0 %}<strong class="text-danger">0</strong>{% else %}{{ x.stock|floatformat:"-3" }}{% endif %}</td>

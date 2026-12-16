@@ -23,6 +23,8 @@ class RequestSafety(Setup, TestCase):
         mr = Request.objects.latest("pk")
         self.assertIsNone(mr.serial)
         page = self.client.get(url)
+        self.assertNotContains(page, 'class="tools filters"')
+        self.assertContains(self.client.get("/requests/"), 'class="tools filters"')
         self.assertContains(page, f'href="/requests/{mr.pk}/"')
         self.assertNotContains(page, f'href="/requests/{other.pk}/"')
         self.assertContains(page, f'href="/requests/{pr.pk}/"')
@@ -37,6 +39,8 @@ class RequestSafety(Setup, TestCase):
         self.client.force_login(self.a)
         drafts = [self.add(action="draft") for _ in range(4)]
         page = self.client.get(url)
+        self.assertNotContains(page, 'class="tools filters"')
+        self.assertContains(self.client.get("/requests/"), 'class="tools filters"')
         self.assertNotContains(page, f'href="/requests/{other.pk}/"')
         self.assertContains(page, f'href="/requests/{drafts[0].pk}/"')
         self.assertContains(page, f'href="/requests/{drafts[-1].pk}/"')
@@ -173,11 +177,24 @@ class RequestSafety(Setup, TestCase):
         for query, expected in [(obj.code.lower(), 1), (str(obj.pk), 1),
                                 (obj.code.replace("MR", "PR"), 0), ("Test", 1)]:
             self.assertEqual(len(self.client.get("/requests/", {"q": query}).context["rows"]), expected)
-        self.assertFalse(self.client.get("/requests/?since=bad").context["rows"])
+        self.client.force_login(self.a)
+        self.assertContains(self.client.get("/requests/?since=2099-01-01"), obj.code)
 
-    def test_daily_uses_submission_day(self):
+    def test_my_requests_all_dates_newest_created_first(self):
+        old = self.add()
+        recent = self.add()
+        Request.objects.filter(pk=old.pk).update(
+            created=timezone.now()-timedelta(days=10), updated=timezone.now())
+        for url in ("/requests/", "/requests/?since=2099-01-01"):
+            page = self.client.get(url)
+            self.assertEqual(list(page.context["rows"]), [recent, old])
+            for name in ("since", "until"):
+                self.assertNotContains(page, f'name="{name}"')
+            self.assertNotContains(page, 'href="?all=1"')
+
+    def test_daily_includes_old_submissions(self):
         obj = self.add()
-        Request.objects.filter(pk=obj.pk).update(created=timezone.now() - timedelta(days=5))
+        Request.objects.filter(pk=obj.pk).update(created=timezone.now() - timedelta(days=5), submitted=timezone.now() - timedelta(days=5))
         self.client.force_login(self.a)
         page = self.client.get("/export/?kind=MR")
         self.assertContains(page, obj.code)

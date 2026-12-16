@@ -1,19 +1,19 @@
 ![SLA RMS — Purchase requests, material requisitions and Excel export](docs/assets/banner.svg)
 
-# SLA RMS v1.1
+# SLA RMS v2.0
 
 Create purchase and material requests, reuse catalog data and track each request through completion. Administrators can review requests and export selected items to Excel.
 
-**[Download for Windows x64](https://github.com/thiendpl27/SLA-Request-Management/blob/main/download/SLA_RMS_v1.1_Windows_x64.zip?raw=true)** · [SHA-256](download/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md)
+**[Download for Windows x64](https://github.com/thiendpl27/SLA-Request-Management/blob/main/download/SLA_RMS_v2.0_Windows_x64.zip?raw=true)** · [SHA-256](download/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md)
 
 ## Get started
 
-1. Extract the entire ZIP into a writable folder. Keep `_internal` beside the two executables.
+1. Extract the entire ZIP into a writable folder. Keep `_internal` beside `SLA_RMS.exe`.
 2. Run `SLA_RMS.exe`. The browser opens automatically. The default address is `http://127.0.0.1:2707/`.
 3. Choose **Create account** on first use. The first account becomes Admin. Use **Sign In** for an existing installation.
 4. Close the server terminal to stop the application. Closing the browser leaves it running.
 
-> **Updating an existing installation?** PR and MR codes are renumbered separately on first upgrade to this build. Stop and back up the old installation first. Follow the [upgrade steps](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10) before opening the new executable.
+> **Updating an existing installation?** Stop and back up the old installation first. Follow the [upgrade steps](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10-or-v11) before opening the new executable.
 
 ## LAN access
 

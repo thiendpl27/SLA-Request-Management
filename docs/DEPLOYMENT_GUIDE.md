@@ -1,13 +1,13 @@
 # Windows installation and recovery
 
-[Home](../README.md) · [Download v1.1](../download/) · [Source setup](ARCHITECTURE.md)
+[Home](../README.md) · [Download v2.0](../download/) · [Source setup](ARCHITECTURE.md)
 
 ## First installation
 
-1. Download `SLA_RMS_v1.1_Windows_x64.zip` and `SHA256SUMS.txt` from the [download folder](../download/). Compare the hash in PowerShell with the checksum in `SHA256SUMS.txt`.
+1. Download `SLA_RMS_v2.0_Windows_x64.zip` and `SHA256SUMS.txt` from the [download folder](../download/). Compare the hash in PowerShell with the checksum in `SHA256SUMS.txt`.
 
    ```powershell
-   Get-FileHash .\SLA_RMS_v1.1_Windows_x64.zip -Algorithm SHA256
+   Get-FileHash .\SLA_RMS_v2.0_Windows_x64.zip -Algorithm SHA256
    ```
 
 2. Extract the complete ZIP to a private writable directory. The package includes its runtime and local assets. It targets Windows 10/11 x64. The executables are unsigned. Follow company approval procedures if execution is blocked.
@@ -15,10 +15,10 @@
 4. Create the first Admin account under supervision. To disable subsequent local registration, set `RMS_DISABLE_SIGNUP=1` in `.env` beside the executable and restart. Admins can still create users.
 5. Close the server terminal before maintenance.
 
-## Upgrade from v1.0
+## Upgrade from v1.0 or v1.1
 
 1. Stop the old installation. Make a protected copy of the entire old folder. Keep it unchanged.
-2. Extract v1.1 into a separate folder. **Before first launch**, copy `data/`, `media/`, `excel_templates/`, `exported_files/` and any `.env` together from the same stopped installation. Keep the new executables and `_internal/`.
+2. Extract v2.0 into a separate folder. **Before first launch**, copy `data/`, `media/`, `excel_templates/`, `exported_files/` and any `.env` together from the same stopped installation. Keep the new executables and `_internal/`.
 3. Launch the new copy. When the build changes, startup creates and checks a backup under `backups/` before migration. A failed backup stops startup. Inspect `logs/launcher.log` before retrying.
 4. Check sign-in, existing requests, photos, templates and a historical download before entering new data. If validation fails, stop the new version and return to the untouched copy. Changes entered after the switch are not automatically synchronized.
 

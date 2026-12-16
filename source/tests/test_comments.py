@@ -50,3 +50,20 @@ class CommentTests(TestCase):
             self.obj.save()
             self.assertIn(self.comment().status_code, (403, 404))
         self.assertFalse(self.obj.comments.exists())
+
+    def test_unread_only_cleared_by_owner_opening_detail(self):
+        self.assertRedirects(self.comment(), self.url)
+        path = "/requests/unread/"
+        self.assertEqual(self.client.get(path).json(), [])
+        self.client.force_login(User.objects.create_user("unrelated"))
+        self.assertEqual(self.client.get(path).json(), [])
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get("/"), 'id="unread-comments"')
+        self.assertContains(self.client.get("/requests/?all=1"), f'data-unread-id="{self.obj.pk}"')
+        self.assertEqual(self.client.get(path).json(), [self.obj.pk])
+        self.assertContains(self.client.get(self.url), "Check &lt;quantity&gt;")
+        self.assertEqual(self.client.get(path).json(), [])
+        self.client.force_login(self.admin)
+        self.comment("New", 2)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(path).json(), [self.obj.pk])
