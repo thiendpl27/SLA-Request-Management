@@ -2,7 +2,7 @@
 
 SLA RMS began as a local request tracker in v1.0. Version 1.1 introduced shared access and separate purchasing workflows. Version 2.0 adds stock tracking, employee notifications and automatic LAN setup for the Windows host.
 
-[Windows download](download/) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md) · [Operation manual](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf)
+[Windows download](download/) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md) · [Operation manual](docs/sop/SLA_RMS_Quick_Start.pptx)
 
 ## v2.0 — Shared inventory and request tracking
 
@@ -14,7 +14,7 @@ SLA RMS began as a local request tracker in v1.0. Version 1.1 introduced shared 
 
 ### Training
 
-- The English [quick start slides](docs/sop/SLA_RMS_Quick_Start.pptx) and [illustrated guide](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf) cover employee and administrator tasks.
+- The English [quick start slides](docs/sop/SLA_RMS_Quick_Start.pptx) cover employee and administrator tasks.
 
 ### Employee workspace
 
@@ -27,7 +27,7 @@ SLA RMS began as a local request tracker in v1.0. Version 1.1 introduced shared 
 
 - Review requests and eligible export items across all dates. Open Excel Export from a request to see only its eligible items.
 - Export coverage counts each item sent to MRO or Purchasing. A request with uncovered items shows Partially Exported. A second destination is optional.
-- Remove obsolete equipment without changing previous requests. Blank stock means uncounted. Zero means none on hand.
+- Administrators can delete equipment and materials without changing previous requests. Both roles use the pencil beside Current Stock. Catalogs no longer display a status column or filter. Blank stock means uncounted. Zero means none on hand.
 
 **Upgrade guidance.** Stop the old host and preserve a complete copy before switching builds. Test access from a second device. The portable server uses unencrypted HTTP, so restrict access to a trusted test network and use demonstration data.
 

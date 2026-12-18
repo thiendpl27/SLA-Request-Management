@@ -19,7 +19,7 @@ urlpatterns = [
 
 urlpatterns += [
     path("catalog/PR/<int:pk>/delete/", c.delete_equipment),
-    path("catalog/MR/<int:pk>/status/", c.material_status),
+    path("catalog/MR/<int:pk>/delete/", c.delete_material),
     path("catalog/<kind>/<int:pk>/stock/", c.update_stock),
     path("catalog/<kind>/", c.catalog),
     path("catalog/<kind>/add/", c.manage),

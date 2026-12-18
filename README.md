@@ -18,9 +18,6 @@ Create purchase and material requests, reuse catalog data and track each request
 
 - [Quick start training – PowerPoint](docs/sop/SLA_RMS_Quick_Start.pptx)
 
-- [Complete SLA RMS SOP – PDF](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf)
-- [Complete SLA RMS SOP – Word](docs/sop/SLA_RMS_Standard_Operating_Procedure.docx)
-
 ## Get started
 
 1. Extract the entire ZIP into a writable folder. Keep `_internal` beside `SLA_RMS.exe`.

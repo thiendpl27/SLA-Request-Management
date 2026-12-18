@@ -24,11 +24,11 @@ Use **Send comment** to ask for corrections before export. Rejection also alerts
 
 ## Maintain shared data
 
-Employees and administrators can update Current Stock on active items. Check the physical count and unit first. Other catalog changes require Admin access. The same bilingual category list appears on Purchase Request and the equipment form. Excel receives only the IM code.
+In either database, employees and administrators select the pencil beside **Current Stock**, enter the count and choose **Save**. Only administrators can choose **Delete** and confirm removal. Existing requests keep their details. Check the physical count and unit first. Other catalog changes require Admin access. The same bilingual category list appears on Purchase Request and the equipment form. Excel receives only the IM code.
 
 
 - **Equipment Database** uses model and brand to find existing devices. Missing identifiers also require a name comparison. Check existing records before adding a device.
-- **Material Database** uses a unique text number. Product Model identifies the product that uses the material. New entries start active. Use the status switch to change availability. Images are optional.
+- **Material Database** uses a unique text number. Product Model identifies the product that uses the material. Images are optional. Deleted material numbers remain reserved for historical requests.
 - **User Management** lets administrators create accounts, edit department and team, assign roles and deactivate accounts. Keep at least one active administrator. Enter a temporary password to reset access and leave it blank for ordinary edits.
 
 Shared changes affect future lookups. Existing request lines retain their specifications and photo references. Keep historical files when upgrading.

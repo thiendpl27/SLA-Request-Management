@@ -11,7 +11,6 @@
         <th scope="col" class="text-center">{{ 'Current Stock'|tr }}</th>
         <th scope="col">{{ 'Unit'|tr }}</th>
         <th scope="col">{{ 'Created by'|tr }}</th>
-        <th scope="col">{{ 'Status'|tr }}</th>
         <th scope="col">{{ 'Actions'|tr }}</th>
       </tr>
     </thead>
@@ -32,8 +31,7 @@
         </td>
         {% include "stock_cell.html" %}
         <td>{{ x.unit|default:"—" }}</td>
-        <td><a href="?field=creator&amp;q={{ x.creator.username|urlencode }}&amp;active={{ request.GET.active|urlencode }}" title="{{ 'Created by – Employee ID'|tr }}">{{ x.creator.full_name|default:"—" }}</a></td>
-        <td>{% if x.active %}{{ 'Active'|tr }}{% else %}{{ 'Inactive'|tr }}{% endif %}</td>
+        <td><a href="?field=creator&amp;q={{ x.creator.username|urlencode }}" title="{{ 'Created by – Employee ID'|tr }}">{{ x.creator.full_name|default:"—" }}</a></td>
         <td class="text-nowrap">
           {% if user.admin %}<a href="{{ x.pk }}/">{{ 'Edit'|tr }}</a>{% endif %}
           {% if x.active %}<a href="/new/PR/?item={{ x.pk }}">{{ 'Use'|tr }}</a>{% endif %}
@@ -45,7 +43,7 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="11">{{ 'No results'|tr }}</td></tr>
+      <tr><td colspan="10">{{ 'No results'|tr }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

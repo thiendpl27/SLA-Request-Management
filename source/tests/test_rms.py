@@ -187,10 +187,10 @@ class Flow(Setup, TestCase):
             self.assertEqual(self.client.post("/new/MR/", d).status_code, 200)
         self.assertFalse(Request.objects.exists())
 
-    def test_product_model_and_admin_switch(self):
+    def test_material_admin_delete_keeps_request(self):
         mat = self.add(model="VB5010").items.get().material
         path = "/catalog/MR/"
-        url = f"{path}{mat.pk}/status/"
+        url = f"{path}{mat.pk}/delete/"
         page = self.client.get(path)
         self.assertContains(page, "<th>Product Model</th><th>Material Number</th><th>Item Name</th>")
         self.assertContains(page, "<td>VB5010</td><td>001</td><td>Test</td>")
@@ -199,15 +199,15 @@ class Flow(Setup, TestCase):
         self.assertContains(self.client.get("/new/MR/"), "Product Model")
         self.assertNotContains(self.client.get("/new/PR/"), "Product Model")
         self.client.force_login(self.a)
-        self.assertContains(self.client.get(path), 'aria-checked="true"')
+        self.assertContains(self.client.get(path), f'{mat.pk}/delete/')
         self.assertEqual(self.client.get(url).status_code, 405)
-        self.assertEqual(self.client.post(url, {}).status_code, 400)
-        for value in ("0", "0", "1"):
-            self.assertRedirects(self.client.post(url + "?q=001", {"active": value}), path + "?q=001")
-            mat.refresh_from_db()
-            self.assertEqual(mat.active, value == "1")
-            self.assertEqual(mat.editor, self.a)
-            self.assertEqual(bool(self.client.get("/lookup/MR/?q=001").json()), mat.active)
+        self.assertRedirects(self.client.post(url), path)
+        mat.refresh_from_db()
+        self.assertFalse(mat.active)
+        self.assertNotContains(self.client.get(path+"?active=0"), "VB5010")
+        self.assertEqual(self.client.get("/lookup/MR/?q=001").json(), [])
+        self.assertEqual(Request.objects.get().items.get().material_id, mat.pk)
+        self.assertEqual(self.client.get(f"{path}{mat.pk}/").status_code, 404)
 
     def test_new_material_is_active(self):
         self.client.force_login(self.a)
@@ -218,10 +218,10 @@ class Flow(Setup, TestCase):
         mat = Material.objects.get()
         self.assertTrue(mat.active)
         edit = f"/catalog/MR/{mat.pk}/"
-        self.assertContains(self.client.get(edit), 'name="active"')
+        self.assertNotContains(self.client.get(edit), 'name="active"')
         self.assertRedirects(self.client.post(edit, values), "/catalog/MR/")
         mat.refresh_from_db()
-        self.assertFalse(mat.active)
+        self.assertTrue(mat.active)
 
     def test_material_catalog_image(self):
         url = "/catalog/MR/add/"

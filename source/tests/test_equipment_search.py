@@ -32,9 +32,9 @@ class EquipmentSearchTests(TestCase):
         self.client.force_login(self.owner)
         self.assertEqual(self.results("creator", "0012", active="0"), ["Cooling fan"])
         self.client.force_login(self.admin)
-        self.assertEqual(self.results("creator", "0012", active="0"), ["Old fan"])
+        self.assertEqual(self.results("creator", "0012", active="0"), ["Cooling fan"])
         page = self.client.get("/catalog/PR/?active=0")
-        self.assertContains(page, "field=creator&amp;q=0012&amp;active=0")
+        self.assertContains(page, "field=creator&amp;q=0012")
         self.assertNotContains(self.client.get("/catalog/MR/"), 'name="field"')
 
     def test_separate_equipment_columns(self):
@@ -50,7 +50,7 @@ class EquipmentSearchTests(TestCase):
         for user in (self.owner, self.admin):
             self.client.force_login(user)
             page = self.client.get("/catalog/PR/?field=name&q=Cooling")
-            self.assertContains(page, 'scope="col"', count=11)
+            self.assertContains(page, 'scope="col"', count=10)
             self.assertContains(page, '<th scope="col" class="text-center">Current Stock</th>\n        <th scope="col">Unit</th>')
             for value in ("Cooling fan", "Cooling", "Koonie", "F491", "pcs"):
                 self.assertContains(page, f"<td>{value}</td>")
@@ -59,7 +59,7 @@ class EquipmentSearchTests(TestCase):
             self.assertContains(page, "Demo Creator")
             self.assertContains(page, f'href="/new/PR/?item={item.pk}"')
             self.assertEqual(f'href="{item.pk}/"' in page.content.decode(), user.admin)
-            self.assertContains(self.client.get("/catalog/PR/?q=missing"), 'colspan="11"')
+            self.assertContains(self.client.get("/catalog/PR/?q=missing"), 'colspan="10"')
 
     def test_admin_remove_preserves_requests(self):
         from rms.models import Request
@@ -91,13 +91,16 @@ class EquipmentSearchTests(TestCase):
             obj = model.objects.get(name="Valve")
             self.assertIsNone(obj.stock)
             edit = f"{path}{obj.pk}/"
-            for url in (path + "add/", edit, path):
+            for url in (path + "add/", path):
                 page = self.client.get(url)
                 self.assertContains(page, 'type="text" name="stock"')
                 self.assertContains(page, 'inputmode="decimal"')
-            self.assertContains(self.client.post(edit, dict(data, stock="-1")), "errorlist")
+            self.assertNotContains(self.client.get(edit), 'name="stock"')
+            self.assertNotContains(self.client.get(edit), 'name="active"')
+            self.assertNotContains(page, '>Status</th>')
+            self.assertContains(page, 'class="stock-edit"')
             for stock in ("2.125", "0"):
-                self.assertRedirects(self.client.post(edit, dict(data, stock=stock)), path)
+                self.assertRedirects(self.client.post(edit+"stock/", dict(revision=obj.updated.isoformat(), stock=stock)), path)
                 obj.refresh_from_db()
                 self.assertEqual(float(obj.stock), float(stock))
             self.client.force_login(self.owner)

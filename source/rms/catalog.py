@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.forms.models import model_to_dict
-from django.http import FileResponse, Http404, HttpResponseBadRequest, JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -59,7 +59,7 @@ def catalog(r, kind):
     rows = search(
         kind,
         r.GET.get("q", "").strip(),
-        {"1": True, "0": False}.get(status) if r.user.admin else True,
+        {"1": True, "0": False}.get(status) if kind == "users" else True,
         equipment_field=r.GET.get("field", ""),
     )
     if kind in KINDS:
@@ -95,20 +95,16 @@ def update_stock(r, kind, pk):
 @admin_only
 @require_POST
 @transaction.atomic
-def material_status(r, pk):
-    value = r.POST.get("active")
-    if value not in ("0", "1"):
-        return HttpResponseBadRequest()
-    material = get_object_or_404(Material.objects.select_for_update(), pk=pk)
-    active = value == "1"
-    if material.active != active:
-        previous = material.active
-        material.active = active
-        material.editor = r.user
-        material.save(update_fields=["active", "editor", "updated"])
-        audit(r.user, "Update", material, {"active": previous}, {"active": active})
-    query = r.GET.urlencode()
-    return redirect("/catalog/MR/" + ("?" + query if query else ""))
+def delete_material(r, pk):
+    # Retain the unique number and protected references on existing request lines.
+    material = get_object_or_404(Material.objects.select_for_update(), pk=pk, active=True)
+    before = record(material)
+    material.active = False
+    material.editor = r.user
+    material.save(update_fields=["active", "editor", "updated"])
+    audit(r.user, "Delete material", material, before, {"active": False})
+    messages.success(r, "Material removed")
+    return redirect("/catalog/MR/")
 
 
 def lookup(r, kind):
@@ -171,7 +167,10 @@ def manage(r, kind, pk=None):
     if kind not in TABLE:
         raise Http404
     model = TABLE[kind]
-    obj = get_object_or_404(model, pk=pk) if pk else None
+    rows = model.objects.select_for_update()
+    if kind in KINDS:
+        rows = rows.filter(active=True)
+    obj = get_object_or_404(rows, pk=pk) if pk else None
     old = record(obj)
     form = master_form(kind, model)(
         r.POST if r.method == "POST" else None, r.FILES or None, instance=obj
@@ -181,8 +180,8 @@ def manage(r, kind, pk=None):
         form.fields["category"].required = form.fields["unit"].required = True
     if kind == "MR":
         form.fields["model"].required = True
-        if pk is None:
-            del form.fields["active"]
+    if pk and kind in KINDS:
+        del form.fields["stock"]
     if form.is_valid():
         if model != User:
             if not pk:

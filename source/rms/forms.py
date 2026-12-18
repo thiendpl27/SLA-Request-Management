@@ -114,7 +114,7 @@ def master_form(kind, model):
     return forms.modelform_factory(
         model,
         form=EquipmentForm if kind == "PR" else PhotoForm,
-        fields=fields + ["active"],
+        fields=fields,
         labels=LABELS | {"model": "Product Model", "image": "Image"} if kind == "MR" else LABELS,
         widgets={
             "image": forms.FileInput(attrs={"accept": "image/jpeg,image/png"}),
