@@ -12,10 +12,14 @@ SLA RMS began as a local request tracker in v1.0. Version 1.1 introduced shared 
 - **Employees can update Current Stock** on active equipment and materials. Other master fields remain under administrator control. The system records who changed each quantity.
 - **Excel Export replaces Daily Export.** Each item keeps a separate row in new workbooks. Existing files remain available in Export History.
 
+### Training
+
+- The English [quick start slides](docs/sop/SLA_RMS_Quick_Start.pptx) and [illustrated guide](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf) cover employee and administrator tasks.
+
 ### Employee workspace
 
 - Review highlights missing fields before submission so employees can finish the form without losing their entries. Incomplete requests can still be saved as drafts.
-- Purchase requests use categories IM01–IM11 and derive the RFQ date from the creation date.
+- Purchase and equipment forms show English and Chinese labels for IM01–IM11 and derive the RFQ date from the creation date.
 - A red dot marks unread comments and rejections. Opening the affected request clears its indicator. Only unexported Pending requests remain editable after submission.
 - Returning employees with a valid session go directly to Dashboard. Signing out ends the session.
 

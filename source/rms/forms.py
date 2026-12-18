@@ -21,10 +21,17 @@ LABELS = {
 
 
 CATEGORIES = {
-    "IM01": "治具模具", "IM02": "設備儀器工具", "IM03": "電腦/相關配件",
-    "IM04": "零配件", "IM05": "維修", "IM06": "生產用品",
-    "IM07": "事務用品", "IM08": "日用百貨", "IM09": "福利安全",
-    "IM10": "工程搬遷", "IM11": "雜項",
+    "IM01": "Jigs and molds / 治具模具",
+    "IM02": "Equipment, instruments and tools / 設備儀器工具",
+    "IM03": "Computers and accessories / 電腦及相關配件",
+    "IM04": "Spare parts / 零配件",
+    "IM05": "Repairs / 維修",
+    "IM06": "Production supplies / 生產用品",
+    "IM07": "Office supplies / 事務用品",
+    "IM08": "Daily necessities / 日用百貨",
+    "IM09": "Welfare and safety / 福利安全",
+    "IM10": "Engineering and relocation / 工程搬遷",
+    "IM11": "Miscellaneous / 雜項",
 }
 
 
@@ -32,7 +39,7 @@ class PhotoForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if "category" in self.fields:
-            choices = [("", "—")] + [(k, f"{k} · {v}") for k, v in CATEGORIES.items()]
+            choices = [("", "—")] + [(k, f"{k} {v}") for k, v in CATEGORIES.items()]
             previous = self.initial.get("category")
             if previous and previous not in CATEGORIES:
                 choices.append((previous, previous))

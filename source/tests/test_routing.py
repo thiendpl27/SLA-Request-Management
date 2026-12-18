@@ -99,6 +99,19 @@ class Routing(Setup, TestCase):
         self.req.refresh_from_db()
         self.assertEqual(self.req.status, "COMPLETED")
 
+    def test_bilingual_categories_on_request_and_admin_forms(self):
+        from rms.forms import CATEGORIES
+        for account, url in [(self.u, "/new/PR/"), (self.a, "/new/PR/"),
+                             (self.a, "/catalog/PR/add/"),
+                             (self.a, f"/catalog/PR/{self.a1.equipment_id}/")]:
+            self.client.force_login(account)
+            page = self.client.get(url)
+            self.assertContains(page, "IM01 Jigs and molds / 治具模具")
+            for code, description in CATEGORIES.items():
+                english, chinese = description.split(" / ")
+                self.assertTrue(english.isascii() and not chinese.isascii())
+                self.assertContains(page, f"{code} {description}")
+
     def test_category_select(self):
         from .test_rms import data
         page = self.client.get("/new/PR/")

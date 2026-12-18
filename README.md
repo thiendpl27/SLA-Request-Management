@@ -6,7 +6,17 @@ Create purchase and material requests, reuse catalog data and track each request
 
 **[Download for Windows x64](https://github.com/thiendpl27/SLA-Request-Management/blob/main/download/SLA_RMS_v2.0_Windows_x64.zip?raw=true)** · [SHA-256](download/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md)
 
+## Quick start
+
+| Role | First steps |
+|---|---|
+| Host | Run the Windows app, create the first Admin locally and share the ONLINE link. |
+| Employee | Sign in, choose Purchase Request or Material Request, review the items and submit. |
+| Administrator | Review All Requests, open Excel Export and check each workbook in Export History. |
+
 ## Operation Manual
+
+- [Quick start training – PowerPoint](docs/sop/SLA_RMS_Quick_Start.pptx)
 
 - [Complete SLA RMS SOP – PDF](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf)
 - [Complete SLA RMS SOP – Word](docs/sop/SLA_RMS_Standard_Operating_Procedure.docx)

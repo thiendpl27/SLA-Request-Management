@@ -34,3 +34,7 @@ Purpose, employee details and optional material images stay in the application. 
 2. Open **Excel Preview** and check each source and quantity. Each item gets a separate row, even for identical products. Choose **Edit** to change the selection.
 3. Choose **Export Excel**. The server checks the signed preview, operator, template and request versions again. Preview tickets expire after 15 minutes. Refresh changed or expired selections.
 4. Download each destination workbook from **Export History**. The original quantities remain on each request. Retrieve the stored file to avoid a second export.
+
+![Separate rows in Excel Preview](assets/screenshots/excel-preview.png)
+
+The Category selector displays English and Chinese labels. Workbooks contain the IM code. After exporting, verify the item, quantity, unit and image against the request.

@@ -1,59 +1,35 @@
-SLA RMS V2.0 | Portable DEMO | Windows 10/11 x64
+SLA Purchase Request Management System | V2.0 | Windows x64
+Quick start
 
-1. Giải nén toàn bộ ZIP vào thư mục riêng có quyền ghi, ví dụ D:\SLA_RMS.
-2. Mở SLA_RMS.exe. Giữ nguyên thư mục _internal và các thư mục bên cạnh.
-3. Trình duyệt mở trang đăng nhập. Mở lại SLA_RMS.exe để mở lại trang. Địa chỉ nằm trong logs/launcher.log.
-4. Chọn Create account (Tạo tài khoản), nhập mã nhân viên, họ tên và mật khẩu.
-   Mật khẩu ít nhất 8 ký tự. Hệ thống tự đăng nhập sau khi tạo.
-   Nếu chưa có tài khoản, người đầu tiên là Admin. Các tài khoản sau là User.
-   Nếu đã có tài khoản, chọn Sign In (Đăng nhập) và dùng mật khẩu hiện tại.
-5. Giữ cửa sổ SLA RMS - Server mở. Đóng trình duyệt không dừng máy chủ.
-   Đợi mọi người lưu xong rồi nhấn Ctrl+C hoặc đóng cửa sổ Terminal để dừng cho tất cả.
-   Không giải nén đè khi nâng cấp. Dữ liệu được lưu bên cạnh EXE.
+HOST
+1. Use a trusted test network and fictional accounts. HTTP is unencrypted.
+2. Extract the complete ZIP to a writable folder. Keep _internal beside SLA_RMS.exe.
+3. Run SLA_RMS.exe. Create the first Administrator on the Host computer.
+4. Keep the terminal open. When LAN shows ONLINE, copy SHARE THIS LINK.
+   Verify the link in another computer's browser. Never send a 127.0.0.1 link.
+5. If OFFLINE, connect to Wi-Fi or Ethernet. On the Host, open System Settings.
+   Select the correct private Host IPv4, check Port (default 2707), save and restart.
+   Ask IT to restrict incoming access to approved clients.
+6. Ask everyone to save their work. Press Ctrl+C or close the terminal to stop.
 
-## Cập nhật an toàn
+EMPLOYEE
+1. Open the shared link. Sign in or choose Create account if available.
+2. For equipment, open Purchase Request. Search first, verify Category and attach
+   a matching image. For materials, enter the full Material Number.
+3. Enter quantity and purpose. Choose Save Draft or Review and Submit Request.
+4. Open My Requests to check a red dot for a comment or rejection.
+5. Use the pencil beside Current Stock to record a verified physical count.
+6. Choose Logout on a shared computer.
 
-Dừng ứng dụng cũ. Sao lưu toàn bộ thư mục cũ.
-Giải nén bản mới vào thư mục khác. Trước lần mở đầu tiên, sao chép nguyên các thư mục data, media, excel_templates, exported_files và .env (nếu có) từ bản cũ đã dừng. Không chép _internal.
-Khi phát hiện dữ liệu từ bản khác, chương trình tự sao lưu và kiểm tra trong backups trước khi nâng cấp. Nếu sao lưu lỗi, chương trình dừng. Xem logs/launcher.log.
-Kiểm tra đăng nhập, đơn, ảnh và lịch sử xuất trước khi dùng tiếp. Giữ bản cũ và bản sao lưu ở nơi an toàn.
+ADMINISTRATOR
+1. Check All Requests. Send a comment if a Pending request needs correction.
+2. Choose Excel Export. Select MRO for quotation, Purchasing for purchase,
+   or Material Request for material issues. Each item keeps its own row.
+3. Check Excel Preview, select Export Excel and verify files in Export History.
+4. Choose Mark as Complete only when no further export is needed.
 
-## LAN thử nghiệm (HTTP chưa mã hóa, chỉ dùng tài khoản và dữ liệu thử)
-1. Chạy SLA_RMS.exe. Tạo Admin đầu tiên trên Host. LAN tự bật khi có Admin hoạt động.
-2. Xem System Settings hoặc LAN_Status.txt. Khi ONLINE, gửi SHARE THIS LINK cho máy khác.
-3. Auto ưu tiên Wi-Fi. Nếu có nhiều IP, Admin mở địa chỉ localhost trên Host, chọn Host IPv4 và Port trong System Settings, bấm Save rồi khởi động lại. Cổng mặc định là 2707.
-4. Nếu OFFLINE, kiểm tra kết nối, IP và cổng. Nhờ IT cho phép mạng nội bộ phù hợp. Giữ cửa sổ máy chủ mở.
-Sau khi đã có Admin, có thể đặt RMS_DISABLE_SIGNUP=1 trong .env rồi mở lại để khóa tự đăng ký. Admin vẫn tạo được tài khoản.
-
-Có ba mẫu Excel DEMO. Trong Excel Export, chọn Purchasing hoặc MRO cho từng sản phẩm. Sau MRO có thể xuất sang Purchasing một lần. Danh sách bao gồm mọi ngày. Chưa xác minh trên Windows thật hoặc với biểu mẫu công ty.
-Không có mật khẩu mặc định. Không yêu cầu cài Python, npm hoặc Internet.
-EXE chưa ký số. Nếu chính sách chặn, gửi IT kiểm duyệt, không tắt bảo mật.
-
-Sao lưu khi đã dừng ứng dụng, mở cmd trong thư mục chứa EXE rồi chạy
-_internal\python.exe _internal\storage.pyc backup
-Để phục hồi trên bản giải nén sạch trước khi chạy EXE lần đầu
-_internal\python.exe _internal\storage.pyc restore
-Chọn đường dẫn bản sao tin cậy.
-
-
-### Tài khoản trên máy Host
-
-Trong bản Portable, trang đầu có Sign In và Create account. Tạo tài khoản bằng mã nhân viên, họ tên, mật khẩu (ít nhất 8 ký tự). Tài khoản đầu tiên có quyền Admin, sau đó chỉ tạo User. Người có quyền thao tác trực tiếp trên máy Host có thể đăng ký nên cần giới hạn quyền vào máy.
-
-- data/admin_account.sqlite3 lưu tài khoản Admin.
-- data/user_account.sqlite3 lưu tài khoản User.
-- data/rms.sqlite3 lưu hồ sơ liên kết với các phiếu. Mật khẩu được băm bằng Django trong hai file theo vai trò. Không chia sẻ thư mục data.
-
-Chọn English, 简体中文 hoặc Tiếng Việt ở đầu trang.
-Mỗi mặt hàng mua cần ảnh JPEG hoặc PNG khi gửi, có thể dùng lại ảnh danh mục.
-Đơn lĩnh liệu cần mục đích sử dụng, ảnh tùy chọn.
-Admin mở System Settings → Excel templates. Dùng Download current template để tải mẫu hiện tại.
-Chọn tệp .xlsx trống (tối đa 20 MB) rồi nhấn Inspect. Kiểm tra sheet, dòng tiêu đề,
-dòng đầu tiên và các cột rồi nhấn Confirm and use template để đặt làm mẫu mặc định.
-Không dùng tệp có dữ liệu mẫu, ảnh, hình vẽ, công thức, macro, liên kết ngoài hay chân bảng.
-
-Trong Excel Preview, kiểm tra từng dòng và nguồn trước khi xuất. Mỗi mặt hàng giữ một dòng riêng.
-Khi hoàn tất đơn chưa xuất, hãy kiểm tra cảnh báo vì đơn sẽ rời Excel Export.
-
-Chọn biểu tượng mặt trời hoặc mặt trăng cạnh ngôn ngữ để đổi chế độ sáng/tối.
-Mặc định là chế độ sáng. Lựa chọn được lưu trên trình duyệt theo địa chỉ truy cập.
+UPGRADE
+Stop the service and back up the entire folder first. Extract the new package
+separately. Before first launch, copy data, media, excel_templates, exported_files
+and any .env together from the stopped installation. Keep the new _internal.
+Verify accounts, records, images and downloads. Check logs/launcher.log on errors.

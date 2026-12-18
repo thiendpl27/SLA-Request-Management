@@ -4,14 +4,16 @@
 
 Sign in with your Employee ID. Replace a temporary password in **My Profile**. Choose a language and light or dark mode in the header. On a shared computer, use **Logout** before leaving.
 
+Returning with a valid session opens Dashboard. **Review** highlights missing information. Fill the highlighted fields and review again.
+
 ## Purchase Request
 
 1. Search **Equipment Database** by item name. Select the matching device or enter a new one.
-2. Check category, model, brand, item name and specification. Each submitted line needs a reference image. Changing model or brand clears the previous selection. Select the correct record again or upload a new image.
-3. Enter a positive quantity, unit and purpose. Add remarks if needed. RFQ Date defaults to today.
+2. Select a bilingual Category, for example **IM01 Jigs and molds / 治具模具**. Check model, brand, item name and specification. Each submitted line needs a reference image. Changing model or brand clears the previous selection. Select the correct record again or upload a new image.
+3. Enter a positive quantity, unit and purpose. Add remarks if needed. RFQ Date follows the request creation date.
 4. Use **Add New Equipment** for additional lines. Choose **Save Draft** to finish later or **Review** and **Submit Request** to send.
 
-![Cooling Fan selected from the equipment catalog](assets/screenshots/purchase.png)
+![Cooling fan purchase request](assets/screenshots/purchase.png)
 
 Images must be JPEG or PNG up to 5 MiB and 12 megapixels. If a large request fails, reduce the images or split the request.
 
@@ -29,7 +31,7 @@ Add quantity and purpose for each line. The image is optional. Changing the numb
 
 Purchase and material requests have separate sequences starting at `PR-00001` and `MR-00001`. Drafts do not reserve numbers. The server assigns numbers in successful submission order across employees.
 
-Start with today's requests or choose **All time**. Use a complete code such as `MR-00003` to narrow the result. Open a row to check each item.
+My Requests shows all dates, newest first. Use a complete code such as `MR-00003` to narrow the result. Open a row to check each item.
 
 | State | Available actions |
 |---|---|
