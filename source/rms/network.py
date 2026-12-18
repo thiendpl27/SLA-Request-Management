@@ -1,6 +1,8 @@
 """Network settings for the portable host. Never bind a wildcard interface."""
 
-import configparser
+import os
+import tempfile
+from pathlib import Path
 import ipaddress
 import json
 import socket
@@ -50,56 +52,50 @@ def bind(ip, port):
         raise
 
 
+def wifi_addresses():
+    return {s.strip() for s in os.getenv("RMS_WIFI_IPV4", "").split(",") if valid_ip(s.strip())}
+
+
 def private_addresses():
-    entries = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET, socket.SOCK_STREAM)
-    return sorted({addr[0] for *_, addr in entries if valid_ip(addr[0])})
+    ips = wifi_addresses()
+    try:
+        entries = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET, socket.SOCK_STREAM)
+        ips.update(addr[0] for *_, addr in entries if valid_ip(addr[0]))
+    except OSError:
+        pass
+    return sorted(ips)
+
+
+def save(ip, port):
+    path = config_file()
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        json.dump({"ip": ip, "port": port}, tmp)
+    try:
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
 
 
 WAIT_ADMIN = "LAN off. Create the first Admin on this PC. LAN will start automatically."
 
 
 def portable_listeners(admin_ready=False, existing=None):
-    # Old network.json may supply a local port, never consent to share.
-    local = {"port": load()["port"], "ip": ""}
-    path = settings.BASE_DIR / "LAN_Config.ini"
-    if not path.exists():
-        sockets, error = listeners(local, existing)
-        return sockets, error or "LAN off. Missing LAN_Config.ini beside SLA_RMS.exe. Check for a .txt extension."
-    parser = configparser.ConfigParser(interpolation=None)
-    try:
-        raw = path.read_bytes()
-        encoding = "utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
-        parser.read_string(raw.decode(encoding))
-        server = parser["Server"]
-        port = server.getint("Port", fallback=DEFAULT_PORT)
-        if port is None or not 1024 <= port <= 65535:
-            raise ValueError
-        local["port"] = port
-        mode = server["Mode"].lower()
-        if mode == "localhost":
-            return listeners(local, existing)
-        host = server.get("Host", "Auto")
-        auto = host.lower() == "auto"
-        if mode != "lan" or not (auto or valid_ip(host)):
-            raise ValueError
-        if not admin_ready:
-            warning = WAIT_ADMIN
-        else:
-            if auto:
-                try:
-                    addresses = private_addresses()
-                except OSError:
-                    addresses = []
-                if len(addresses) != 1:
-                    sockets, error = listeners(local, existing)
-                    hint = ", ".join(addresses) or "ipconfig"
-                    return sockets, error or f"LAN off. Set Host in LAN_Config.ini and restart. IPv4: {hint}"
-                host = addresses[0]
-            return listeners({"ip": host, "port": port}, existing)
-    except (OSError, ValueError, KeyError, configparser.Error):
-        warning = "LAN off. Check Mode, Host and Port in LAN_Config.ini."
-    sockets, error = listeners(local, existing)
-    return sockets, error or warning
+    config = load()
+    ip = ""
+    warning = WAIT_ADMIN
+    if admin_ready:
+        addresses = private_addresses()
+        wifi = wifi_addresses().intersection(addresses)
+        if config["ip"] in addresses:
+            ip = config["ip"]
+        elif len(wifi) == 1:
+            ip = next(iter(wifi))
+        elif len(addresses) == 1:
+            ip = addresses[0]
+        warning = ("Select the Host IPv4 in System Settings." if addresses else
+                   "Connect to Wi-Fi or Ethernet and restart the application.")
+    sockets, error = listeners({"port": config["port"], "ip": ip}, existing)
+    return sockets, error or ("" if ip else warning)
 
 
 def listeners(config, existing=None):

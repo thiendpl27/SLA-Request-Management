@@ -29,6 +29,26 @@ class LocalAccounts(TestCase):
             **kwargs,
         )
 
+    def test_returning_employee_and_logout(self):
+        from django.conf import settings
+        User.objects.create_user("admin", role="ADMIN")
+        User.objects.create_user("employee", password=self.pwd)
+        login = self.client.post("/login/", {"username": "employee", "password": self.pwd})
+        self.assertRedirects(login, "/")
+        cookie = login.cookies[settings.SESSION_COOKIE_NAME]
+        self.assertTrue(cookie["expires"])
+        reopened = Client(HTTP_HOST="localhost")
+        reopened.cookies[settings.SESSION_COOKIE_NAME] = cookie.value
+        self.assertTemplateUsed(reopened.get("/"), "dashboard.html")
+        for path in ("/login/", "/login/?mode=create", "/login/?next=/requests/"):
+            self.assertRedirects(reopened.get(path), "/")
+        self.assertRedirects(reopened.post("/logout/"), "/login/")
+        for client in (self.client, reopened):
+            page = client.get("/", follow=True)
+            self.assertRedirects(page, "/login/")
+            self.assertContains(page, "Sign In")
+            self.assertContains(page, "Create account")
+
     def test_first_and_next(self):
         self.assertContains(self.client.get("/login/"), "id_full_name")
         self.assertRedirects(self.create("001", "1"), "/")

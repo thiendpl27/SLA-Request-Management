@@ -15,6 +15,66 @@ from .test_rms import Setup, data, fan_photo
 
 
 class RequestSafety(Setup, TestCase):
+    def test_admin_excel_shortcut_only_opens_current_request(self):
+        for kind in ("PR", "MR"):
+            self.client.force_login(self.u)
+            args = {"image": fan_photo()} if kind == "PR" else {}
+            obj = self.add(kind, **args)
+            self.add(kind, **({"image": fan_photo()} if kind == "PR" else {}))
+            path = f"/requests/{obj.pk}/"
+            link = f'class="btn btn-light" href="/export/?kind={kind}&amp;id={obj.pk}"'
+            self.assertNotContains(self.client.get(path), link)
+            self.client.force_login(self.a)
+            html = self.client.get(path).content.decode()
+            self.assertLess(html.index(link), html.index("Mark as Complete"))
+            page = self.client.get(f"/export/?kind={kind}&id={obj.pk}")
+            self.assertEqual(list(page.context["items"]), list(obj.items.all()))
+            self.assertFalse(ExportBatch.objects.exists())
+        self.assertContains(self.client.get("/"), 'class="btn btn-light" href="/export/"')
+
+
+    def test_photo_warning_is_not_permanently_visible(self):
+        page = self.client.get("/new/PR/")
+        self.assertNotContains(page, "Required on submission")
+        self.assertContains(page, 'data-required="An equipment photo is required to submit."')
+
+    def test_compact_user_detail_and_admin_owner(self):
+        self.u.full_name = "Demo Owner"
+        self.u.save()
+        for kind in ("PR", "MR"):
+            self.client.force_login(self.u)
+            obj = self.add(kind, **({"image": fan_photo()} if kind == "PR" else {}))
+            path = f"/requests/{obj.pk}/"
+            page = self.client.get(path)
+            self.assertNotContains(page, "<p>Demo Owner</p>")
+            self.assertNotContains(page, " → ")
+            self.assertContains(page, obj.code)
+            self.client.force_login(self.a)
+            self.assertContains(self.client.get(path), "<p>Demo Owner</p>")
+
+    def test_user_filter_buttons(self):
+        for path in ("/requests/", "/catalog/PR/", "/catalog/MR/"):
+            page = self.client.get(path, {"q": "Fan"})
+            self.assertContains(page, '<button class="btn btn-light">Search</button>')
+            self.assertContains(page, '<a class="btn btn-light" href=".">Reset</a>')
+
+
+    def test_missing_fields_keep_request_open_and_allow_drafts(self):
+        for kind, required in [('PR', 'image'), ('MR', 'number')]:
+            url = f"/new/{kind}/"
+            payload = data(kind, purpose=" ", name="Training item")
+            page = self.client.post(url, payload)
+            self.assertContains(page, 'id="request-warning"')
+            self.assertContains(page, 'value="Training item"')
+            form = page.context["fs"].forms[0]
+            for field in ("purpose", required):
+                self.assertIn("data-required", form.fields[field].widget.attrs)
+            self.assertIn("purpose", form.errors)
+            self.assertFalse(Request.objects.filter(kind=kind).exists())
+            payload["action"] = "draft"
+            self.assertRedirects(self.client.post(url, payload), "/drafts/")
+            self.assertIsNone(Request.objects.get(kind=kind).serial)
+
     def test_drafts_in_menu_are_private_and_unnumbered(self):
         other = Request.objects.create(kind="MR", owner=self.b)
         pr = self.add("PR", action="draft")
@@ -222,56 +282,50 @@ class RequestSafety(Setup, TestCase):
             bind.assert_called_once_with("127.0.0.1", 2707)
 
 
-class Consolidation(Setup, TestCase):
+class SeparateExportRows(Setup, TestCase):
     def batch(self):
         requests = [self.add(quantity=str(q)) for q in (20, 30, 50)]
         self.client.force_login(self.a)
         return self.preview([r.pk for r in requests]), [r.items.get().pk for r in requests]
 
-    def merge(self, ticket, ids):
-        return self.client.post("/export/", dict(ticket=ticket, action="merge", selected=ids))
-
-    def test_partial_merge_export_and_trace(self):
+    def test_identical_materials_keep_separate_rows_and_sources(self):
         ticket, ids = self.batch()
-        page = self.merge(ticket, ids[:2])
-        self.assertEqual(len(page.context["data"]), 2)
-        self.assertFalse(ExportBatch.objects.exists())
-        ticket = page.context["ticket"]
         self.assertEqual(self.client.post("/export/", {"ticket": ticket}).status_code, 302)
         batch = ExportBatch.objects.get()
         rows = batch.rows.order_by("position")
-        self.assertEqual([row.quantity for row in rows], [50, 50])
-        self.assertEqual(set(rows[0].sources.values_list("item_id", flat=True)), set(ids[:2]))
-        self.assertEqual(list(Item.objects.order_by("pk").values_list("quantity", flat=True)), [20, 30, 50])
+        self.assertEqual([row.quantity for row in rows], [20, 30, 50])
+        self.assertEqual([row.sources.get().item_id for row in rows], ids)
         ws = load_workbook(self.root / "exported_files" / batch.path).active
-        self.assertEqual([ws["F3"].value, ws["F4"].value, ws["A4"].value], [50, 50, 2])
+        self.assertEqual([ws[f"F{i}"].value for i in range(3, 6)], [20, 30, 50])
         self.assertEqual(self.client.post("/export/", {"ticket": ticket}).status_code, 400)
 
-    def test_full_merge_undo_and_stale(self):
-        ticket, ids = self.batch()
-        merged = self.merge(ticket, ids).context
-        self.assertEqual(len(merged["data"]), 1)
-        self.assertEqual(merged["data"][0][1][-1], 100)
-        undone = self.client.post("/export/", dict(ticket=merged["ticket"], action="undo"))
-        self.assertEqual(len(undone.context["data"]), 3)
+    def test_stale_preview(self):
+        ticket, _ = self.batch()
         Request.objects.update(version=2)
-        self.assertEqual(self.client.post("/export/", dict(ticket=merged["ticket"])).status_code, 400)
+        self.assertEqual(self.client.post("/export/", dict(ticket=ticket)).status_code, 400)
         self.assertFalse(ExportBatch.objects.exists())
 
-    def test_invalid_selections(self):
+    def test_history_filter_buttons_share_style(self):
+        self.client.force_login(self.a)
+        page = self.client.get("/history/")
+        self.assertContains(page, 'class="btn btn-light"', count=3)
+
+    def test_removed_actions_cannot_export(self):
         ticket, ids = self.batch()
-        for invalid in ([ids[0]], [ids[0], ids[0]], [ids[0], 999999]):
-            self.assertTrue(self.merge(ticket, invalid).context["error"])
-        grouped = self.merge(ticket, ids[:2]).context
-        self.assertTrue(self.merge(grouped["ticket"], ids[1:]).context["error"])
+        for action in ("merge", "undo", "export"):
+            response = self.client.post("/export/", dict(ticket=ticket, action=action, selected=ids))
+            self.assertEqual(response.status_code, 400)
         self.assertFalse(ExportBatch.objects.exists())
 
-    def test_reject_different_units(self):
+    def test_purchase_destinations_preview_each_item(self):
         first = self.add("PR", image=fan_photo()).items.get()
         second = self.add("PR", origin=first.equipment_id, unit="kg").items.get()
-        create_demo("PR")
         self.client.force_login(self.a)
-        ticket = self.preview([first.request_id, second.request_id])
-        page = self.merge(ticket, [first.pk, second.pk])
-        self.assertContains(page, "Different units or specifications")
-        self.assertEqual(len(page.context["data"]), 2)
+        for kind in ("PR", "MRO"):
+            create_demo(kind)
+            page = self.client.post("/export/", {f"route_{i.pk}": kind for i in (first, second)})
+            self.assertEqual(len(page.context["data"]), 2)
+            self.assertNotContains(page, 'name="selected"')
+            self.assertNotContains(page, 'value="merge"')
+            self.assertNotContains(page, 'value="undo"')
+            self.assertContains(page, 'value="export"')

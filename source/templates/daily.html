@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% block content %}
 <section><form class="tools" onchange="this.submit()">
 <div>{{ form.kind.label_tag }}{{ form.kind }}</div>
-<noscript><button class="btn btn-primary">{{ 'Search'|tr }}</button></noscript>
+<noscript><button class="btn btn-light">{{ 'Search'|tr }}</button></noscript>
 </form></section>
 <section><form method="post" id="export">{% csrf_token %}
 {% if kind == 'PR' %}

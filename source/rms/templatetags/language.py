@@ -12,7 +12,7 @@ def app_version():
 
 
 # English source text | Vietnamese | Simplified Chinese
-MESSAGES = """New admin comment|Nhận xét mới từ Admin|新的管理员评论
+MESSAGES = """New comment or rejection|Có nhận xét mới hoặc đơn bị từ chối|新评论或申请被拒绝
 Admin comments|Nhận xét của Admin|管理员评论
 Send comment|Gửi nhận xét|发送评论
 Comment sent|Đã gửi nhận xét|评论已发送
@@ -20,20 +20,16 @@ Enter a comment of up to 2,000 characters.|Nhập nhận xét tối đa 2.000 k�
 Only the requester can edit this request.|Chỉ người tạo đơn mới có thể chỉnh sửa đơn này.|仅申请人可以修改此申请。
 This request is read-only.|Đơn này chỉ được xem.|该申请为只读。
 Select pending requests for one Excel file.|Chọn các đơn đang chờ để xuất chung một file Excel.|选择待处理的申请并导出到一个 Excel 文件。
-Undo last merge|Hoàn tác lần gộp cuối|撤销上次合并
-Merge or clear the selection before exporting.|Gộp hoặc bỏ chọn các dòng trước khi xuất.|请先合并或取消选择再导出。
-Select matching rows to sum quantities, or leave them separate.|Chọn các dòng giống nhau để cộng số lượng hoặc để riêng từng dòng.|选择相同的行合计数量，或保留各行。
 Invalid selection|Lựa chọn không hợp lệ|选择无效
 Unencrypted HTTP. Use test data only.|HTTP chưa mã hóa. Chỉ dùng dữ liệu thử.|HTTP 未加密。请仅使用测试数据。
 Choose Purchasing or MRO for each item to export. Leave other items blank.|Chọn Purchasing hoặc MRO cho từng sản phẩm cần xuất. Để trống các sản phẩm khác.|为每个要导出的物品选择 Purchasing 或 MRO。其他物品留空。
-Select rows from one destination.|Chỉ chọn các dòng cùng nơi nhận.|请选择相同目的地的行。
 My drafts|Bản nháp của tôi|我的草稿
 Submitted|Ngày gửi|提交日期
 Previous|Trang trước|上一页
 Next|Trang sau|下一页
 Cancel|Quay lại|返回
 Complete without export|Hoàn tất không xuất Excel|不导出并完成
-This request has no Excel export. Completing it will remove it from Daily Export.|Đơn chưa xuất Excel. Nếu hoàn tất, đơn sẽ không còn trong danh sách xuất.|此申请尚未导出。完成后将无法再通过每日导出生成文件。
+This request has no Excel export. Completing it will remove it from Excel Export.|Đơn chưa xuất Excel. Nếu hoàn tất, đơn sẽ không còn trong danh sách xuất.|此申请尚未导出。完成后将无法再通过Excel 导出生成文件。
 Inactive material. Contact an administrator.|Vật liệu đã ngừng dùng. Liên hệ quản trị viên.|物料已停用，请联系管理员。
 Equipment changed. Select it again or upload a new photo.|Đã đổi thiết bị. Hãy chọn lại thiết bị hoặc tải ảnh mới.|设备已更改，请重新选择或上传新图片。
 Draft changed. Review the latest version before deleting.|Bản nháp đã thay đổi. Hãy xem lại trước khi xóa.|草稿已更改，请查看最新版本后再删除。
@@ -65,7 +61,7 @@ Purchase Request|Yêu cầu mua thiết bị|设备采购申请
 Material Request|Yêu cầu lĩnh liệu|领料申请
 All Requests|Tất cả yêu cầu|全部申请
 My Requests|Yêu cầu của tôi|我的申请
-Daily Export|Xuất Excel hằng ngày|每日导出
+Excel Export|Xuất Excel|Excel 导出
 Export History|Lịch sử xuất|导出记录
 No.|STT|序号
 File name|Tên file|文件名
@@ -106,10 +102,12 @@ Reject this purchase request?|Từ chối đơn mua hàng này?|确认拒绝此�
 Delete|Xóa|删除
 Remove this equipment from the catalog?|Xóa thiết bị này khỏi danh mục?|从目录中删除此设备？
 Equipment removed|Đã xóa thiết bị khỏi danh mục|设备已从目录中删除
+Enter a nonnegative stock quantity with up to three decimal places.|Nhập tồn kho từ 0 trở lên, tối đa 3 chữ số thập phân.|请输入非负库存数量，最多保留三位小数。
+Record changed. Check the latest stock before saving again.|Dữ liệu đã thay đổi. Kiểm tra tồn kho mới nhất trước khi lưu lại.|记录已更改，请核对最新库存后再保存。
 Current Stock|Tồn kho hiện tại|当前库存
 Partially Exported|Đã xuất một phần|部分已导出
 Complete anyway|Vẫn hoàn tất|仍然完成
-Some items have not been exported. Completing this request removes them from Daily Export.|Một số mặt hàng chưa được xuất. Nếu hoàn tất đơn, các mặt hàng này sẽ rời Daily Export.|部分物品尚未导出。完成申请后这些物品将从每日导出中移除。
+Some items have not been exported. Completing this request removes them from Excel Export.|Một số mặt hàng chưa được xuất. Nếu hoàn tất đơn, các mặt hàng này sẽ rời danh sách Xuất Excel.|部分物品尚未导出。完成申请后这些物品将从Excel 导出中移除。
 Not Exported|Chưa xuất|未导出
 Exported|Đã xuất|已导出
 Exported Today|Đã xuất hôm nay|今日已导出
@@ -167,8 +165,6 @@ Submit Request|Gửi yêu cầu|提交申请
 All pending requests|Tất cả đơn chờ xử lý|全部待处理申请
 Select pending requests for one Excel file. Each item keeps its own row.|Chọn các đơn chờ xử lý để xuất chung một tệp Excel. Mỗi mặt hàng giữ một dòng riêng.|选择待处理申请，导出到同一个 Excel 文件。每项物品单独占一行。
 Today|Hôm nay|今天
-Merge Selected|Gộp dòng đã chọn|合并所选项
-Unmerge|Bỏ gộp|取消合并
 ⚠ Possible duplicates|⚠ Có thể trùng|⚠ 可能重复
 Group|Nhóm|分组
 Quantity|Số lượng|数量
@@ -208,7 +204,7 @@ Similar equipment found. Check the catalog.|Có thiết bị tương tự. Hãy 
 ID, name, number, model|Mã, tên, mã liệu, model|编号、名称、物料编号或型号
 Search Equipment Database|Tìm trong danh mục thiết bị|搜索设备库
 Enter item name|Nhập tên thiết bị|输入品名
-SLA Request Management System|Hệ thống quản lý yêu cầu SLA|SLA 申请管理系统
+SLA Purchase Request Management System|Hệ thống quản lý yêu cầu mua hàng SLA|SLA 采购申请管理系统
 ADMIN|Quản trị viên|管理员
 USER|Nhân viên|员工
 Admin|Quản trị viên|管理员
@@ -230,6 +226,7 @@ Mapping JSON|Ánh xạ JSON|JSON 映射
 Version|Phiên bản|版本
 Use a reviewed file in excel_templates/.|Dùng tệp đã kiểm tra trong excel_templates/.|请使用 excel_templates/ 中已审核的文件。
 Keep at least one active admin.|Phải giữ ít nhất một quản trị viên đang hoạt động.|请保留至少一个有效的管理员账号。
+Complete the highlighted fields before continuing.|Vui lòng điền đủ các ô được đánh dấu để tiếp tục.|请填写标出的字段后再继续。
 Required|Bắt buộc|必填
 Quantity must be positive.|Số lượng phải lớn hơn 0.|数量必须大于零。
 Equipment already exists|Thiết bị đã tồn tại|设备已存在
@@ -240,8 +237,6 @@ Use JPEG or PNG up to 5 MB and 12 MP.|Dùng ảnh JPEG hoặc PNG tối đa 5 MB
 New material|Vật tư mới|新物料
 Similar equipment found. Check the catalog.|Có thiết bị tương tự. Hãy kiểm tra danh mục.|发现类似设备，请核对设备库。
 Lookup unavailable|Không thể tra cứu|暂时无法查询
-Select at least two ungrouped items|Chọn ít nhất hai mặt hàng chưa gộp|请至少选择两项未合并的物品
-Different units or specifications|Khác đơn vị hoặc thông số|单位或规格不同
 Delete draft?|Xóa bản nháp?|删除草稿？
 Show or hide password|Hiện hoặc ẩn mật khẩu|显示或隐藏密码
 Appearance|Giao diện|外观

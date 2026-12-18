@@ -9,6 +9,11 @@ from .test_rms import Setup, fan_photo
 
 
 class Routing(Setup, TestCase):
+    def test_excel_export_label(self):
+        for path in ("/", "/export/"):
+            page = self.client.get(path)
+            self.assertContains(page, "Excel Export", count=2 if path == "/" else 3)
+
     def setUp(self):
         super().setUp()
         create_demo("PR")
@@ -30,7 +35,7 @@ class Routing(Setup, TestCase):
         self.assertContains(page, "MRO")
         ticket = page.context["ticket"]
         merge = self.post(ticket=ticket, action="merge", selected=[self.a1.pk, self.a2.pk])
-        self.assertTrue(merge.context["error"])
+        self.assertEqual(merge.status_code, 400)
         self.assertEqual(self.post(ticket=ticket).status_code, 302)
         self.req.refresh_from_db()
         self.assertEqual(self.req.status, "IN_PROGRESS")

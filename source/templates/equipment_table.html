@@ -8,7 +8,7 @@
         <th scope="col">{{ 'Brand'|tr }}</th>
         <th scope="col">{{ 'Model'|tr }}</th>
         <th scope="col">{{ 'Image'|tr }}</th>
-        <th scope="col">{{ 'Current Stock'|tr }}</th>
+        <th scope="col" class="text-center">{{ 'Current Stock'|tr }}</th>
         <th scope="col">{{ 'Unit'|tr }}</th>
         <th scope="col">{{ 'Created by'|tr }}</th>
         <th scope="col">{{ 'Status'|tr }}</th>
@@ -38,8 +38,8 @@
           {% if user.admin %}<a href="{{ x.pk }}/">{{ 'Edit'|tr }}</a>{% endif %}
           {% if x.active %}<a href="/new/PR/?item={{ x.pk }}">{{ 'Use'|tr }}</a>{% endif %}
           {% if user.admin %}
-          <form class="d-inline ms-2" method="post" action="{{ x.pk }}/delete/" onsubmit="return confirm('{{ 'Remove this equipment from the catalog?'|tr|escapejs }} EQ-{{ x.pk }} · {{ x.name|escapejs }}')">
-            {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">{{ 'Delete'|tr }}</button>
+          <form class="d-inline" method="post" action="{{ x.pk }}/delete/" onsubmit="return confirm('{{ 'Remove this equipment from the catalog?'|tr|escapejs }} EQ-{{ x.pk }} · {{ x.name|escapejs }}')">
+            {% csrf_token %}<button class="catalog-action" type="submit">{{ 'Delete'|tr }}</button>
           </form>
           {% endif %}
         </td>

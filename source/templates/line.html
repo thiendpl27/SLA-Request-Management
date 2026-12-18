@@ -18,7 +18,6 @@
         {% if obj.kind == 'PR' %}
           <div class="field-notes">
             {% if field.name == 'image' %}
-              <small class="text-danger">* {{ 'Required on submission'|tr }}</small>
               <img class="photo" alt="{{ 'Reference Image'|tr }}" {% if f.photo %}src="{{ f.photo }}"{% else %}hidden{% endif %}>
             {% endif %}
             {{ field.errors }}

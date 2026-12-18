@@ -9,6 +9,7 @@ from rms import requests as req
 from rms import views as v
 
 urlpatterns = [
+    path("settings/network/", template_admin.save_network),
     path("", v.dashboard),
     path("login/", v.Login.as_view(), name="login"),
     path("logout/", LogoutView.as_view()),
@@ -19,6 +20,7 @@ urlpatterns = [
 urlpatterns += [
     path("catalog/PR/<int:pk>/delete/", c.delete_equipment),
     path("catalog/MR/<int:pk>/status/", c.material_status),
+    path("catalog/<kind>/<int:pk>/stock/", c.update_stock),
     path("catalog/<kind>/", c.catalog),
     path("catalog/<kind>/add/", c.manage),
     path("catalog/<kind>/<int:pk>/", c.manage),

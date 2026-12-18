@@ -7,6 +7,12 @@ from rms.models import Request, User
 
 
 class DashboardTests(TestCase):
+    def test_application_name(self):
+        title = "SLA Purchase Request Management System"
+        self.assertContains(self.client.get("/login/"), title)
+        self.client.force_login(User.objects.create_user("employee01"))
+        self.assertContains(self.client.get("/"), title)
+
     def test_draft_filter_only_in_my_requests(self):
         self.client.force_login(User.objects.create_user("admin01", role="ADMIN"))
         page = self.client.get("/requests/")

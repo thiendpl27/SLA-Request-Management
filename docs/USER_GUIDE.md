@@ -39,3 +39,7 @@ Start with today's requests or choose **All time**. Use a complete code such as 
 | Completed or Rejected | View the final decision. Both purchase and material requests can be rejected. |
 
 Submitted requests cannot be cancelled or deleted. Contact an administrator if a locked request needs attention.
+
+## Stock and notifications
+
+Select the pencil beside Current Stock on an active catalog entry. Enter the physical count and choose Save. Recheck the latest count if another person has updated the entry. A red dot by My Requests indicates a new comment or rejection. Open the marked request to clear it.

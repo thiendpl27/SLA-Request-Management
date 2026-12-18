@@ -111,6 +111,7 @@ def master_form(kind, model):
         labels=LABELS | {"model": "Product Model", "image": "Image"} if kind == "MR" else LABELS,
         widgets={
             "image": forms.FileInput(attrs={"accept": "image/jpeg,image/png"}),
+            "stock": forms.TextInput(attrs={"inputmode": "decimal", "pattern": r"[0-9]+([.,][0-9]{1,3})?"}),
             "specification": forms.Textarea(attrs={"rows": 3}),
         },
     )
@@ -129,6 +130,13 @@ class Line(PhotoForm):
         localized(self)
         for field in self.fields.values():
             field.required = False
+        self.submit_fields = ["name", "specification", "quantity", "purpose"] + (
+            ["category", "unit"] if kind == "PR" else ["number", "model"]
+        )
+        for key in self.submit_fields:
+            self.fields[key].widget.attrs["data-required"] = tr("Required")
+        if kind == "PR":
+            self.fields["image"].widget.attrs["data-required"] = tr("An equipment photo is required to submit.")
         self.fields["quantity"].min_value = 0
         for k in ["model", "brand"]:
             if k in self.fields:
@@ -137,10 +145,7 @@ class Line(PhotoForm):
     def clean(self):
         d = super().clean()
         if not self.draft:
-            required = ["name", "specification", "quantity", "purpose"] + (
-                ["category", "unit"] if self.kind == "PR" else ["number", "model"]
-            )
-            for key in required:
+            for key in self.submit_fields:
                 if not d.get(key):
                     self.add_error(key, tr("Required"))
         if d.get("quantity") is not None and d["quantity"] <= 0:

@@ -1,6 +1,6 @@
 ![SLA RMS — Purchase requests, material requisitions and Excel export](docs/assets/banner.svg)
 
-# SLA RMS v2.0
+# SLA Purchase Request Management System (SLA RMS) v2.0
 
 Create purchase and material requests, reuse catalog data and track each request through completion. Administrators can review requests and export selected items to Excel.
 
@@ -22,7 +22,9 @@ Create purchase and material requests, reuse catalog data and track each request
 
 ## LAN access
 
-Open `LAN_Config.ini` beside the EXE and change `Mode = Localhost` to `Mode = LAN`. Run the app. After the first local Admin is created, LAN starts automatically. Copy **SHARE THIS LINK** from the server terminal. If several adapters are detected, [choose the Host IPv4](docs/DEPLOYMENT_GUIDE.md#network-boundary). Keep the Host awake. Use test data only on a trusted network because HTTP is unencrypted.
+Windows starts LAN sharing automatically once an active Admin exists. Copy **SHARE THIS LINK** from the terminal or **System Settings**. A local Admin can select the Host IPv4 and port there. Restart after changes. [Network setup](docs/DEPLOYMENT_GUIDE.md#network-boundary)
+
+Use fictional data on a trusted test network. HTTP is unencrypted.
 
 ## Workspaces
 
@@ -30,7 +32,7 @@ Open `LAN_Config.ini` beside the EXE and change `Mode = Localhost` to `Mode = LA
 |---|---|
 | [Employee](docs/USER_GUIDE.md) | Search equipment, request materials, save drafts and track status. |
 | [Administrator](docs/ADMIN_GUIDE.md) | Manage accounts and catalogs, process requests and retrieve exports. |
-| [Excel](docs/EXCEL_TEMPLATE_MAPPING.md) | Configure templates and optionally combine matching rows without changing original requests. |
+| [Excel](docs/EXCEL_TEMPLATE_MAPPING.md) | Configure templates and export each item on a separate row. |
 
 <details>
 <summary>View the dashboard</summary>

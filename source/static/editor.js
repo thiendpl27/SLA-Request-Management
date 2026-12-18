@@ -22,7 +22,7 @@ function bind(line){
  }
  if(deleted.checked)remove()
  if(kind==='MR'&&field('number').value)line.dataset.filled='1'
- one('.remove',line).onclick=remove
+ one('.remove',line).onclick=()=>{remove();refreshWarnings()}
  let timer, serial=0
  function clearPhoto(){
   field('image').value=''
@@ -39,6 +39,7 @@ function bind(line){
    field('image').value=''
   }
   results.textContent=''
+  refreshWarnings()
  }
  function search(input,check=false){
   const version=++serial
@@ -104,9 +105,63 @@ one('#add').onclick=()=>{
  one('#lines').insertAdjacentHTML('beforeend',one('template').innerHTML.replaceAll('__prefix__',count.value++))
  bind(one('#lines').lastElementChild)
  numberLines()
+ refreshWarnings()
  one('#lines').lastElementChild.scrollIntoView()
 }
+const warning=one('#request-warning')
+function validateLines(focus=false){
+ const lines=active()
+ let first=null
+ for(const line of lines){
+  for(const field of all('[data-required]',line)){
+   const empty=field.type==='file'
+    ? !field.files.length && one('.photo',line).hidden
+    : !field.value.trim()
+   let message=empty ? field.dataset.required : ''
+   if(!empty && field.name.endsWith('-quantity') && !(Number(field.value)>0)){
+    message=warning.dataset.positive
+   }
+   const id=field.id+'-warning'
+   let hint=document.getElementById(id)
+   if(message){
+    if(!hint){
+     hint=document.createElement('small')
+     hint.id=id
+     hint.className='error'
+     const notes=one('.field-notes',field.parentElement)
+     if(notes)notes.append(hint)
+     else field.after(hint)
+    }
+    hint.textContent=message
+    field.classList.add('is-invalid')
+    field.setAttribute('aria-invalid','true')
+    field.setAttribute('aria-errormessage',id)
+    first ||= field
+   }else if(hint){
+    hint.remove()
+    field.classList.remove('is-invalid')
+    field.removeAttribute('aria-invalid')
+    field.removeAttribute('aria-errormessage')
+   }
+  }
+ }
+ warning.hidden=!!lines.length && !first
+ if(!warning.hidden)warning.textContent=lines.length ? warning.dataset.missing : warning.dataset.empty
+ if(!warning.hidden && focus){
+  one('dialog',editor).close()
+  const target=first || one('#add')
+  target.focus({preventScroll:true})
+  target.scrollIntoView({block:'center'})
+ }
+ return warning.hidden
+}
+function refreshWarnings(){
+ if(!warning.hidden)validateLines()
+}
+editor.addEventListener('input',refreshWarnings)
+editor.addEventListener('change',refreshWarnings)
 one('#review').onclick=()=>{
+ if(!validateLines(true))return
  const summary=one('#summary')
  summary.replaceChildren()
  const table=document.createElement('table')
@@ -135,6 +190,7 @@ one('#review').onclick=()=>{
  one('dialog').showModal()
 }
 editor.onsubmit=e=>{
- if(!e.submitter?.name||editor.dataset.busy)e.preventDefault()
+ if(!e.submitter?.name || editor.dataset.busy ||
+    (e.submitter.value==='submit' && !validateLines(true)))e.preventDefault()
  else editor.dataset.busy='1'
 }

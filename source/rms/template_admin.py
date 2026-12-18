@@ -21,6 +21,10 @@ from openpyxl.styles.numbers import is_date_format
 from .excel import folder, inspect_file, validate
 from .models import ExcelTemplate, EXPORT_KINDS
 from .permissions import admin_only, audit
+from . import network
+from django.contrib import messages
+from django.views.decorators.http import require_POST
+from django.core.exceptions import PermissionDenied
 from .purchase import PURCHASE_FIELDS
 from .templatetags.language import TRANSLATIONS, tr
 
@@ -189,10 +193,39 @@ def wizard(r, ctx):
     return redirect("/settings/")
 
 
+def local_host(r):
+    return (getattr(settings, "PORTABLE_NETWORK", None)
+            and r.META.get("REMOTE_ADDR") in ("127.0.0.1", "::1")
+            and r.get_host().split(":")[0].lower() in ("localhost", "127.0.0.1"))
+
+
+@admin_only
+@require_POST
+def save_network(r):
+    if not local_host(r):
+        raise PermissionDenied
+    ip = r.POST.get("ip", "").strip()
+    port = r.POST.get("port", "")
+    if (ip and ip not in network.private_addresses()) or not re.fullmatch(
+            r"[0-9]{4,5}", port) or not 1024 <= int(port) <= 65535:
+        messages.error(r, "Select a detected IPv4 address and a port from 1024 to 65535.")
+    else:
+        try:
+            network.save(ip, int(port))
+        except OSError:
+            messages.error(r, "Cannot save LAN settings. Check folder permissions.")
+        else:
+            messages.success(r, "Saved. Restart SLA_RMS.exe to apply network changes.")
+    return redirect("/settings/")
+
+
 @admin_only
 def setup(r):
     ctx = dict(title="System Settings", network=getattr(settings, "PORTABLE_NETWORK", None),
                templates=[(kind, name, current(kind)) for kind, name in EXPORT_KINDS.items()])
+    if local_host(r):
+        addresses = network.private_addresses()
+        ctx.update(host_settings=network.load(), addresses=addresses, wifi=network.wifi_addresses())
     if r.method == "POST":
         try:
             response = wizard(r, ctx)

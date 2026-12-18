@@ -86,7 +86,7 @@ def main():
 
 def config_revision():
     try:
-        return (ROOT / "LAN_Config.ini").read_bytes()
+        return (ROOT / "data" / "network.json").read_bytes()
     except OSError:
         return None
 
@@ -131,13 +131,13 @@ def serve(application, sockets, warning, revision):
             listen(sockets[1])
             shared = f"http://{ip}:{port}/"
         settings.PORTABLE_NETWORK = dict(local=url, shared=shared, warning=warning)
-        report = [f"Host PC only: {url}", f"Config: {ROOT / 'LAN_Config.ini'}",
+        report = [f"Host PC only: {url}", "Network settings: System Settings",
                   "Wi-Fi IPv4 at startup: " + os.getenv("RMS_WIFI_IPV4", "not detected")]
         if shared:
             report += ["LAN: ONLINE (listening)", f"SHARE THIS LINK: {shared}",
                        "HTTP - Test data only. Verify access on another device."]
         else:
-            report += ["LAN: OFFLINE", warning or "Localhost only. Set Mode = LAN to share."]
+            report += ["LAN: OFFLINE", warning or "Check System Settings."]
         report.append("Keep this window open. Press Ctrl+C or close it to stop ALL connections.")
         status("\n".join(report))
 
@@ -158,7 +158,7 @@ def serve(application, sockets, warning, revision):
                 reopen = OPEN.exists()
                 OPEN.unlink(missing_ok=True)
                 if reopen and (config_revision() != revision or warning):
-                    status("Reloading LAN_Config.ini")
+                    status("Applying LAN settings")
                     return True
                 first = False
                 try:

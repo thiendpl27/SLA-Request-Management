@@ -7,6 +7,10 @@
 <form id="editor" data-index="{{ 'Item No.'|tr }}" data-error="{{ 'Lookup unavailable'|tr }}" data-similar="{{ 'Similar equipment found. Check the catalog.'|tr }}" data-inactive="{{ 'Inactive material. Contact an administrator.'|tr }}" data-changed="{{ 'Equipment changed. Select it again or upload a new photo.'|tr }}" data-new="{{ 'New material'|tr }}" method="post" enctype="multipart/form-data" data-kind="{{ obj.kind }}" novalidate>
 {% csrf_token %}<input type="hidden" name="token" value="{{ obj.token }}"><input type="hidden" name="version" value="{{ obj.version }}">
 {{ fs.management_form }}{{ fs.non_form_errors }}
+<div id="request-warning" role="alert" class="alert alert-warning" hidden
+     data-empty="{{ 'Add at least one item.'|tr }}"
+     data-positive="{{ 'Quantity must be positive.'|tr }}"
+     data-missing="{{ 'Complete the highlighted fields before continuing.'|tr }}"></div>
 <div id="lines">{% for f in fs %}{% include 'line.html' %}{% endfor %}</div>
 <template>{% include 'line.html' with f=fs.empty_form %}</template>
 <div class="tools"><button type="button" class="btn btn-light me-auto" id="add"><i class="bi bi-plus"></i> {% if obj.kind == 'PR' %}{{ 'Add New Equipment'|tr }}{% else %}{{ 'Add Material'|tr }}{% endif %}</button>

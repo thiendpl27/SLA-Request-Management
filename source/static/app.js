@@ -30,3 +30,9 @@ if(unreadDot){
  document.addEventListener('visibilitychange',refreshComments)
  setInterval(refreshComments,30000)
 }
+
+for (const stock of all('input[name="stock"]')) {
+  stock.addEventListener('input', () => {
+    if (stock.value.includes(',')) stock.value = stock.value.replace(',', '.')
+  })
+}

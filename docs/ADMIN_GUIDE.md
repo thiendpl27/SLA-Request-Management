@@ -4,15 +4,15 @@
 
 ## Review requests
 
-**New Request** counts pending work across dates. Open **All Requests** and filter by request code, employee, team, type, state or creation date. Other employees' drafts remain private. Use **My drafts** for your own unfinished work.
+**New Request** counts pending work across dates. Open **All Requests** and filter by request code, employee, team, type or state. Other employees' drafts remain private. Use **My drafts** for your own unfinished work.
 
 PR and MR have independent sequences shared across employees. Only successful submissions receive a number, in server transaction order. Upgrading from the previous numbered-draft build removes draft numbers and preserves submitted codes. Gaps below existing codes remain.
 
-Open a row to review the specifications, image, quantity and purpose. Viewing alone leaves the state unchanged.
+Open a row to review the specifications, image, quantity and purpose. Viewing alone leaves the state unchanged. Use Excel Export beside Mark as Complete to review this request’s eligible items.
 
 | Decision | Action | Result |
 |---|---|---|
-| Send to purchasing or materials staff | Export pending requests of one type in **Daily Export**. | In Progress. Employees can no longer edit the request. |
+| Send to purchasing or materials staff | Export pending requests of one type in **Excel Export**. | In Progress. Employees can no longer edit the request. |
 | Finish the work | Choose **Mark as Complete**. Confirm separately if no workbook exists. | Completed. The request leaves the export queue. |
 | Decline a purchase or material request | Choose **Reject** and confirm while Pending or In Progress. | Rejected. Previous exports remain intact. |
 

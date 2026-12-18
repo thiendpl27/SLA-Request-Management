@@ -21,12 +21,17 @@ class NetworkTests(TestCase):
         self.url = "/settings/network/"
         self.data = {"ip": "192.168.1.25", "port": "8899", "approved": "on"}
 
-    def test_network_settings_removed(self):
-        page = self.client.get("/settings/")
-        self.assertNotContains(page, "Host and LAN")
-        self.assertNotContains(page, "id_port")
-        self.assertEqual(self.client.post(self.url, self.data).status_code, 404)
-        self.assertEqual(load(), {"ip": "", "port": 2707})
+    @patch("rms.network.private_addresses", return_value=["192.168.1.25"])
+    def test_host_settings(self, _):
+        self.assertContains(self.client.get("/settings/"), 'name="port"')
+        self.assertRedirects(self.client.post(self.url, self.data), "/settings/")
+        self.assertEqual(load(), {"ip": "192.168.1.25", "port": 8899})
+        for bad in ({"port": "80"}, {"ip": "10.0.0.7"}, {"ip": "0.0.0.0"}):
+            self.client.post(self.url, self.data | bad)
+            self.assertEqual(load(), {"ip": "192.168.1.25", "port": 8899})
+        self.assertEqual(self.client.post(self.url, self.data, REMOTE_ADDR="192.168.1.4").status_code, 403)
+        self.client.force_login(User.objects.create_user("employee"))
+        self.assertEqual(self.client.post(self.url, self.data).status_code, 403)
 
     def test_existing_network_kept(self):
         from rms.network import config_file
@@ -54,65 +59,9 @@ class NetworkTests(TestCase):
             self.assertEqual(bool(warning), len(expected) == 1)
 
     @patch("rms.network.bind")
-    def test_explicit_lan(self, bind):
-        from django.conf import settings
-        from rms.network import portable_listeners
-        path = settings.BASE_DIR / "LAN_Config.ini"
-        for ip, ready in [("0.0.0.0", True), ("8.8.8.8", True), ("192.168.1.25", False)]:
-            path.write_text(f"[Server]\nMode=LAN\nHost={ip}\nPort=2707")
-            sockets, warning = portable_listeners(ready)
-            self.assertTrue(warning)
-            self.assertEqual(len(sockets), 1)
-            bind.assert_called_once_with("127.0.0.1", 2707)
-            bind.reset_mock()
-        sockets, warning = portable_listeners(True)
-        self.assertFalse(warning)
-        self.assertEqual(len(sockets), 2)
-        bind.assert_called_with("192.168.1.25", 2707)
-        path.write_text("[Server]\nMode=Localhost\nHost=192.168.1.25\nPort=2707")
-        self.assertEqual(len(portable_listeners(True)[0]), 1)
-
-    @patch("rms.network.bind")
-    @patch("rms.network.socket.getaddrinfo")
-    def test_auto_requires_one_private_address(self, lookup, bind):
-        from django.conf import settings
-        from rms.network import portable_listeners
-        path = settings.BASE_DIR / "LAN_Config.ini"
-        path.write_text("[Server]\nMode=LAN\nHost=Auto\nPort=2707", encoding="utf-8-sig")
-        lookup.return_value = [(0, 0, 0, "", (ip, 0)) for ip in
-                               ("127.0.0.1", "8.8.8.8", "192.168.1.5", "192.168.1.5")]
-        sockets, warning = portable_listeners(True)
-        self.assertEqual(len(sockets), 2)
-        self.assertFalse(warning)
-        bind.assert_called_with("192.168.1.5", 2707)
-        for entries in (lookup.return_value + [(0, 0, 0, "", ("10.0.0.1", 0))], []):
-            lookup.return_value = entries
-            bind.reset_mock()
-            sockets, warning = portable_listeners(True)
-            self.assertIn("LAN_Config.ini", warning)
-            bind.assert_called_once_with("127.0.0.1", 2707)
-
-    @patch("rms.network.bind")
-    def test_windows_config_formats_and_retry(self, bind):
-        from django.conf import settings
-        from rms.network import portable_listeners
-        path = settings.BASE_DIR / "LAN_Config.ini"
-        for enc in ("utf-8-sig", "utf-16"):
-            path.write_text("[Server]\nMode=LAN\nHost=10.20.30.40", encoding=enc)
-            self.assertTrue(portable_listeners(False)[1])
-            sockets, warning = portable_listeners(True)
-            self.assertFalse(warning)
-            self.assertEqual(len(sockets), 2)
-            bind.assert_called_with("10.20.30.40", 2707)
-        path.rename(path.with_suffix(".ini.txt"))
-        self.assertIn("Missing", portable_listeners(True)[1])
-
-    @patch("rms.network.bind")
-    def test_admin_activation_keeps_local_listener(self, bind):
-        from django.conf import settings
+    @patch("rms.network.private_addresses", return_value=["192.168.1.25"])
+    def test_first_admin_enables_lan(self, addresses, bind):
         from rms.network import WAIT_ADMIN, portable_listeners
-        path = settings.BASE_DIR / "LAN_Config.ini"
-        path.write_text("[Server]\nMode=LAN\nHost=192.168.1.25\nPort=2707")
         local, warning = portable_listeners(False)
         self.assertEqual(warning, WAIT_ADMIN)
         bind.reset_mock()
@@ -121,3 +70,30 @@ class NetworkTests(TestCase):
         self.assertEqual(len(sockets), 2)
         self.assertFalse(warning)
         bind.assert_called_once_with("192.168.1.25", 2707)
+
+    @patch("rms.network.bind")
+    @patch("rms.network.wifi_addresses", return_value=set())
+    @patch("rms.network.private_addresses")
+    def test_adapters_and_host_change(self, addresses, wifi, bind):
+        from rms.network import portable_listeners, save
+        for ips in ([], ["10.0.0.1", "192.168.1.25"]):
+            addresses.return_value = ips
+            sockets, warning = portable_listeners(True)
+            self.assertEqual(len(sockets), 1)
+            self.assertTrue(warning)
+        wifi.return_value = {"192.168.1.25"}
+        portable_listeners(True)
+        bind.assert_called_with("192.168.1.25", 2707)
+        save("10.0.0.1", 8899)
+        portable_listeners(True)
+        bind.assert_called_with("10.0.0.1", 8899)
+        addresses.return_value = ["192.168.1.77"]
+        portable_listeners(True)
+        bind.assert_called_with("192.168.1.77", 8899)
+
+    @patch("rms.network.socket.getaddrinfo")
+    @patch("rms.network.wifi_addresses", return_value=set())
+    def test_only_private_ipv4(self, wifi, lookup):
+        from rms.network import private_addresses
+        lookup.return_value = [((ip, 0),) for ip in ["127.0.0.1","8.8.8.8","192.168.1.5"]]
+        self.assertEqual(private_addresses(), ["192.168.1.5"])

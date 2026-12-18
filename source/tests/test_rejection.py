@@ -16,6 +16,24 @@ class RejectionTests(TestCase):
     def post(self, action="reject", version=1):
         return self.client.post(self.url + "state/", dict(action=action, version=version))
 
+    def test_unread_rejections_are_private_and_acknowledged_individually(self):
+        path = "/requests/unread/"
+        other = Request.objects.create(owner=self.owner, kind=self.kind, status="PENDING")
+        self.assertRedirects(self.post(), self.url)
+        self.assertEqual(self.client.post(f"/requests/{other.pk}/state/",
+                                         {"action": "reject", "version": 1}).status_code, 302)
+        self.assertFalse(self.obj.comments.exists())
+        self.assertEqual(self.client.get(path).json(), [])
+        self.client.force_login(User.objects.create_user("unrelated"))
+        self.assertEqual(self.client.get(path).json(), [])
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get("/requests/"), f'data-unread-id="{self.obj.pk}"')
+        self.assertCountEqual(self.client.get(path).json(), [self.obj.pk, other.pk])
+        self.client.get(self.url)
+        self.assertEqual(self.client.get(path).json(), [other.pk])
+        self.client.get(f"/requests/{other.pk}/")
+        self.assertEqual(self.client.get(path).json(), [])
+
     def test_reject_pending(self):
         self.assertContains(self.client.get(self.url), 'value="reject"')
         self.assertEqual(self.post(version=0).status_code, 409)

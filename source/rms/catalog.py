@@ -1,3 +1,5 @@
+from django import forms
+from django.utils import timezone
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -64,6 +66,30 @@ def catalog(r, kind):
         rows = rows.select_related("creator", "editor")
     page = Paginator(rows, 50).get_page(r.GET.get("page"))
     return render(r, "catalog.html", dict(title=TITLES[kind], kind=kind, rows=page, page=page))
+
+
+@require_POST
+@transaction.atomic
+def update_stock(r, kind, pk):
+    if kind not in ("PR", "MR"):
+        raise Http404
+    rows = TABLE[kind].objects.filter(active=True)
+    obj = get_object_or_404(rows, pk=pk)
+    field = obj._meta.get_field("stock").formfield(required=True, min_value=0)
+    try:
+        value = field.clean(r.POST.get("stock", "").replace(",", "."))
+    except forms.ValidationError:
+        messages.error(r, "Enter a nonnegative stock quantity with up to three decimal places.")
+    else:
+        if (r.POST.get("revision") == obj.updated.isoformat()
+                and rows.filter(pk=pk, updated=obj.updated).update(
+                    stock=value, editor=r.user, updated=timezone.now())):
+            audit(r.user, "Update stock", obj, {"stock": str(obj.stock)}, {"stock": str(value)})
+            messages.success(r, "Saved")
+        else:
+            messages.error(r, "Record changed. Check the latest stock before saving again.")
+    query = r.GET.urlencode()
+    return redirect(f"/catalog/{kind}/" + ("?" + query if query else ""))
 
 
 @admin_only

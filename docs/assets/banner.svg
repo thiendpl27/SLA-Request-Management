@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title desc">
-<title id="title">SLA RMS — SLA Request Management System</title>
+<title id="title">SLA RMS — SLA Purchase Request Management System</title>
 <desc id="desc">A robotic arm transfers a component along a conveyor to a checked digital work order.</desc>
 <defs>
 <linearGradient id="bg"><stop stop-color="#142B48"/><stop offset="1" stop-color="#205DA8"/></linearGradient>
@@ -11,7 +11,7 @@
 <g font-family="DejaVu Sans,Arial,sans-serif" fill="#fff">
 <rect x="52" y="47" width="65" height="6" rx="3" fill="#2fd3a0"/>
 <text x="48" y="134" font-weight="bold" font-size="82" letter-spacing="-3">SLA RMS</text>
-<text x="52" y="182" font-size="34" font-weight="bold">SLA Request Management System</text>
+<text x="52" y="182" font-size="28" font-weight="bold">SLA Purchase Request Management System</text>
 <text x="53" y="232" font-size="20" fill="#80f6d2">Purchase Requests · Material Requisitions · Master Data · Excel Export</text>
 <text x="53" y="282" font-size="20" fill="#F1F5F9">A centralized internal request management platform designed for</text>
 <text x="53" y="310" font-size="20" fill="#F1F5F9">industrial engineering and manufacturing teams.</text>

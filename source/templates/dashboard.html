@@ -1,4 +1,4 @@
-{% extends 'base.html' %}{% block actions %}<div class="tools">{% if user.admin %}<a class="btn btn-light" href="/requests/">{{ 'Review Requests'|tr }}</a><a class="btn btn-primary" href="/export/"><i class="bi bi-file-earmark-spreadsheet"></i> {{ 'Daily Export'|tr }}</a>{% else %}<a class="btn btn-primary" href="/new/PR/"><i class="bi bi-plus-lg"></i> {{ 'New Purchase Request'|tr }}</a><a class="btn btn-primary" href="/new/MR/"><i class="bi bi-plus-lg"></i> {{ 'New Material Request'|tr }}</a>{% endif %}</div>{% endblock %}
+{% extends 'base.html' %}{% block actions %}<div class="tools">{% if user.admin %}<a class="btn btn-light" href="/requests/">{{ 'Review Requests'|tr }}</a><a class="btn btn-light" href="/export/"><i class="bi bi-file-earmark-spreadsheet"></i> {{ 'Excel Export'|tr }}</a>{% else %}<a class="btn btn-primary" href="/new/PR/"><i class="bi bi-plus-lg"></i> {{ 'New Purchase Request'|tr }}</a><a class="btn btn-primary" href="/new/MR/"><i class="bi bi-plus-lg"></i> {{ 'New Material Request'|tr }}</a>{% endif %}</div>{% endblock %}
 {% block content %}
 <div class="stats">
   {% for label,value,icon,url in cards %}

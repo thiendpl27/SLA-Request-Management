@@ -5,12 +5,13 @@
 {% if obj.status == 'PENDING' or obj.status == 'IN_PROGRESS' %}
 {% if confirm_complete %}
 <div class="alert alert-warning mb-0" role="alert">
-  {% if obj.export_status == 'Partially Exported' %}<p>{{ 'Some items have not been exported. Completing this request removes them from Daily Export.'|tr }}</p>{% else %}<p>{{ 'This request has no Excel export. Completing it will remove it from Daily Export.'|tr }}</p>{% endif %}
+  {% if obj.export_status == 'Partially Exported' %}<p>{{ 'Some items have not been exported. Completing this request removes them from Excel Export.'|tr }}</p>{% else %}<p>{{ 'This request has no Excel export. Completing it will remove it from Excel Export.'|tr }}</p>{% endif %}
   <a class="btn btn-light" href="/requests/{{ obj.pk }}/">{{ 'Cancel'|tr }}</a>
   <input type="hidden" name="confirm_unexported" value="1">
   <button class="btn btn-primary" name="action" value="complete">{% if obj.export_status == 'Partially Exported' %}{{ 'Complete anyway'|tr }}{% else %}{{ 'Complete without export'|tr }}{% endif %}</button>
 </div>
 {% else %}
+<a class="btn btn-light" href="/export/?kind={{ obj.kind }}&amp;id={{ obj.pk }}"><i class="bi bi-file-earmark-spreadsheet"></i> {{ 'Excel Export'|tr }}</a>
 <button class="btn btn-primary" name="action" value="complete">{{ 'Mark as Complete'|tr }}</button>
 {% endif %}
 {% endif %}
@@ -19,8 +20,8 @@
 <button class="btn btn-danger" name="action" value="reject" onclick="return confirm('{% if obj.kind == 'MR' %}{{ 'Reject this material request?'|tr|escapejs }}{% else %}{{ 'Reject this purchase request?'|tr|escapejs }}{% endif %}')">{{ 'Reject'|tr }}</button>
 {% endif %}</form>{% endblock %}
 {% block content %}<section><div class="heading"><h2>{{ obj.get_kind_display|tr }}</h2><span class="pill {{ obj.status }}">{{ obj.get_status_display|tr }}</span></div>
-<p>{{ obj.owner.full_name|default:"—" }}</p>
-{% if not user.admin %}<small>{{ obj.created }} → {{ obj.updated }} · v{{ obj.version }}</small>{% endif %}</section>
+{% if user.admin %}<p>{{ obj.owner.full_name|default:"—" }}</p>{% endif %}
+</section>
 
 {% if comments or user.admin and obj.commentable %}
 <section>

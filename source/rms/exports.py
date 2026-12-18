@@ -11,8 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from .forms import localized
-from .excel import compute, merge_rows, ordered, publish
-from .templatetags.language import tr
+from .excel import compute, ordered, publish
 from .template_admin import current
 from .models import KINDS, ExportBatch, Item, Request
 from .permissions import admin_only
@@ -78,7 +77,7 @@ def daily(r):
         r,
         "daily.html",
         dict(
-            title="Daily Export",
+            title="Excel Export",
             items=items,
             form=form,
             kind=kind,
@@ -140,57 +139,28 @@ def batches(payload):
 
 def review(r, generated):
     reviewing = "ticket" in r.POST
-    salt = "routed-export-v1"
+    salt = "routed-export-v2"
     if reviewing:
         payload = signing.loads(r.POST["ticket"], salt=salt, max_age=900)
         if payload["admin"] != r.user.pk:
             raise ValueError("Invalid preview")
     else:
-        payload = dict(selection(r.POST), admin=r.user.pk, merges=[])
+        payload = dict(selection(r.POST), admin=r.user.pk)
     parts = batches(payload)
-    groups = payload["merges"]
-    error = ""
-
-    def build():
-        return [(t, merge_rows(compute(lines), [ids for route, ids in groups if route == kind]))
-                for kind, (t, lines) in parts.items()]
-
     if reviewing:
-        action = r.POST.get("action", "export")
-        selected = [int(pk) for pk in r.POST.getlist("selected")]
-        if action == "merge":
-            matches = [k for k, (_, lines) in parts.items()
-                       if set(selected).issubset({i.pk for i in lines})]
-            if len(selected) < 2:
-                error = tr("Select at least two ungrouped items")
-            elif len(matches) != 1:
-                error = tr("Select rows from one destination.")
-            else:
-                groups.append([matches[0], selected])
-                try:
-                    build()
-                except ValueError as exc:
-                    groups.pop()
-                    error = tr(str(exc))
-        elif action == "undo" and groups:
-            groups.pop()
-        elif action == "export":
-            if selected:
-                error = tr("Merge or clear the selection before exporting.")
-            else:
-                for template, rows in build():
-                    publish(r.user, template, rows, generated)
-                return redirect("/history/?all=1" if "routes" in payload else "/history/")
-        else:
+        if r.POST.get("action", "export") != "export" or "selected" in r.POST:
             raise ValueError("Invalid action")
+        for template, lines in parts.values():
+            publish(r.user, template, compute(lines), generated)
+        return redirect("/history/?all=1" if "routes" in payload else "/history/")
     sheets = []
-    for t, rows in build():
+    for t, lines in parts.values():
+        rows = compute(lines)
         keys = ordered(t)
         sheets.append(dict(t=t, data=[(s, [v[k] for k in keys]) for s, v in rows],
                            keys=[t.mapping.get("labels", {}).get(k, k) for k in keys]))
     return render(r, "preview.html", dict(
-        title="Excel Preview", sheets=sheets, merged=bool(groups), error=error,
-        can_merge=any(len(sheet["data"]) > 1 for sheet in sheets),
+        title="Excel Preview", sheets=sheets,
         ticket=signing.dumps(payload, salt=salt, compress=True), **sheets[0],
     ))
 

@@ -2,11 +2,27 @@
 {% block content %}
 {% if network %}
 <section>
-  <h2>{% if network.shared %}LAN + Localhost{% else %}Localhost{% endif %}</h2>
-  <div>Localhost · {{ network.local }}</div>
-  {% if network.shared %}<div>LAN · <strong>{{ network.shared }}</strong></div>
-  <small>{{ 'Unencrypted HTTP. Use test data only.'|tr }}</small>{% endif %}
+  <h2>LAN · {% if network.shared %}ONLINE{% else %}OFFLINE{% endif %}</h2>
+  {% if network.shared %}
+    <label for="share-url">Share this link</label>
+    <input id="share-url" value="{{ network.shared }}" readonly onclick="this.select()">
+  {% endif %}
+  <small>Host PC · {{ network.local }} · {{ 'Unencrypted HTTP. Use test data only.'|tr }}</small>
   {% if network.warning %}<div class="alert alert-warning">{{ network.warning|tr }}</div>{% endif %}
+  {% if host_settings %}
+    <form method="post" action="/settings/network/" class="tools my-3">
+      {% csrf_token %}
+      <label>Host IPv4
+        <select name="ip">
+          <option value="">Auto</option>
+          {% for ip in addresses %}<option value="{{ ip }}" {% if host_settings.ip == ip %}selected{% endif %}>{{ ip }}{% if ip in wifi %} · Wi-Fi{% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Port <input name="port" inputmode="numeric" required maxlength="5" value="{{ host_settings.port }}"></label>
+      <button class="btn btn-light">{{ 'Save'|tr }}</button>
+    </form>
+    <small>Restart SLA_RMS.exe after changes. Share only the ONLINE link above.</small>
+  {% endif %}
 </section>
 {% endif %}
 {% if error %}<div class="alert alert-danger">{{ error|tr }}</div>{% endif %}

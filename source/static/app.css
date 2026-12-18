@@ -15,7 +15,7 @@ aside :focus-visible{outline:2px solid white;outline-offset:2px}
 .alert-info{background:var(--mint);color:var(--deep);border-color:#9ee8d2}
 input[type=file]::file-selector-button{background:var(--ice);color:var(--ocean);border:none;border-radius:4px;padding:5px 10px;margin-right:10px;font-weight:600}
 body{font:14px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--ice);padding-left:var(--nav)}
-a{color:var(--ocean);text-decoration:none;font-weight:600}
+a,.catalog-action{color:var(--ocean);text-decoration:none;font-weight:600}
 aside{position:fixed;inset:0 auto 0 0;width:var(--nav);background:var(--ocean);color:white;display:flex;flex-direction:column;z-index:4;overflow:auto}
 .logo,.who,header,.heading,.tools,nav a,.logout{display:flex;align-items:center;gap:12px}
 .logo{font-size:21px;font-weight:700;padding:18px 24px;white-space:nowrap}
@@ -28,6 +28,7 @@ nav a:hover,.logout:hover{background:#235d8a;color:white}
 nav a.active{background:var(--aqua);color:var(--deep);font-weight:650}
 nav i,.logout i{font-size:17px}
 button{border:0;background:none;color:inherit}
+.catalog-action{padding:0}
 .logout{margin:20px}
 header{height:74px;background:white;border-bottom:1px solid var(--line);padding:0 3%;gap:18px}
 #menu{font-size:23px;padding:0}
@@ -109,7 +110,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--ocean)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;align-items:end}
 .filters{margin-bottom:18px}
 .filters>*{flex:1 1 145px}
-.filters button{flex:0 0 auto}
+.filters .btn{flex:0 0 auto}
 img{max-width:90px;max-height:76px;border-radius:6px}
 .results button{display:block;text-align:left;width:100%;padding:10px;border-bottom:1px solid var(--line)}
 .results button:hover{background:var(--ice)}
@@ -190,7 +191,7 @@ dialog.PR{width:min(96%,1600px)}
 [data-bs-theme=dark] dialog{background:#0a2b4b;color:var(--ink)}
 [data-bs-theme=dark] dialog::backdrop{background:#000c1cd9}
 [data-bs-theme=dark] .alert-info{background:#123b5e;color:#d9eeff;border-color:#345e82}
-[data-bs-theme=dark] a:hover{color:white}
+[data-bs-theme=dark] :is(a,.catalog-action):hover{color:white}
 
 .material-actions,.material-actions-header{position:sticky;right:0;background:var(--bs-body-bg);box-shadow:-1px 0 var(--line)}
 /* Keep wide equipment records inside their own scroll region. */
@@ -247,3 +248,7 @@ dialog.PR{width:min(96%,1600px)}
 [data-bs-theme=dark] .pill.REJECTED{background:#552334;color:#ffb4bf}
 #export input[type=radio]{width:18px;height:18px;padding:0;accent-color:var(--ocean);cursor:pointer}
 .comment-dot:not([hidden]){display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 1px white;margin-left:6px;vertical-align:middle;flex-shrink:0}
+#editor [data-required].is-invalid{border-color:var(--bs-danger);outline:1px solid var(--bs-danger)}
+.stock-edit summary{list-style:none;cursor:pointer;position:relative;padding:0 1.4em}
+.stock-edit summary i{position:absolute;right:0}
+.stock-edit input[name=stock]{width:9em;text-align:center}

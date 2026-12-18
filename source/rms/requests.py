@@ -105,8 +105,11 @@ def listing(r, own_drafts=False):
 
 def unread_comments(r):
     from django.http import JsonResponse
-    ids = RequestComment.objects.filter(request__owner=r.user, unread=True)
-    return JsonResponse(list(ids.order_by().values_list("request_id", flat=True).distinct()), safe=False)
+    comments = RequestComment.objects.filter(unread=True).values("request_id")
+    ids = Request.objects.filter(owner=r.user).filter(
+        Q(rejection_unread=True) | Q(pk__in=comments)
+    ).values_list("pk", flat=True)
+    return JsonResponse(list(ids), safe=False)
 
 
 def detail(r, pk):
@@ -114,6 +117,8 @@ def detail(r, pk):
     comments = list(obj.comments.select_related("author"))
     response = render(r, "detail.html", dict(title=obj.code or "Draft", obj=obj, comments=comments))
     if r.method == "GET" and obj.owner_id == r.user.pk:
+        if obj.rejection_unread:
+            Request.objects.filter(pk=obj.pk, owner=r.user).update(rejection_unread=False)
         obj.comments.filter(pk__in=[c.pk for c in comments if c.unread]).update(unread=False)
     return response
 
@@ -222,6 +227,7 @@ def transition(r, pk):
         if r.POST.get("version") != str(obj.version):
             return HttpResponse("Request changed. Reload before rejecting.", status=409)
         obj.status = "REJECTED"
+        obj.rejection_unread = True
     elif action == "complete" and prev in ("PENDING", "IN_PROGRESS"):
         if r.POST.get("version") != str(obj.version):
             return HttpResponse("Request changed. Reload before completing.", status=409)

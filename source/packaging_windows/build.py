@@ -41,7 +41,6 @@ py_compile.compile(str(root/"scripts/storage.py"),str(internal/"storage.pyc"),"s
 shutil.copy2(root/"packaging_windows/start.py",internal)
 shutil.copy2(build/"SLA_RMS.exe",dest)
 shutil.copy2(root/"packaging_windows/HUONG_DAN.txt",dest)
-shutil.copy2(root/"packaging_windows/LAN_Config.ini",dest)
 # Identify the packaged payload independently of the public product version.
 digest = hashlib.sha256()
 for path in sorted(internal.rglob("*")):

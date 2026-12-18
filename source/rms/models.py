@@ -156,6 +156,7 @@ class Request(Stamp):
     token = m.UUIDField(default=uuid.uuid4, unique=True)
     owner = ref(User)
     kind = m.CharField(max_length=2, choices=KINDS)
+    rejection_unread = m.BooleanField(default=False)
     status = m.CharField(max_length=12, choices=STATES, default="DRAFT", db_index=True)
     submitted = m.DateTimeField(null=True, db_index=True)
     started = m.DateTimeField(null=True)

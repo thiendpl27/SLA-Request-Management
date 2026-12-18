@@ -51,10 +51,11 @@ class EquipmentSearchTests(TestCase):
             self.client.force_login(user)
             page = self.client.get("/catalog/PR/?field=name&q=Cooling")
             self.assertContains(page, 'scope="col"', count=11)
-            self.assertContains(page, '<th scope="col">Current Stock</th>\n        <th scope="col">Unit</th>')
+            self.assertContains(page, '<th scope="col" class="text-center">Current Stock</th>\n        <th scope="col">Unit</th>')
             for value in ("Cooling fan", "Cooling", "Koonie", "F491", "pcs"):
                 self.assertContains(page, f"<td>{value}</td>")
             self.assertContains(page, f'src="/photo/master/{item.pk}/"')
+            self.assertEqual('class="catalog-action"' in page.content.decode(), user.admin)
             self.assertContains(page, "Demo Creator")
             self.assertContains(page, f'href="/new/PR/?item={item.pk}"')
             self.assertEqual(f'href="{item.pk}/"' in page.content.decode(), user.admin)
@@ -90,6 +91,10 @@ class EquipmentSearchTests(TestCase):
             obj = model.objects.get(name="Valve")
             self.assertIsNone(obj.stock)
             edit = f"{path}{obj.pk}/"
+            for url in (path + "add/", edit, path):
+                page = self.client.get(url)
+                self.assertContains(page, 'type="text" name="stock"')
+                self.assertContains(page, 'inputmode="decimal"')
             self.assertContains(self.client.post(edit, dict(data, stock="-1")), "errorlist")
             for stock in ("2.125", "0"):
                 self.assertRedirects(self.client.post(edit, dict(data, stock=stock)), path)
@@ -99,7 +104,21 @@ class EquipmentSearchTests(TestCase):
             self.assertEqual(self.client.post(edit, dict(data, stock=50)).status_code, 403)
             page = self.client.get(path)
             self.assertContains(page, 'class="text-danger">0</strong>')
-            self.assertContains(page, "Current Stock")
+            self.assertContains(page, 'class="text-center">Current Stock</th>')
+            self.assertContains(page, 'class="stock-edit"')
+            self.assertContains(page, f'value="{obj.updated.isoformat()}"')
+            url = edit + "stock/"
+            payload = {"revision": obj.updated.isoformat(), "stock": "2.125", "name": "Changed"}
+            self.assertRedirects(self.client.post(url, payload), path)
+            self.client.post(url, dict(payload, stock="99"))
+            obj.refresh_from_db()
+            self.assertEqual(float(obj.stock), 2.125)
+            self.assertEqual(obj.name, "Valve")
+            self.assertEqual(obj.editor, self.owner)
+            for bad in ("-1", "", "1.2345"):
+                self.client.post(url, {"revision": obj.updated.isoformat(), "stock": bad})
+                obj.refresh_from_db()
+                self.assertEqual(float(obj.stock), 2.125)
             self.assertContains(page, "<td>pcs</td>")
             self.assertNotContains(page, "Hidden specification")
             for label in ("Created", "Updated", "Updated by", "Specification"):

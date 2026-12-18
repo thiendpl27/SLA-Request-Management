@@ -17,6 +17,11 @@ from .permissions import audit
 class Login(LoginView):
     template_name = "login.html"
 
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(settings.LOGIN_REDIRECT_URL)
+        return super().get(request, *args, **kwargs)
+
     def on_host(self):
         r = self.request
         return (

@@ -27,7 +27,7 @@ class LanguageTests(TestCase):
         for url, label in [
             ("/", "概览"), ("/catalog/PR/", "设备库"), ("/settings/", "选择 Excel 文件"),
             ("/new/MR/", "物料编号"), ("/requests/", "全部申请"), ("/history/", "导出时间"),
-            ("/export/", "每日导出"),
+            ("/export/", "Excel 导出"),
         ]:
             self.assertContains(self.client.get(url), label)
         self.choose("vi")

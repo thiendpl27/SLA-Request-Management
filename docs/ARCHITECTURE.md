@@ -53,4 +53,4 @@ For the optional browser test, run `scripts/browser_smoke.py` with a Python inte
 
 ## Shared hosting
 
-The portable build serves localhost only. Source LAN operation requires IT-approved HTTPS termination, an approved private interface, explicit allowed hosts and restricted backend access. See [environment options](../source/.env.example). Setting `RMS_TLS=1` enables secure cookies and an HTTPS URL scheme. It does not provide encryption by itself.
+The portable Windows build serves localhost and automatically selects one private LAN address after Admin setup. Source LAN operation requires IT-approved HTTPS termination, an approved private interface, explicit allowed hosts and restricted backend access. See [environment options](../source/.env.example). Setting `RMS_TLS=1` enables secure cookies and an HTTPS URL scheme. It does not provide encryption by itself.

@@ -1,31 +1,43 @@
-# Release notes
+# Changelog
 
-## v2.0
+SLA RMS began as a local request tracker in v1.0. Version 1.1 introduced shared access and separate purchasing workflows. Version 2.0 adds stock tracking, employee notifications and automatic LAN setup for the Windows host.
 
-- Track current stock in both catalogs. Blank quantities mean stock has not been counted. Admins can remove equipment while preserving historical requests.
-- Notify employees about unread administrator comments. Show requests and eligible export items across all dates.
-- Select a purchase category from IM01–IM11. RFQ dates follow the request creation date.
-- Count each item exported to either MRO or Purchasing and distinguish partial exports.
-- Back up the complete installation before upgrading. See the [upgrade guide](docs/DEPLOYMENT_GUIDE.md#upgrade-from-v10-or-v11).
+[Windows download](download/) · [Upgrade and backup](docs/DEPLOYMENT_GUIDE.md) · [Operation manual](docs/sop/SLA_RMS_Standard_Operating_Procedure.pdf)
 
-## v1.1
-- Enable optional LAN sharing in `LAN_Config.ini`. The default stays local.
-- Drafts receive a number only on submission. Existing submitted codes from the separate PR and MR sequences are preserved.
-- Route individual purchase items to Purchasing or MRO. Each item can go to MRO once before Purchasing.
+## v2.0 — Shared inventory and request tracking
 
-- **Back up before upgrading.** PR and MR now have separate sequences. Existing requests are renumbered within each type. Earlier documents may show different codes.
-- My drafts lists personal drafts for both request types. Administrators can reject material requests. Material actions and direct quantity entry match the purchase workflow.
+### Changes for existing installations
 
-- Changing a device model, brand or material number clears the previous image. Inactive materials display a warning during lookup.
-- Draft deletion checks the current revision. Administrators see submitted requests in All Requests and can open their own drafts separately.
-- A full request code matches both the type and number. Request and catalog lists show up to 50 records per page.
-- Daily Export shows the submission date. Completing a request without an export requires confirmation.
-- Excel Preview supports optional row consolidation and undo. Each exported row retains its original item references.
-- The portable application ignores legacy LAN addresses and verifies a backup before updating an existing installation from a different build.
-- The Windows ZIP and SHA-256 checksum are available in [download/](download/) and on the `downloads/windows` branch.
+- **Windows hosts share automatically.** Once an active administrator exists, the application selects a private IPv4 address. The old LAN configuration file is no longer used. A local administrator can select the address and port in **System Settings**.
+- **Employees can update Current Stock** on active equipment and materials. Other master fields remain under administrator control. The system records who changed each quantity.
+- **Excel Export replaces Daily Export.** Each item keeps a separate row in new workbooks. Existing files remain available in Export History.
 
-## v1.0
+### Employee workspace
 
-Initial internal evaluation with employee sign-in, purchase and material requests, master data, Excel templates and export history.
+- Review highlights missing fields before submission so employees can finish the form without losing their entries. Incomplete requests can still be saved as drafts.
+- Purchase requests use categories IM01–IM11 and derive the RFQ date from the creation date.
+- A red dot marks unread comments and rejections. Opening the affected request clears its indicator. Only unexported Pending requests remain editable after submission.
+- Returning employees with a valid session go directly to Dashboard. Signing out ends the session.
 
-[Preserved v1.0 source and package](https://github.com/thiendpl27/SLA-Request-Management/tree/backup/v1.0-a07997a)
+### Administration
+
+- Review requests and eligible export items across all dates. Open Excel Export from a request to see only its eligible items.
+- Export coverage counts each item sent to MRO or Purchasing. A request with uncovered items shows Partially Exported. A second destination is optional.
+- Remove obsolete equipment without changing previous requests. Blank stock means uncounted. Zero means none on hand.
+
+**Upgrade guidance.** Stop the old host and preserve a complete copy before switching builds. Test access from a second device. The portable server uses unencrypted HTTP, so restrict access to a trusted test network and use demonstration data.
+
+## v1.1 — Team access and purchasing workflows
+
+- Introduced optional LAN access on a single Windows host, with local access as the default for this version.
+- Separated purchase and material numbering. Later v1.1 builds assigned numbers on submission and kept drafts private in My drafts.
+- Added item-level selection for MRO and Purchasing, manual consolidation in Excel Preview and confirmation before completing unexported work.
+- Added material rejection, inactive-material warnings and revision checks for draft deletion. Changing an item’s identity cleared the previous image.
+
+**Historical reference.** Moving from shared numbering to independent PR and MR sequences changed some legacy codes. Earlier workbooks may show the original identifiers.
+
+## v1.0 — Initial internal evaluation
+
+The first version supported employee sign-in, purchase and material requests, shared catalogs, Excel templates and export history.
+
+[View the archived v1.0 source and package](https://github.com/thiendpl27/SLA-Request-Management/tree/backup/v1.0-a07997a)
